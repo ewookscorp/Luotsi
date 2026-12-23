@@ -1,0 +1,70 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import type { CloudAccountView, CloudComputer, CloudPlanId, CloudSubscription, CloudTeamView, CloudWorkPlanId } from '@appubot/protocol';
+import { accountPlan } from './accountMenu';
+
+const NOW = Date.now();
+const DAY = 86_400_000;
+const sub = (plan: CloudPlanId): CloudSubscription => ({ status: 'active', plan, interval: 'monthly', periodStart: NOW - DAY, periodEnd: NOW + 29 * DAY, cancelAtPeriodEnd: false });
+const computer: CloudComputer = { state: 'asleep', noticeSeq: 0, computer: { id: 'i1', region: 'us', publicUrl: 'https://x.agent37.app', hostName: 'Cloud', recentWakes: [] } };
+const team = (id: string, plan: CloudWorkPlanId | undefined, canManage: boolean): CloudTeamView => ({
+  team: { id, name: id, role: canManage ? 'admin' : 'member', members: 3, used: 3, minMembers: 2, maxMembers: 5, people: [], canManage, ...(plan ? { plan } : {}) },
+  computer, paired: false,
+});
+function view(o: { plan?: CloudPlanId; teams?: CloudTeamView[]; signedIn?: boolean } = {}): CloudAccountView {
+  return {
+    signedIn: o.signedIn ?? true, paired: true,
+    account: { id: 'acc', email: 'a@b.co', createdAt: 0, signupsOpen: true, ...(o.plan ? { plan: o.plan, status: 'active' as const, subscription: sub(o.plan) } : {}) },
+    ...(o.plan ? { computer } : {}),
+    ...(o.teams ? { teams: o.teams } : {}),
+  };
+}
+
+describe('the account menu’s plan', () => {
+  it('names your plan and offers the next one', () => {
+    expect(accountPlan(view({ plan: 'pro' }))).toEqual({ name: 'Pro', upgrade: 'personal', inviteTeam: null });
+  });
+
+  it('says Free when there is no plan, and Upgrade opens the plans', () => {
+    expect(accountPlan(view())).toEqual({ name: 'Free', upgrade: 'personal', inviteTeam: null });
+    expect(accountPlan(null)).toMatchObject({ name: 'Free', upgrade: 'personal' });
+  });
+
+  it('hides Upgrade on the top plan of each kind', () => {
+    expect(accountPlan(view({ plan: 'ultra' })).upgrade).toBeNull();
+    expect(accountPlan(view({ teams: [team('acme', 'scale', true)] })).upgrade).toBeNull();
+  });
+
+  it('offers Invite teammates only on a Work plan you run', () => {
+    expect(accountPlan(view({ teams: [team('acme', 'team', true)] }))).toMatchObject({ name: 'Team', upgrade: 'work', inviteTeam: 'acme' });
+    expect(accountPlan(view({ teams: [team('acme', 'team', false)] }))).toMatchObject({ name: 'Team', upgrade: null, inviteTeam: null });
+    expect(accountPlan(view({ teams: [team('acme', undefined, true)] })).inviteTeam).toBeNull();
+    expect(accountPlan(view({ plan: 'max', teams: [team('beta', 'business', true)] }))).toMatchObject({ name: 'Max', upgrade: 'personal', inviteTeam: 'beta' });
+  });
+});
+
+describe('the account row', () => {
+  const row = () => {
+    const src = readFileSync(join(__dirname, 'Rail.tsx'), 'utf8');
+    const from = src.indexOf('function AccountButton');
+    expect(from).toBeGreaterThan(-1);
+    return src.slice(from, src.indexOf('export function Rail'));
+  };
+
+  it('is a rail button like the tabs (round, as the rail\'s foot), filled while its menu, Settings or Billing is open', () => {
+    expect(row()).toContain("<RailButton {...p} round label={label} tip={name ?? t('common.settings')} on={p['aria-expanded'] || shown}>");
+    expect(row()).toContain('s.settingsSection !== null || s.billingOpen');
+    expect(row()).not.toMatch(/RAISED|ab-pill|rounded-full/);
+  });
+
+  it('names the person in its tooltip, with no name beside the picture', () => {
+    expect(row()).toContain("tip={name ?? t('common.settings')}");
+    expect(row()).not.toMatch(/truncate text-copy/);
+  });
+
+  it('draws the picture filling the button\'s circle, the signed-out person at the rail icons\' size', () => {
+    expect(row()).toContain('size={RAIL_AVATAR}');
+    expect(row()).toContain('<Icon icon={User} {...RAIL_ICON} />');
+  });
+});

@@ -1,0 +1,254 @@
+/* The bots at the top of the screen (GlanceApp.tsx): solid black like the camera housing in every theme, with light ink. */
+.glance {
+  --g-ink: #f5f5f5;
+  --g-ink-2: rgb(245 245 245 / 0.66);
+  --g-ink-3: rgb(245 245 245 / 0.5);
+  --g-raised: rgb(245 245 245 / 0.06);
+  --g-hover: rgb(245 245 245 / 0.11);
+  --g-press: rgb(245 245 245 / 0.17);
+  --g-ask: #116dd2;
+  --g-busy: #4d9bff;
+  --g-ok: #00ba69;
+  --g-fail: #d93a3a;
+  --ab-coat-solid: #000;
+  /* Everything in it is the housing's black in every theme: the app's own pieces (the prompt box, its chips, field
+     and buttons, the approval's preview) take steps of light ink over the black instead of the app's surfaces. Tailwind's
+     colours are read from --color-*, set at the root, so both are given here. */
+  --ab-fg: #f5f5f5; --color-fg: #f5f5f5;
+  --ab-fg-2: rgb(245 245 245 / 0.72); --color-fg-2: rgb(245 245 245 / 0.72);
+  --ab-muted: rgb(245 245 245 / 0.5); --color-muted: rgb(245 245 245 / 0.5);
+  --ab-inverse: #000; --color-inverse: #000;
+  --ab-surface-2: rgb(245 245 245 / 0.08); --color-surface-2: rgb(245 245 245 / 0.08);
+  --ab-surface-3: rgb(245 245 245 / 0.13); --color-surface-3: rgb(245 245 245 / 0.13);
+  --ab-code-bg: rgb(245 245 245 / 0.05); --color-code-bg: rgb(245 245 245 / 0.05);
+  --ab-border: rgb(245 245 245 / 0.09); --color-border: rgb(245 245 245 / 0.09);
+  --ab-primary: #f5f5f5; --color-primary: #f5f5f5;
+  --ab-primary-fg: #000; --color-primary-fg: #000;
+  --ab-danger: #ff6b66; --color-danger: #ff6b66;
+  --ab-danger-soft: rgb(255 107 102 / 0.14); --color-danger-soft: rgb(255 107 102 / 0.14);
+  --ab-attention: #ffb94a; --color-attention: #ffb94a;
+  --ab-accent: #f58056; --color-accent: #f58056;
+  --ab-unread: #4c9dff; --color-unread: #4c9dff;
+  --ab-ring: rgb(245 245 245 / 0.55); --color-ring: rgb(245 245 245 / 0.55);
+  --ab-edge: rgb(245 245 245 / 0.07);
+  --ab-hairline: rgb(245 245 245 / 0.09);
+  --ab-composer: #0f0f0f;
+  --ab-bg: #000; --color-bg: #000;
+  --ab-surface-border: rgb(245 245 245 / 0.09);
+  --ab-composer-shadow: none;
+  position: fixed;
+  inset: 0 auto auto 0;
+  color: var(--g-ink);
+  color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  cursor: default;
+}
+
+/* one black layer the size of the open panel; the clip reveals the island */
+.glance-island {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  will-change: clip-path;
+}
+
+/* the concave curves where the island meets the top edge */
+.glance-ear {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+}
+.glance-ear[data-side='left'] {
+  transform-origin: 100% 0;
+  background: radial-gradient(circle at 0 100%, transparent 9.5px, #000 10px);
+}
+.glance-ear[data-side='right'] {
+  transform-origin: 0 0;
+  background: radial-gradient(circle at 100% 100%, transparent 9.5px, #000 10px);
+}
+
+.glance-compact { position: absolute; inset: 0; pointer-events: none; }
+.glance-slot { position: absolute; left: 0; width: 20px; height: 20px; }
+.glance-slot-in, .glance-beat { position: absolute; inset: 0; display: grid; place-items: center; }
+.glance-mark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  line-height: 1;
+}
+.glance-more {
+  position: absolute;
+  left: calc(100% + 6px - 12px);
+  top: calc(100% + 3px - 12px);
+  min-width: 12px;
+  height: 12px;
+  padding: 0 2.5px;
+  border-radius: 999px;
+  background: var(--g-ask);
+  box-shadow: 0 0 0 1.5px #000;
+  color: var(--g-ink);
+  font-size: 8px;
+  font-weight: 650;
+  line-height: 12px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.glance-panel {
+  position: absolute;
+  padding: 4px 8px 8px;
+}
+
+/* what waits on the person: the chat's prompt box (index.css .chat-composer-surface), in the app's own theme, its
+   corners concentric with the island's (30 = 22 + the panel's 8) */
+.glance-asks { overflow: hidden; }
+.glance-asks-in { position: relative; display: flex; flex-direction: column; padding-bottom: 4px; }
+.glance-box {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  padding: 6.5px;
+  color: var(--ab-fg);
+  user-select: none;
+}
+html:not([data-shape='squircle']) .glance-box { border-radius: 22px; }
+.glance-box-ask { padding: 8px 8px 4px; }
+.glance-box[data-sent] .glance-box-ask { padding-bottom: 2px; }
+.glance-box-head { display: flex; height: 22px; align-items: center; gap: 8px; }
+.glance-box-q {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  margin-top: 6px;
+  line-height: 1.35;
+  transition: color 200ms;
+}
+.glance-box-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.glance-box-sent { display: flex; justify-content: flex-end; margin-top: 10px; }
+.glance-sent-bubble { background-color: var(--ab-surface-3); background-image: none; color: var(--ab-fg); }
+/* the composer's own row: the field, then the send circle in the bot's colour */
+.glance-box-field { display: flex; align-items: flex-end; gap: 8px; margin-top: 6px; padding-inline-start: 10px; }
+.glance-box-field input { height: 28px; user-select: text; }
+/* the other asks: their bots, round, a light fill under the pointer and a darker one pressed */
+.glance-page {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  outline: none;
+  transition: background-color 120ms;
+}
+.glance-page:hover { background: color-mix(in srgb, var(--ab-fg) 8%, transparent); }
+.glance-page:active { background: color-mix(in srgb, var(--ab-fg) 14%, transparent); }
+/* the asks behind it: the edges of a deck */
+.glance-deck {
+  position: relative;
+  z-index: 1;
+  height: 6px;
+  margin: -1px 14px 0;
+  border: 1px solid var(--ab-surface-border);
+  border-top: 0;
+  border-radius: 0 0 16px 16px;
+  background: #0b0b0b;
+}
+.glance-deck[data-depth='2'] { z-index: 0; margin-inline: 28px; border-color: rgb(245 245 245 / 0.05); background: #060606; }
+
+/* the bots at work: the chat's working row (avatar, plain words shimmering, the time), one line each, a rounded row
+   with the tiles' hover and pressed fills */
+.glance-work { overflow: hidden; display: flex; flex-direction: column; }
+.glance-work-row {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  outline: none;
+  text-align: start;
+  transition: background-color 120ms;
+}
+.glance-work-row:hover { background: var(--g-raised); }
+.glance-work-row:active { background: var(--g-hover); }
+.glance-work-in { display: flex; height: 32px; align-items: center; gap: 8px; padding: 0 10px 0 8px; white-space: nowrap; }
+.glance-work-in > :nth-child(2) { max-width: 45%; }
+.glance-asks + .glance-work { margin-top: 4px; }
+
+/* GRID in glanceModel.ts: 52px tiles, a 4px gap; a scroll box only past four rows (gridScrolls), so tiles popping in
+   or springing past their place never overflow it */
+.glance-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 0 0;
+}
+.glance-grid[data-scroll] { max-height: 296px; overflow-y: auto; overscroll-behavior: contain; }
+/* the notch never shows a scrollbar: what scrolls in it (a long bot list, a long command) scrolls with the bar hidden */
+.glance, .glance * { scrollbar-width: none; }
+.glance ::-webkit-scrollbar { display: none; }
+/* a bot: a rounded tile, a light fill under the pointer and a darker one pressed */
+.glance-cell {
+  display: flex;
+  width: 52px;
+  height: 68px;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 4px;
+  border-radius: 14px;
+  outline: none;
+  transition: background-color 120ms;
+}
+.glance-cell:hover { background: var(--g-raised); }
+.glance-cell:active { background: var(--g-hover); }
+.glance-mascot {
+  position: relative;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  place-items: center;
+}
+.glance-name, .glance-state {
+  max-width: 48px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.glance-name { font-size: 11px; line-height: 13px; font-weight: 500; }
+.glance-state { font-size: 10px; line-height: 12px; color: var(--g-ink-3); font-variant-numeric: tabular-nums; }
+.glance-state::first-letter { text-transform: uppercase; }
+/* waiting on the person: the bots list's words (Review, Answer) in its amber */
+.glance-state[data-need] { color: var(--ab-attention); }
+/* a failure or a reply not seen: the app's own corner dot (BotAvatar's presence), in its colours */
+.glance-dot {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px #000;
+}
+.glance-dot[data-tone='failed'] { background: var(--ab-danger); }
+.glance-dot[data-tone='fresh'] { background: var(--ab-unread); }
+.glance-new {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--g-raised);
+  color: var(--g-ink-3);
+  transition: background-color 120ms, color 120ms;
+}
+.glance-cell:hover .glance-new { background: var(--g-hover); color: var(--g-ink-2); }
+.glance-cell:active .glance-new { background: var(--g-press); }
+.glance-cell:has(.glance-new):hover, .glance-cell:has(.glance-new):active { background: transparent; }

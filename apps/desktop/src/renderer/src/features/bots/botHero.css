@@ -1,0 +1,24 @@
+/* The bot's title in the side panel's hero shows only while the pointer is on the hero, or a field in it has focus
+   (editing it): it opens into its row under the name. */
+.bot-hero-title { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .22s cubic-bezier(.2, .8, .2, 1), opacity .16s ease; }
+.bot-hero:is(:hover, :focus-within) .bot-hero-title { grid-template-rows: 1fr; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .bot-hero-title { transition: opacity .12s linear; } }
+/* The avatar sits in the chat header's glass orb, bigger: a spring lift under the pointer, pressed while the look picker
+   is open, a faint neutral outline for the keyboard. */
+.bot-hero-orb { width: 84px; height: 84px; transition: scale .28s cubic-bezier(.2, .9, .3, 1.25); }
+.bot-hero-btn:hover .bot-hero-orb { scale: 1.05; }
+.bot-hero-btn:active .bot-hero-orb, .bot-hero-btn[data-open] .bot-hero-orb { scale: .97; }
+@media (prefers-reduced-motion: reduce) { .bot-hero-orb { transition: none; } }
+/* The hero's lines that turn into fields (name, title, job): at rest plain text with a faint fill under the pointer, kept
+   inside the hero; editing, the same line in place, the same type and size, on a quiet fill with a hairline edge that
+   firms up while typing, growing with the text (no pill, no jump). */
+.bot-hero-field { min-height: 28px; padding: 3px 10px; border-radius: 10px; transition: background-color .15s ease, box-shadow .15s ease; }
+button.bot-hero-field:hover { background: color-mix(in srgb, var(--ab-fg) 5%, transparent); }
+.bot-hero-input {
+  display: block; width: auto; max-width: 100%; min-width: 11rem; margin: 0 auto; resize: none; overflow: hidden; field-sizing: content;
+  border: 0; background: color-mix(in srgb, var(--ab-fg) 5%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ab-fg) 12%, transparent);
+}
+.bot-hero-input:focus { background: color-mix(in srgb, var(--ab-fg) 6.5%, transparent); }
+/* the title's opening row clips only while it opens or closes, never a field being edited */
+.bot-hero:focus-within .bot-hero-title > div { overflow: visible; }

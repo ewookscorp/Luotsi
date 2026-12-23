@@ -1,0 +1,135 @@
+/* Hey Appu on the island (IslandSession.tsx): the island's black and light ink (glance.css), the app's pieces on it. */
+
+/* the band's Stop: a circle, a light fill under the pointer and a darker one pressed */
+.ha-band-right { display: grid; place-items: center; }
+.ha-stop {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--g-hover);
+  color: var(--g-ink);
+  outline: none;
+  transition: background-color 120ms;
+}
+.ha-stop:hover { background: var(--g-press); }
+.ha-stop:active { background: rgb(245 245 245 / 0.24); }
+.ha-mic { display: grid; place-items: center; color: var(--ab-unread); animation: ha-breathe 1.6s ease-in-out infinite; }
+@keyframes ha-breathe { 50% { opacity: 0.55; transform: scale(0.9); } }
+
+/* the session under the band */
+.ha-session { display: flex; flex-direction: column; gap: 6px; padding: 2px 12px 12px; }
+.ha-said { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding-top: 4px; }
+.ha-words {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--g-ink);
+  font-family: var(--font-display, inherit);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+.ha-words-live { color: var(--g-ink-2); }
+.ha-thinking { font-size: 13px; line-height: 28px; }
+
+/* one-word chips: an instant command, the model a run fell back to */
+.ha-chip {
+  display: inline-flex;
+  height: 22px;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--g-hover);
+  color: var(--g-ink);
+  font-size: 12px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.ha-chip-quiet { height: 18px; padding: 0 7px; background: var(--g-raised); color: var(--g-ink-2); font-size: 11px; font-weight: 500; }
+
+/* the steps, newest last: a mark and the words */
+.ha-steps { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.ha-step { overflow: hidden; }
+.ha-step-in { display: flex; height: 26px; align-items: center; gap: 8px; color: var(--g-ink-2); font-size: 13px; white-space: nowrap; }
+.ha-step[data-state='running'] .ha-step-in, .ha-step[data-state='checking'] .ha-step-in, .ha-step[data-state='asking'] .ha-step-in { color: var(--g-ink); }
+.ha-step[data-state='denied'] .ha-step-in, .ha-step[data-state='skipped'] .ha-step-in { color: var(--g-ink-3); }
+.ha-step-icon { display: grid; width: 16px; height: 16px; flex: none; place-items: center; }
+.ha-step-mark { color: var(--g-ink-3); }
+.ha-step[data-state='asking'] .ha-step-mark { color: var(--ab-attention); }
+.ha-step[data-state='failed'] .ha-step-mark { color: var(--ab-danger); }
+.ha-step-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--g-ink-3); }
+.ha-step-dot[data-state='running'], .ha-step-dot[data-state='checking'] { background: var(--g-busy); box-shadow: 0 0 0 3px rgb(77 155 255 / 0.18); animation: ha-breathe 1.2s ease-in-out infinite; }
+.ha-step-earlier { height: 18px; padding-left: 24px; color: var(--g-ink-3); font-size: 11px; font-variant-numeric: tabular-nums; }
+
+/* the confirm pill: what the step does, then Deny and Allow; Allow drains as the countdown runs */
+.ha-confirm {
+  display: flex;
+  height: 44px;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  padding: 0 6px 0 14px;
+  border-radius: 999px;
+  background: var(--g-raised);
+  box-shadow: inset 0 0 0 1px rgb(255 185 74 / 0.22);
+  transition: box-shadow 160ms;
+}
+.ha-confirm[data-held] { box-shadow: inset 0 0 0 1px rgb(255 185 74 / 0.45); }
+/* the consent pill asks about the screen, not a risky step: a quiet edge, not the ask's amber */
+.ha-consent { box-shadow: inset 0 0 0 1px rgb(245 245 245 / 0.1); }
+.ha-drain {
+  position: absolute;
+  inset: 0;
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  background: rgb(0 0 0 / 0.16);
+  pointer-events: none;
+}
+
+/* the answer: the chat's prompt box with the chat's Markdown, then Copy and Insert */
+.ha-answer { display: flex; flex-direction: column; gap: 8px; padding: 12px 12px 10px 14px; color: var(--ab-fg); user-select: text; }
+html:not([data-shape='squircle']) .ha-answer { border-radius: 18px; }
+.ha-answer-text { max-height: 240px; overflow-y: auto; overscroll-behavior: contain; font-size: 13.5px; }
+.ha-answer-text .chat-markdown { color: var(--ab-fg); }
+.ha-answer-actions { display: flex; gap: 6px; }
+
+/* one line under the steps: paused, sent to a bot, the result */
+.ha-note { display: flex; min-height: 28px; align-items: center; gap: 8px; color: var(--g-ink); font-size: 13px; }
+.ha-note-mark { flex: none; }
+.ha-note[data-tone='ok'] .ha-note-mark { color: var(--g-ok); }
+.ha-note[data-tone='fail'] .ha-note-mark { color: var(--ab-danger); }
+.ha-note[data-tone='wait'] .ha-note-mark { color: var(--ab-attention); }
+.ha-note[data-tone='quiet'] { color: var(--g-ink-2); }
+
+/* where the voice and the screen go */
+.ha-where { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 2px; color: var(--g-ink-3); font-size: 11px; }
+.ha-where-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+
+/* the open panel's ask box and the mode under it */
+.ha-ask { display: flex; flex-direction: column; gap: 8px; overflow: hidden; padding-bottom: 8px; }
+.ha-ask-field { display: flex; align-items: center; gap: 8px; padding: 2px 0 2px 10px; }
+.ha-ask-field input { height: 28px; user-select: text; }
+.ha-send { background-color: var(--ab-primary); color: var(--ab-primary-fg); }
+.ha-talk {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--g-ink-2);
+  outline: none;
+  transition: background-color 120ms, color 120ms;
+}
+.ha-talk:hover { background: var(--g-raised); color: var(--g-ink); }
+.ha-talk:active { background: var(--g-hover); }
+.ha-modes { display: flex; width: 100%; background: var(--g-raised); --color-surface: rgb(245 245 245 / 0.14); --ab-surface: rgb(245 245 245 / 0.14); }
+/* the chosen segment's chip: the island's light fill in every theme, with no lift on the black */
+.ha-modes [role='radio'] > [aria-hidden] { background: var(--g-press); box-shadow: none; }

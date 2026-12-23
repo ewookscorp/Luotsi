@@ -1,0 +1,20 @@
+/* While something is dragged in the Library: a closed hand everywhere, and no text gets selected. */
+html[data-lib-dragging], html[data-lib-dragging] * { cursor: grabbing !important; user-select: none !important; }
+
+/* The Library's drag landings: the row, or the tile's front panel, that just took a drop tints and fades back. */
+@keyframes library-landed { from { background-color: var(--color-accent-soft); } }
+@keyframes library-landed-panel { from { background-color: color-mix(in srgb, var(--color-accent) 18%, var(--ab-surface)); } }
+[data-flash]:not(:has(.lib-panel)) { animation: library-landed 900ms cubic-bezier(0.23, 1, 0.32, 1); }
+[data-flash] .lib-panel { animation: library-landed-panel 900ms cubic-bezier(0.23, 1, 0.32, 1); }
+@media (prefers-reduced-motion: reduce) { [data-flash], [data-flash] .lib-panel { animation: none; } }
+
+/* The Library's ink and surfaces: the rail pages' shared ones (page.css). Everything in the page that reads the app's
+   colours (rows, chips, fields, the side panel) takes them. */
+.lib-root {
+  --ab-fg: var(--page-fg); --color-fg: var(--page-fg);
+  --ab-fg-2: var(--page-fg-2); --color-fg-2: var(--page-fg-2);
+  --ab-muted: var(--page-muted); --color-muted: var(--page-muted);
+  --ab-surface: var(--page-card); --color-surface: var(--page-card);
+  --ab-content: var(--page-canvas);
+  --ab-agent-bubble: var(--page-panel); --color-agent-bubble: var(--page-panel);
+}

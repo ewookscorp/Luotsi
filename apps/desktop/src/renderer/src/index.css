@@ -1,0 +1,609 @@
+@import "tailwindcss";
+@import "@appubot/theme/tokens.css";
+@import "./components/ui/botAvatar.css"; /* the bot avatars' motion (shared with the agent cursor overlay) */
+@import "./components/layout/page.css"; /* the rail pages' scale, colours, frame and top bar (PageFrame) */
+@import "./themes/messages.css"; /* the Messages theme (html[data-theme="messages"]; lib/appearance.ts) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Fontsource registers "<Family> Variable" for variable fonts. One face for the whole app, headings included: Geist
+   (bundled, main.tsx), as appu.bot and the plan cards are set; a script it doesn't carry (Devanagari, Arabic, CJK,
+   Thai…) falls to the system's face behind it. */
+@theme {
+  --font-display: "Geist Variable", "Geist", -apple-system, BlinkMacSystemFont, "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-sans: "Geist Variable", "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Noto Sans Devanagari", system-ui, sans-serif;
+  /* chat text (messages): the system's face, Geist behind it where the system has none */
+  --font-chat: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, "Geist Variable", "Noto Sans Devanagari", sans-serif;
+  /* the code face (JetBrains Mono, bundled) for chips, inline code and code blocks */
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", "SF Mono", SFMono-Regular, Menlo, monospace;
+  --animate-caret: caret-blink 1.06s steps(2, start) infinite;
+  --animate-spin-slow: spin 0.9s linear infinite;
+  --animate-spin-stepped: spin 1.3s steps(26, end) infinite;
+  --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
+  /* a spring (duration .4s, bounce .25) as a curve, played over 330ms, when it settles: a message landing in the chat */
+  --ease-spring: linear(0, 0.006 1.5%, 0.024 3%, 0.052 4.5%, 0.127 7.6%, 0.221 10.6%, 0.475 18.2%, 0.571 21.2%, 0.658 24.2%, 0.735 27.3%, 0.801 30.3%, 0.857 33.3%, 0.903 36.4%, 0.955 40.9%, 0.98 43.9%, 1.006 48.5%, 1.02 53%, 1.027 57.6%, 1.026 66.7%, 1);
+  /* the standard curve (Tailwind's default): every fade and scale in the app's chrome */
+  --ease-t3: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes caret-blink { to { visibility: hidden; } }
+
+/* The working row's label (components/rare/AiStatus.tsx `Shimmer`): a bright band in the text's own
+   colour over a dim grey. The highlight sits mid gradient and the gradient is three labels wide, so each sweep starts
+   off the label, crosses it in about 550ms and is gone for the rest of the 1.1s. */
+.ai-status-sweep {
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--ab-fg) 42%, var(--ab-bg)) 42%, var(--ab-fg) 50%, color-mix(in srgb, var(--ab-fg) 42%, var(--ab-bg)) 58%);
+  background-size: 300% 100%;
+  animation: ai-status-sweep 1.1s linear infinite;
+}
+@keyframes ai-status-sweep { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+
+/* The chat's column (2026-11-27): messages and the composer share both edges, at least 80px in from
+   the chat's sides and at most 960px wide, never narrower than the old 46rem column where there is room for it. */
+.chat-column { width: 100%; max-width: min(960px, max(46rem, 100% - 160px)); margin-inline: auto; }
+/* A transcript under 30rem wide (a small window with the side panel open): a bubble keeps its width and the hover
+   actions beside it give way (they overflow into the gutter), so a reply never folds to a word a line. */
+.chat-transcript { container: transcript / inline-size; }
+@container transcript (width < 30rem) {
+  :is(.chat-bubble-reply, .chat-bubble-sent, .chat-bubble, .chat-routine-pill) { flex-shrink: 0; }
+  .chat-bubble-reply { max-width: 88%; }
+  :is(.chat-hover-actions, .chat-routine-twin) { flex-shrink: 1; min-width: 0; }
+}
+/* Chat text is set in the system's own face (SF Pro on a Mac) rather than the app's Geist, as messaging apps set it;
+   code keeps its mono face */
+.chat-markdown { font-family: var(--font-chat); }
+/* a small badge arriving: a fade from 98% */
+@keyframes pop-in { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes message-enter { from { opacity: 0; transform: translateY(3px) scale(.992); } to { opacity: 1; transform: none; } }
+
+/* ---------- motion ---------- */
+/* Short entrances, played once as a thing appears, on transform and opacity alone (the compositor runs them, and
+   nothing around them moves). Dialogs, Settings, menus and popovers leave with a shorter fade of a still copy
+   (components/ui/leave.ts); the rest leave at once. Reduce motion keeps only the fades.
+   .ab-pop      a menu, popover or submenu: a fade and a small drop from 97%, from the side it opens on (data-side),
+                growing from its trigger (an inline transform-origin, Menu.tsx and Popover.tsx)
+   .ab-tip      a tooltip: a quick fade
+   .ab-scrim    a dialog's backdrop: a fade
+   .ab-sheet    a dialog: rises a little as it fades in over the backdrop
+   .ab-chip     a suggestion chip: rises in, each --ab-i × 40 ms after the one before
+   .ab-dot      an unread or attention dot: pops in from half its size, a little past it
+   .ab-round-in the composer's round button as it changes (send as you start typing, the mic once it's sent): pops in
+   .chat-sent   your message landing: springs up from its corner as the chat moves up under it (Transcript.tsx)
+   .chat-reply  a reply arriving, and each new bubble of one: springs in from its side */
+@keyframes ab-pop-in { from { opacity: 0; transform: translateY(var(--ab-pop-from, -4px)) scale(.97); } }
+@keyframes ab-fade-in { from { opacity: 0; } }
+@keyframes ab-sheet-in { from { opacity: 0; transform: translateY(12px) scale(.985); } }
+@keyframes ab-chip-in { from { opacity: 0; transform: translateY(6px) scale(.96); } }
+@keyframes ab-dot-in { from { opacity: 0; transform: scale(.5); } 60% { opacity: 1; transform: scale(1.2); } to { transform: none; } }
+@keyframes ab-sent-in { from { transform: translateY(14px) scale(.92); } }
+@keyframes ab-reply-in { from { transform: translate(var(--chat-in-x, -10px), 4px) scale(.95); } }
+@keyframes ab-round-in { from { opacity: 0; transform: scale(.6); } }
+.ab-pop { transform-origin: top center; animation: ab-pop-in 150ms var(--ease-out-quint) both; }
+.ab-pop[data-side="top"] { --ab-pop-from: 4px; transform-origin: bottom center; }
+.ab-tip { animation: ab-fade-in 120ms ease-out both; }
+/* a settings row a search landed on: lit with the pressed fill, then fading (features/settings/landOn.ts) */
+.settings-landed { border-radius: 8px; transition: background-color 600ms ease-out; }
+.settings-landed.settings-lit { background-color: color-mix(in srgb, var(--ab-fg) 9%, transparent); transition: none; }
+.ab-scrim { animation: ab-fade-in 200ms ease-out both; }
+.ab-sheet { animation: ab-sheet-in 240ms var(--ease-out-quint) both; }
+.ab-chip { animation: ab-chip-in 260ms var(--ease-out-quint) both; animation-delay: calc(var(--ab-i, 0) * 40ms); }
+.ab-dot { animation: ab-dot-in 320ms cubic-bezier(.3, 1.4, .6, 1) both; }
+.chat-sent { transform-origin: bottom right; animation: ab-sent-in 330ms var(--ease-spring) both, ab-fade-in 120ms ease-out both; }
+[dir="rtl"] .chat-sent { transform-origin: bottom left; }
+.chat-reply { transform-origin: bottom left; animation: ab-reply-in 330ms var(--ease-spring) both, ab-fade-in 120ms ease-out both; }
+[dir="rtl"] .chat-reply { --chat-in-x: 10px; transform-origin: bottom right; }
+.ab-round-in { animation: ab-round-in 180ms var(--ease-out-quint) both; }
+/* the NEW line arriving: the word settles in from a touch smaller and soft, then its hairlines draw outward from it */
+@keyframes chat-new-word { from { opacity: 0; transform: scale(.9); filter: blur(2px); } }
+@keyframes chat-new-line { from { transform: scaleX(0); } }
+.chat-new-word { animation: chat-new-word 200ms var(--ease-out-quint) both; }
+.chat-new-line { animation: chat-new-line 340ms var(--ease-out-quint) 60ms both; }
+.chat-new-line:first-child { transform-origin: right center; }
+.chat-new-line:last-child { transform-origin: left center; }
+[dir="rtl"] .chat-new-line:first-child { transform-origin: left center; }
+[dir="rtl"] .chat-new-line:last-child { transform-origin: right center; }
+/* a plan's steps coming back after a fold (Notices.tsx PlanChecklist): one after another, 28ms apart */
+@keyframes chat-plan-row { from { opacity: 0; transform: translateY(-4px) scale(.98); filter: blur(2px); } }
+.chat-plan-row { animation: chat-plan-row 240ms var(--ease-out-quint) both; animation-delay: calc(var(--i, 0) * 28ms); }
+/* Reduce motion: what opens only fades in (fewer and gentler, not none; the !important outlasts the blanket rule
+   below); messages land in place */
+@media (prefers-reduced-motion: reduce) { :is(.chat-sent, .chat-reply) { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  :is(.ab-pop, .ab-tip, .ab-scrim, .ab-sheet, .ab-chip, .ab-dot, .ab-round-in) { animation: ab-fade-in 150ms ease-out both !important; }
+  :is(.chat-new-word, .chat-new-line) { animation: none; }
+  .chat-plan-row { animation: none; }
+}
+/* the working row once the reply is in (AgentTurn.tsx): it stays a moment, then folds away, fading, softening and
+   settling 2px as its height closes; with reduced motion it simply goes */
+@keyframes chat-working-leave { to { grid-template-rows: 0fr; opacity: 0; filter: blur(2px); transform: translateY(2px); } }
+.chat-working-leave { display: grid; grid-template-rows: 1fr; animation: chat-working-leave 240ms var(--ease-out-quint) 500ms both; }
+.chat-working-leave > * { min-height: 0; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .chat-working-leave { display: none; } }
+/* the selection bar's other set of requests sliding in from the side it was asked for (QuoteSelection.tsx) */
+@keyframes chat-sel-in { from { opacity: 0; transform: translateX(var(--chat-sel-from)); } }
+.chat-sel-in { animation: chat-sel-in 200ms var(--ease-out-quint) both; }
+.chat-sel-in[data-from="end"] { --chat-sel-from: 10px; }
+.chat-sel-in[data-from="start"] { --chat-sel-from: -10px; }
+[dir="rtl"] .chat-sel-in[data-from="end"] { --chat-sel-from: -10px; }
+[dir="rtl"] .chat-sel-in[data-from="start"] { --chat-sel-from: 10px; }
+@media (prefers-reduced-motion: reduce) { .chat-sel-in { animation: none; } }
+/* grey rows in place of something still being read (components/ui/Skeleton.tsx): they fade in only once the read
+   takes a moment, so a quick answer goes straight from nothing to what was read */
+.ab-skeleton { animation: skeleton-in 200ms ease-out 180ms both; }
+@keyframes skeleton-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Windows and Linux: the system's window buttons sit over the window's top-right corner (titleBarOverlay in
+   electron/window.ts); --wco-right is their width, which the header under them keeps clear. 0 on macOS, whose
+   traffic lights are at the top left. Outside Electron (browser preview) the fallback is Windows' 3 × 46px. */
+:root { --wco-right: 0px; }
+html[data-platform="win32"], html[data-platform="linux"] {
+  --wco-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, calc(100vw - 138px)));
+}
+
+@utility drag { -webkit-app-region: drag; }
+@utility no-drag { -webkit-app-region: no-drag; }
+@utility tabular { font-variant-numeric: tabular-nums; }
+/* Continuous ("squircle") corners for the user bubbles and composer: the element's border-radius stays the
+   geometry and Electron smooths it natively (plain rounded corners anywhere else). */
+@utility squircle { -electron-corner-smoothing: system-ui; }
+/* The Round look (the default; Settings › Appearance › Buttons, lib/appearance.ts `shape`): a control marked `ab-pill`
+   is fully round, a circle where it is square, with plain corners; the Squircle look keeps the radius and the corner
+   smoothing its own classes give. Unlayered, so it wins over the radius utilities whatever their order. */
+html:not([data-shape="squircle"]) .ab-pill { border-radius: 9999px; -electron-corner-smoothing: 0%; }
+/* the chat box round its round buttons: their radius plus the room between them and its edge */
+html:not([data-shape="squircle"]) .chat-composer { border-radius: 22px; }
+/* the composer's parts (Composer.tsx): + | the draft | the buttons on one line; once the draft runs to a second line
+   it takes the top, a little in from the edge, and + and the buttons drop to a row under it. The
+   Messages theme keeps its floating pieces in one row. */
+.chat-composer { grid-template-areas: "add field actions"; }
+html:not([data-theme="messages"]) .chat-composer[data-tall] { grid-template-areas: "field field field" "add . actions"; }
+html:not([data-theme="messages"]) .chat-composer[data-tall] .chat-composer-field { padding-inline: 8px; }
+
+/* element defaults live in the base layer so utilities (outline-none, cursor-*) can override them */
+@layer base {
+  html, body, #root { height: 100%; margin: 0; }
+  html { background: transparent; }
+  body {
+    background: var(--ab-coat); color: var(--ab-fg); font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased; overflow: hidden; font-size: 14px; line-height: 1.45;
+    user-select: none; cursor: default; letter-spacing: normal;
+  }
+  input, textarea, [contenteditable], .selectable, .chat-markdown, .md { user-select: text; cursor: auto; }
+  button { cursor: default; }
+  :focus-visible { outline: none; }
+  ::selection { background: color-mix(in srgb, var(--ab-accent) 28%, transparent); }
+  ::placeholder { color: var(--ab-muted); opacity: .8; }
+
+}
+
+/* Scrollbars: a 10px track whose thumb floats 2px in from its edges. Stays outside @layer so it is not
+   overridden, and nothing sets scrollbar-width/scrollbar-color, which would switch these rules off in Chromium. */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+/* short bars: the track keeps clear of each end, so the thumb runs a shorter way and stays small */
+::-webkit-scrollbar-track:vertical { margin-block: 32px; }
+/* a menu's, a popover's or a list's own short scroller keeps only its rounded corners clear */
+:is([role='menu'], [role='listbox'], [data-ab-popover], [data-ab-popover] *)::-webkit-scrollbar-track:vertical { margin-block: 8px; }
+::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { background-color: rgba(0, 0, 0, .1); border: 2px solid transparent; background-clip: padding-box; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background-color: rgba(0, 0, 0, .18); }
+.dark ::-webkit-scrollbar-thumb { background-color: rgba(255, 255, 255, .07); }
+.dark ::-webkit-scrollbar-thumb:hover { background-color: rgba(255, 255, 255, .14); }
+
+/* ---------- press ---------- */
+/* What a control does under the pointer: its colours change in the frame the pointer arrives (no fade), and pressed it
+   gives a little, to 97%, at once (a strong ease-out: most of the give in the first frames), and comes back the same
+   way; a menu's or popover's trigger stays still. */
+@layer components {
+  .ab-press { transition: transform 150ms var(--ease-out-quint); }
+  .ab-press:active:not(:disabled):not([aria-haspopup]) { transform: scale(.97); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab-press:active:not(:disabled):not([aria-haspopup]) { transform: none; }
+}
+
+/* ---------- glass surfaces ---------- */
+/* content card: the chat column and side panel, filled with the content colour on the coat (the flush layout below) */
+.content-card {
+  position: relative;
+  background: var(--ab-content);
+}
+/* The flush layout (tokens.css has its colours), glass or solid: the chat and side panel fill the window edge to
+   edge, no outline, corners, gap or header line; the side panel keeps one hairline against the chat. The grain is
+   a faint fractal noise over the coat. Adapted from T3 Code (MIT; see THIRD_PARTY_NOTICES.md). */
+body {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 256px 256px;
+}
+/* solid, the sidebar is flat like the chat (no grain): its darker tone alone parts the two */
+.app-main { padding: 0; }
+html[data-glass="off"] body { background-image: none; }
+.app-panel { padding-left: 0; }
+/* Right to left (Arabic): the window's frame keeps its places (the sidebar by macOS's traffic lights, the side panel
+   and the window buttons on the right) and everything inside each part reads right to left. */
+html[dir='rtl'] .app-shell, html[dir='rtl'] .app-main { direction: ltr; }
+html[dir='rtl'] .app-shell > *, html[dir='rtl'] .app-main > * { direction: rtl; }
+/* an arrow that points the way the text reads (Continue →, Back ←) turns round with it */
+html[dir='rtl'] [data-rtl-mirror] { scale: -1 1; }
+/* what people and bots wrote takes the direction of its own words (dir set per block); code reads left to right */
+.chat-markdown :where(p, h1, h2, h3, h4, h5, h6, li, blockquote) { unicode-bidi: plaintext; }
+.chat-markdown :where(p, h1, h2, h3, h4, h5, h6, li, blockquote):where([dir="ltr"], [dir="rtl"]) { unicode-bidi: isolate; }
+.chat-markdown pre, .chat-markdown code, .chat-markdown .chat-markdown-table { direction: ltr; unicode-bidi: isolate; }
+/* find in chat (ThreadSearch): every match, and the current one */
+::highlight(ab-find) { background-color: color-mix(in srgb, #ffd43b 38%, transparent); color: inherit; }
+::highlight(ab-find-current) { background-color: #ffb020; color: #111; }
+/* frosted floating surfaces: menus, popovers, tooltips, dialogs. The edge is a true half-pixel line (a ring: a border
+   that thin is drawn a whole pixel wide), outside the panel so its rows and scrolling never cover it */
+.glass-popover {
+  background: var(--ab-popover);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  backdrop-filter: blur(28px) saturate(170%);
+  box-shadow: 0 0 0 .5px var(--ab-pop-edge), var(--ab-shadow-pop);
+}
+/* a raised card (question, form and approval cards, the composer's notices): Rare UI's card, the raised tone with a
+   soft shadow for its edge and no border (the name is from when it was glass) */
+.glass-raised { background: var(--ab-surface); box-shadow: var(--ab-shadow-raised); }
+.hairline-b { box-shadow: inset 0 -.5px 0 var(--ab-hairline); }
+.hairline-t { box-shadow: inset 0 .5px 0 var(--ab-hairline); }
+/* The composer: raised glass with the input outline, 1.2rem corners. In the
+   components layer so utilities (a docked approval's square top, the drop-target border) still win. */
+@layer components {
+  .chat-composer-surface {
+    background: var(--ab-composer);
+    border: 1px solid var(--ab-surface-border);
+    border-radius: 1.2rem;
+    box-shadow: var(--ab-composer-shadow);
+  }
+}
+
+/* ---------- the glass frame (macOS, html[data-glass="on"]: Settings › Appearance › Translucent sidebar) ---------- */
+/* The rail and the sidebar show the desktop through the window's glass (the coat, tokens.css); the chat and every page
+   fill the window beside them, solid, up to its edges, with a hairline where they start. The window's frame stays left
+   to right in Arabic too, so the hairline is on the left. */
+html[data-glass="on"] .app-main { padding: 0; }
+html[data-glass="on"] .content-card::before { content: ''; position: absolute; inset-block: 0; left: 0; z-index: 45; width: 1px; background: var(--ab-hairline); pointer-events: none; }
+/* Over the chat (ThreadView's .chat-float) its top bar and its composer float as glass: a faint tint over a blur of
+   the messages scrolling on under them, a half-pixel edge, a brighter top edge and a soft shadow. Only these few
+   fixed pieces, never rows. Behind another window they are opaque, in the same places. */
+html[data-glass="on"] {
+  --float-tint: rgba(255, 255, 255, .55); --float-edge: rgba(0, 0, 0, .1); --float-top: rgba(255, 255, 255, .75);
+  --float-shadow: 0 6px 20px -8px rgba(0, 0, 0, .18); --float-blur: blur(24px) saturate(180%);
+  /* the bar's top and the room the messages keep under it */
+  --float-top-gap: 8px; --float-bar-h: 40px; --chat-top-room: calc(var(--float-top-gap) + var(--float-bar-h) + 8px);
+}
+html[data-glass="on"].dark { --float-tint: rgba(255, 255, 255, .07); --float-edge: rgba(255, 255, 255, .1); --float-top: rgba(255, 255, 255, .12); --float-shadow: 0 8px 24px -10px rgba(0, 0, 0, .6); }
+html[data-glass="on"][data-inactive] { --float-tint: var(--ab-tone-raised); --float-blur: none; }
+html[data-glass="on"] .chat-float { position: relative; background: var(--ab-content); }
+html[data-glass="on"] .chat-float > .page-panel { margin: 0; border-radius: 0; box-shadow: none; }
+html[data-glass="on"] .chat-float > .page-top {
+  position: absolute; top: var(--float-top-gap); inset-inline: 8px; z-index: 35;
+  height: var(--float-bar-h); min-height: 0; padding: 0 6px; border-radius: 9999px;
+  background: var(--float-tint); -webkit-backdrop-filter: var(--float-blur); backdrop-filter: var(--float-blur);
+  border: .5px solid var(--float-edge); box-shadow: inset 0 .5px 0 var(--float-top), var(--float-shadow);
+}
+html[data-glass="on"] .chat-float .chat-composer-surface {
+  background: var(--float-tint); -webkit-backdrop-filter: var(--float-blur); backdrop-filter: var(--float-blur);
+  border: .5px solid var(--float-edge); box-shadow: inset 0 .5px 0 var(--float-top), var(--float-shadow);
+}
+/* in the floating bar: one line on its centre, the tabs and buttons round inside it (the picked tab a filled pill,
+   no longer joined to a panel under it) */
+html[data-glass="on"] .chat-float > .page-top > .page-top-actions { align-self: center; margin-top: 0; }
+html[data-glass="on"] .chat-float > .page-top :is(.page-tab-row, .chat-tabs, .chat-tabs-list) { align-self: center; align-items: center; height: auto; }
+html[data-glass="on"] .chat-float > .page-top .page-tab { height: 30px; margin-bottom: 0; border-radius: 9999px; }
+html[data-glass="on"] .chat-float > .page-top .page-tab[aria-selected='true'] { background: var(--page-pressed); }
+html[data-glass="on"] .chat-float > .page-top .page-tab-shape { display: none; }
+html[data-glass="on"] .chat-float > .page-top :is(.page-top-icon, .page-top-btn) { height: 30px; border-radius: 9999px; }
+html[data-glass="on"] .chat-float > .page-top .page-top-icon { width: 30px; }
+/* the messages run from under the bar to under the composer (--chat-dock-h, features/chat/dockHeight.ts), resting clear of both */
+html[data-glass="on"] .chat-float .chat-dock { position: absolute; inset-inline: 0; bottom: 0; z-index: 30; }
+html[data-glass="on"] .chat-float .chat-transcript { padding-top: calc(var(--chat-top-room) + 16px); }
+html[data-glass="on"] .chat-float .chat-end-room { height: calc(var(--chat-dock-h, 0px) + 20px); }
+/* an empty chat's landing centres between the two */
+html[data-glass="on"] .chat-float .chat-landing { padding-top: var(--chat-top-room); padding-bottom: calc(var(--chat-dock-h, 0px) + 32px); }
+html[data-glass="on"] .chat-float .chat-jump { bottom: calc(var(--chat-dock-h, 0px) + 4px); }
+html[data-glass="on"] .chat-float .chat-unread { top: var(--chat-top-room); }
+html[data-glass="on"] .chat-float .chat-rail { top: var(--chat-top-room); bottom: var(--chat-dock-h, 0px); }
+
+/* ---------- shimmer ---------- */
+/* Text shimmer (shadcn 4.12.0's `@utility shimmer`, MIT, by way of Synara). The 2s / 40 steps
+   cadence repaints at 20fps so the glass under a live label isn't recomposited every frame; labels also sync their
+   start to the document timeline (lib/animationTimelineSync.ts) so every shimmer steps in the same frame.
+   `shimmer-group` masks a whole indicator so its icon's strokes shimmer with the text ("Thinking"). */
+@property --shimmer-angle { syntax: "<angle>"; inherits: true; initial-value: 20deg; }
+@property --shimmer-image { syntax: "*"; inherits: false; }
+@property --shimmer-text-fill { syntax: "*"; inherits: false; }
+
+@theme inline {
+  @keyframes tw-shimmer {
+    from { background-position: 100% 0; mask-position: 100% 0; }
+    to { background-position: 0 0; mask-position: 0 0; }
+  }
+}
+
+@utility shimmer {
+  --_spread: var(--shimmer-spread, calc(3ch + 40px));
+  --_base: currentColor;
+  --_highlight: var(--shimmer-color, oklch(from currentColor l c h / calc(alpha* 0.2)));
+
+  background-image: var(
+    --shimmer-image,
+    linear-gradient(
+      calc(90deg + var(--shimmer-angle)),
+      var(--_base) calc(50% - var(--_spread)),
+      color-mix(in oklch, var(--_highlight), var(--_base) 50%) calc(50% - var(--_spread) * 0.5),
+      var(--_highlight) 50%,
+      color-mix(in oklch, var(--_highlight), var(--_base) 50%) calc(50% + var(--_spread) * 0.5),
+      var(--_base) calc(50% + var(--_spread))
+    )
+  );
+  background-repeat: no-repeat;
+  background-size: calc(200% + var(--_spread) * 2) 100%;
+  background-position: 0 0;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: var(--shimmer-text-fill, transparent);
+  animation: tw-shimmer var(--shimmer-duration, 2s) var(--shimmer-timing, steps(40, end)) infinite;
+
+  @variant dark {
+    --_highlight: var(--shimmer-color, oklch(from currentColor max(0.8, calc(l + 0.4)) c h / calc(alpha + 0.4)));
+  }
+
+  &:where([dir="rtl"], [dir="rtl"] *) { animation-direction: reverse; }
+}
+
+@utility shimmer-group {
+  @apply shimmer;
+  background-image: none;
+  -webkit-text-fill-color: currentColor;
+  mask-image: linear-gradient(
+    calc(90deg + var(--shimmer-angle)),
+    #000 calc(50% - var(--_spread)),
+    rgb(0 0 0 / 0.2) 50%,
+    #000 calc(50% + var(--_spread))
+  );
+  mask-repeat: no-repeat;
+  mask-size: calc(200% + var(--_spread) * 2) 100%;
+  mask-position: 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer { animation: none; background-image: none; -webkit-text-fill-color: currentColor; }
+  .shimmer-group { animation: none; mask-image: none; }
+}
+
+.stream-caret {
+  display: inline-block; width: 2px; height: 1.05em; margin-inline-start: 2px; vertical-align: -0.15em;
+  background: var(--ab-accent); border-radius: 1px; animation: var(--animate-caret);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* ---------- markdown ---------- */
+/* Chat markdown. Adapted from Synara (MIT; see THIRD_PARTY_NOTICES.md). Owned by the chat feature (features/chat/Markdown.tsx). */
+/* the transcript's type: 14px at 1.6 (Rare UI's answer text, 15/28, at desktop density), medium-weight bold without synthesis */
+.chat-markdown { min-width: 0; overflow-wrap: anywhere; word-break: break-word; font-size: 14px; line-height: 1.6; letter-spacing: -0.005em; color: var(--ab-fg); }
+.chat-markdown strong, .chat-markdown b { font-weight: 500; font-synthesis: none; }
+.chat-markdown > :first-child { margin-top: 0; }
+.chat-markdown > :last-child { margin-bottom: 0; }
+.chat-markdown p, .chat-markdown ul, .chat-markdown ol, .chat-markdown blockquote, .chat-markdown pre, .chat-markdown .chat-markdown-table { margin: .65rem 0; }
+.chat-markdown ul { padding-inline-start: 1.25rem; list-style-type: disc; }
+.chat-markdown ol { padding-inline-start: 1.25rem; list-style-type: decimal; }
+.chat-markdown ul ul { list-style-type: circle; }
+.chat-markdown ul ul ul { list-style-type: square; }
+.chat-markdown ol ol { list-style-type: lower-alpha; }
+.chat-markdown ol ol ol { list-style-type: lower-roman; }
+.chat-markdown li + li { margin-top: .25rem; }
+.chat-markdown li > ul, .chat-markdown li > ol { margin: .25rem 0; }
+.chat-markdown li::marker { color: var(--ab-muted); }
+/* GFM task lists: the checkbox sits in the gutter where the bullet was */
+.chat-markdown li.task-list-item { list-style: none; }
+.chat-markdown .chat-markdown-task-checkbox { width: .95em; height: .95em; margin: 0 .4em .1em -1.4em; vertical-align: middle; accent-color: var(--ab-primary); }
+.chat-markdown hr { margin: 1.5rem 0; border: 0; border-top: 1px solid var(--ab-border); }
+.chat-markdown h1, .chat-markdown h2, .chat-markdown h3, .chat-markdown h4, .chat-markdown h5, .chat-markdown h6 {
+  margin: 1.1em 0 .35em; font-family: var(--font-display); font-weight: 500; line-height: 1.25; letter-spacing: -0.04em;
+}
+.chat-markdown h1 { font-size: 1.75em; }
+.chat-markdown h2 { font-size: 1.55em; }
+.chat-markdown h3 { font-size: 1.35em; }
+.chat-markdown h4 { font-size: 1.2em; }
+.chat-markdown h5 { font-size: 1.1em; }
+.chat-markdown h6 { font-size: 1em; color: var(--ab-muted); }
+.chat-markdown :is(h1 + h2, h2 + h3, h3 + h4, h4 + h5, h5 + h6) { margin-top: .5em; }
+.chat-markdown a { color: var(--ab-link); text-decoration: none; cursor: pointer; }
+.chat-markdown a:hover, .chat-markdown a:focus-visible { text-decoration: underline; text-decoration-thickness: from-font; text-underline-offset: .18em; }
+.chat-markdown blockquote { border-inline-start: 2px solid var(--ab-border); padding-inline-start: .8rem; color: var(--ab-muted); }
+/* GitHub `> [!NOTE]` alerts */
+.chat-markdown blockquote[data-github-alert] { --alert: #0969da; border-inline-start: 3px solid var(--alert); color: var(--ab-fg); }
+.dark .chat-markdown blockquote[data-github-alert] { --alert: #4493f8; }
+.chat-markdown blockquote[data-github-alert="tip"] { --alert: var(--ab-success); }
+.chat-markdown blockquote[data-github-alert="important"] { --alert: #8250df; }
+.dark .chat-markdown blockquote[data-github-alert="important"] { --alert: #ab7df8; }
+.chat-markdown blockquote[data-github-alert="warning"] { --alert: var(--ab-warning); }
+.chat-markdown blockquote[data-github-alert="caution"] { --alert: var(--ab-danger); }
+.chat-markdown .markdown-alert-title { display: flex; align-items: center; gap: .5em; margin: 0 0 .2rem; color: var(--alert); font-weight: 500; }
+.chat-markdown .markdown-alert-title + * { margin-top: 0; }
+/* code: inline chips and blocks on the bubble's tint, JetBrains Mono at the chat-code size (12px) */
+.chat-markdown :not(pre) > code {
+  border-radius: .4rem; background: var(--ab-code-bg); padding: .1rem .4rem; color: var(--ab-fg); font-family: var(--font-mono); font-size: .875em; letter-spacing: 0;
+}
+.chat-markdown img { max-width: 100%; border-radius: var(--radius-card); }
+/* opens the message's image gallery (imageGallery.ts); one inside a link opens the link */
+.chat-markdown img[data-gallery-src]:not(a img) { cursor: zoom-in; }
+.chat-markdown pre { max-width: 100%; overflow-x: auto; border-radius: 1rem; background: var(--ab-code-bg); padding: .5rem .6rem; font-family: var(--font-mono); }
+.chat-markdown pre code { border: none; background: transparent; padding: 0; font-family: inherit; font-size: 12.5px; line-height: 1.55; letter-spacing: 0; }
+/* fenced code: Rare UI's frame (components/rare/CodeBlock.tsx, codeBlock.css); here only its place in the text */
+.chat-markdown .chat-markdown-codeblock { margin: .65rem 0; }
+/* a reply's code: 19px lines, and a long block stops at 420px and scrolls inside its frame */
+.chat-markdown .chat-markdown-codeblock[data-slot] pre { line-height: 19px; }
+.chat-markdown .chat-markdown-codeblock [data-slot="code-block-viewport"] { max-height: 420px; }
+/* ```mermaid drawn (MermaidDiagram.tsx): at its own size, centred, a wide one scrolls sideways inside the block */
+.chat-markdown .chat-markdown-mermaid { overflow-x: auto; padding: .35rem .6rem .7rem; text-align: center; }
+.chat-markdown .chat-markdown-mermaid svg { display: inline-block; max-width: none; height: auto; vertical-align: top; }
+.chat-markdown .chat-markdown-codeblock__note { margin: 0; padding: 0 .6rem .45rem; font-size: 12px; line-height: 1.4; color: var(--ab-muted); }
+/* a table: a 12px-round frame with a hairline edge, its header a step raised in muted medium type, its body a step
+   below the bubble, cells split by hairlines; every column at least 112px, so a wide table scrolls sideways in the
+   frame rather than squeezing its words. Under it, the copy buttons at its end. */
+.chat-markdown .chat-markdown-table__scroll { overflow-x: auto; border-radius: 12px; }
+.chat-markdown table {
+  --table-line: color-mix(in srgb, var(--ab-fg) 10%, transparent);
+  width: 100%; min-width: calc(var(--table-cols, 1) * 112px); border-collapse: separate; border-spacing: 0;
+  border-radius: 12px; overflow: hidden; font-size: 14px; line-height: 20px;
+  border: 1px solid color-mix(in srgb, var(--ab-fg) 11%, transparent);
+  background: color-mix(in srgb, var(--ab-fg) 2.5%, transparent);
+}
+.dark .chat-markdown table { --table-line: color-mix(in srgb, var(--ab-fg) 9%, transparent); background: color-mix(in srgb, black 22%, transparent); }
+.chat-markdown thead { background: color-mix(in srgb, white 60%, transparent); }
+.dark .chat-markdown thead { background: color-mix(in srgb, var(--ab-fg) 4%, transparent); }
+.chat-markdown th, .chat-markdown td { padding: 9px 12px; text-align: start; vertical-align: top; overflow-wrap: break-word; }
+.chat-markdown th { padding-block: 7px; font-weight: 500; color: var(--ab-muted); }
+.chat-markdown :is(th, td):not(:last-child) { border-inline-end: 1px solid var(--table-line); }
+.chat-markdown thead th, .chat-markdown tbody tr:not(:last-child) td { border-bottom: 1px solid var(--table-line); }
+.chat-markdown :is(th, td)[align="center"] { text-align: center; }
+.chat-markdown :is(th, td)[align="right"] { text-align: right; }
+.chat-markdown .chat-markdown-table__actions { display: flex; justify-content: flex-end; gap: 2px; margin-top: 4px; }
+/* sent messages: tighter blocks, code steps off the bubble tint */
+.chat-markdown--user { font-size: 14px; line-height: 1.6; }
+.chat-markdown--user :is(p, ul, ol, blockquote, pre, .chat-markdown-table) { margin: .45rem 0; }
+/* the rule above ties the base first/last-child reset on specificity and comes later, so restate it: the bubble's
+   own padding is the only space around its text */
+.chat-markdown--user > :first-child { margin-top: 0; }
+.chat-markdown--user > :last-child { margin-bottom: 0; }
+.chat-markdown--user :not(pre) > code { background: color-mix(in srgb, var(--ab-fg) 9%, transparent); box-shadow: none; }
+.chat-markdown--user :not(.rare-code) > pre { background: color-mix(in srgb, var(--ab-fg) 7%, transparent); }
+.chat-markdown--user blockquote:not([data-github-alert]) { border-inline-start: 0; border-radius: var(--radius-control-lg); padding: .35rem .7rem; background: color-mix(in srgb, var(--ab-fg) 9%, transparent); }
+/* A text message's type, in either bubble: 15px, a reply's prose on a 22px line and your own words on 20, a touch of
+   tracking (Geist sits tight at this size), blocks 10px apart; code keeps its own size and spacing. */
+:is(.chat-bubble-reply, .chat-bubble-sent) .chat-markdown { font-size: 15px; line-height: 22px; letter-spacing: .01em; }
+/* a reply holding a table or a code block may run wider than a bubble of words (58% of the column, AgentTurn.tsx) */
+.chat-bubble-reply:has(.chat-markdown-table, .chat-markdown-codeblock) { max-width: 88%; }
+.chat-bubble-sent .chat-markdown { line-height: 20px; }
+:is(.chat-bubble-reply, .chat-bubble-sent) .chat-markdown :is(p, ul, ol, blockquote, pre, .chat-markdown-table, .chat-markdown-codeblock) { margin: 10px 0; }
+:is(.chat-bubble-reply, .chat-bubble-sent) .chat-markdown > :first-child { margin-top: 0; }
+:is(.chat-bubble-reply, .chat-bubble-sent) .chat-markdown > :last-child { margin-bottom: 0; }
+:is(.chat-bubble-reply, .chat-bubble-sent) .chat-markdown li + li { margin-top: 2px; }
+:is(.chat-bubble-reply, .chat-bubble-sent) .chat-markdown :is(h1, h2, h3, h4, h5, h6) { margin: 18px 0 0; font-size: 15px; line-height: 22px; }
+/* The hairline: a filled control (the raised buttons, the chat's name chip, secondary buttons, the composer's +)
+   carries a 1px edge a step lighter than its fill in the dark, a step darker in the light (in the dark,
+   fill #242424 edged #303030), drawn inside the box so nothing moves. Chat bubbles, the bot's and yours, have
+   none (the owner's call, 2026-11-27). */
+:root { --ab-edge: color-mix(in srgb, var(--ab-fg) 7%, transparent); }
+@layer components {
+  .ab-edge { box-shadow: inset 0 0 0 1px var(--ab-edge); }
+  .chat-composer-surface { border-color: color-mix(in srgb, var(--ab-fg) 11%, transparent); }
+  /* typing in it: its edge firms up (Composer.tsx eases the border's colour) */
+  .chat-composer:focus-within { border-color: color-mix(in srgb, var(--ab-fg) 20%, transparent); }
+}
+/* the sheen: a faint light at the bubble's top that fades down it, stronger on the light scheme's wash than in the dark,
+   where it would read as a shine; quieter still over your own colour */
+:is(.chat-bubble-reply, .chat-page) { background-image: linear-gradient(rgb(255 255 255 / .16), transparent); }
+.chat-bubble-sent { background-image: linear-gradient(rgb(255 255 255 / .06), transparent); }
+.dark :is(.chat-bubble-reply, .chat-page) { background-image: linear-gradient(rgb(255 255 255 / .03), transparent); }
+.dark .chat-bubble-sent { background-image: linear-gradient(rgb(255 255 255 / .01), transparent); }
+/* a bot's chat: its colour is the accent (the tones are set inline from @appubot/theme `botAccentVars`). A group's
+   shared pieces take a neutral accent, each member's messages and asks their own. Tailwind's colours are read from
+   --color-*, resolved at the root, so both are given here. */
+.bot-accent {
+  --ab-accent: var(--ab-bot); --ab-accent-strong: var(--ab-bot-text); --ab-accent-soft: color-mix(in srgb, var(--ab-bot) 13%, transparent);
+  --ab-link: var(--ab-bot-text); --ab-ring: color-mix(in srgb, var(--ab-fg) 32%, transparent); --ab-on-accent: var(--ab-bot-ink);
+}
+.dark .bot-accent {
+  --ab-accent-strong: var(--ab-bot-text-dark); --ab-accent-soft: color-mix(in srgb, var(--ab-bot) 16%, transparent);
+  --ab-link: var(--ab-bot-text-dark); --ab-ring: color-mix(in srgb, var(--ab-fg) 32%, transparent);
+}
+.room-accent {
+  --ab-accent: var(--ab-primary); --ab-accent-strong: var(--ab-fg); --ab-accent-soft: color-mix(in srgb, var(--ab-fg) 8%, transparent);
+  --ab-link: var(--ab-fg); --ab-ring: color-mix(in srgb, var(--ab-fg) 45%, transparent); --ab-on-accent: var(--ab-primary-fg);
+}
+:is(.bot-accent, .room-accent) {
+  --color-accent: var(--ab-accent); --color-accent-strong: var(--ab-accent-strong); --color-accent-soft: var(--ab-accent-soft);
+  --color-link: var(--ab-link); --color-ring: var(--ab-ring); --color-on-accent: var(--ab-on-accent);
+}
+/* your message in the bot's colour: everything inside takes the bubble's ink (set inline as --ab-fg/--ab-link) */
+.chat-bubble-sent { --ab-muted: color-mix(in srgb, currentColor 72%, transparent); --ab-border: color-mix(in srgb, currentColor 35%, transparent); }
+.chat-bubble-sent .chat-markdown a { text-decoration: underline; text-decoration-thickness: from-font; text-underline-offset: .18em; }
+.chat-bubble-sent ::selection { background: color-mix(in srgb, currentColor 28%, transparent); color: inherit; }
+.chat-bubble-sent ::highlight(ab-find) { background-color: rgb(255 255 255 / 0.35); }
+/* secondary text (a thought opened up, a tool's text output): reads as chrome. Narration folded into "Worked for"
+   keeps full colour (its markdown sets the foreground colour over the muted wrapper). */
+.chat-markdown--muted { color: var(--ab-muted); }
+.chat-markdown--muted :not(pre) > code { color: inherit; }
+/* streaming: no caret; text is revealed smoothly instead (see lib/streaming.ts) */
+
+/* ---------- question cards: adapted from Akeru Bot (MIT; see THIRD_PARTY_NOTICES.md) ---------- */
+/* QuestionCard: a #1f1f1f card rounded 20, rows filled #2a2a2a under the pointer in the frame it
+   arrives, a 22px key chip (#414141) that turns the accent on the chosen row; light uses the same steps of grey ink */
+.gen-q { border-radius: 20px; padding: 14px 8px 8px; background: color-mix(in srgb, var(--ab-fg) 5%, var(--ab-content)); }
+.dark .gen-q { background: #1f1f1f; }
+.gen-q-row { min-height: 40px; padding: 8px; border-radius: 12px; }
+button.gen-q-row:enabled:hover, label.gen-q-row:hover { background: color-mix(in srgb, var(--ab-fg) 6%, transparent); }
+.dark button.gen-q-row:enabled:hover, .dark label.gen-q-row:hover { background: #2a2a2a; }
+button.gen-q-row:enabled:active, label.gen-q-row:active { background: color-mix(in srgb, var(--ab-fg) 11%, transparent); }
+.dark button.gen-q-row:enabled:active, .dark label.gen-q-row:active { background: #333; }
+/* under a theme (lib/appearance.ts paints #ab-palette): the same steps on its raised tone */
+.dark:has(#ab-palette) .gen-q { background: var(--ab-tone-raised); }
+.dark:has(#ab-palette) button.gen-q-row:enabled:hover, .dark:has(#ab-palette) label.gen-q-row:hover { background: color-mix(in srgb, var(--ab-fg) 5%, var(--ab-tone-raised)); }
+.dark:has(#ab-palette) button.gen-q-row:enabled:active, .dark:has(#ab-palette) label.gen-q-row:active { background: color-mix(in srgb, var(--ab-fg) 9%, var(--ab-tone-raised)); }
+.gen-q-row:disabled { cursor: default; }
+.gen-q [data-unavailable] .gen-q-row { opacity: .55; }
+.gen-q-key {
+  display: inline-grid; place-items: center; flex-shrink: 0; width: 22px; height: 22px; border-radius: 6px;
+  font-size: 12px; line-height: 1; font-weight: 600; color: var(--ab-fg); background: color-mix(in srgb, var(--ab-fg) 12%, transparent);
+}
+.dark .gen-q-key { background: #414141; color: #fff; }
+/* with a picture behind the chat (Settings › Appearance › Chat background: ThreadView and GroupView add
+   .chat-over-picture), its cards wear the bot's bubble, see-through with its sheen, instead of the solid raised tone:
+   question, form, failure and report cards, the approval docked on the composer and the lines above it. The composer
+   itself stays solid. Important, to win over each theme's own card fill. wallpapers.test.ts checks their text over
+   every colour of every wallpaper. */
+.chat-over-picture :is(.gen-q, .glass-raised, .chat-approval, .chat-composer-surface:not(.chat-composer)) {
+  background-color: var(--ab-agent-bubble) !important;
+  background-image: linear-gradient(rgb(255 255 255 / .16), transparent) !important;
+  box-shadow: none !important;
+}
+.dark .chat-over-picture :is(.gen-q, .glass-raised, .chat-approval, .chat-composer-surface:not(.chat-composer)) {
+  background-image: linear-gradient(rgb(255 255 255 / .03), transparent) !important;
+}
+.chat-over-picture :is(button.gen-q-row:enabled:hover, label.gen-q-row:hover) { background: color-mix(in srgb, var(--ab-fg) 6%, transparent) !important; }
+.chat-over-picture :is(button.gen-q-row:enabled:active, label.gen-q-row:active) { background: color-mix(in srgb, var(--ab-fg) 11%, transparent) !important; }
+/* the chosen one: a ring (never a border, so a choice keeps its size) and a deeper fill */
+.gen-choice[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ab-primary) 60%, var(--ab-border)); background: color-mix(in srgb, var(--ab-primary) 9%, transparent); }
+.gen-choices[data-unavailable] .gen-choice { opacity: .55; }
+.gen-choices[data-answered] .gen-choice:not([aria-pressed="true"], :focus-within) { opacity: .55; }
+.gen-answer-badge { display: inline-grid; place-items: center; width: .875rem; height: .875rem; border-radius: 999px; background: var(--ab-primary); color: var(--ab-primary-fg); }
+.gen-mark {
+  display: inline-grid; place-items: center; flex-shrink: 0; width: 1rem; height: 1rem; border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--ab-fg) 50%, transparent); background: var(--ab-surface); color: var(--ab-primary-fg);
+  transition: background-color 150ms ease-out, border-color 150ms ease-out;
+}
+.gen-choice:enabled:hover .gen-mark:not([data-checked]) { border-color: color-mix(in srgb, var(--ab-fg) 72%, transparent); }
+.gen-mark[data-checked] { border-color: var(--ab-primary); background: var(--ab-primary); }
+.gen-mark-dot { width: .375rem; height: .375rem; border-radius: 999px; background: currentColor; opacity: 0; transform: scale(.5); transition: opacity 150ms ease-out, transform 150ms cubic-bezier(.2, .8, .2, 1); }
+.gen-mark[data-checked] > .gen-mark-dot { opacity: 1; transform: scale(1); }
+
+/* the AppuBot computer's screen (features/cloud/screenSession.ts): noVNC draws the computer's own cursor as the
+   canvas's CSS cursor, `none` when that is blank; while only watching, the Mac's pointer stays a normal arrow (it
+   moves nothing there). In control the computer's cursor is the pointer again. */
+.ab-screen[data-watching] canvas { cursor: default !important; }
+
+/* a group tile's members swapping places (components/layout/Sidebar.tsx GroupTile): the old one rises out, the new one rises in */
+@keyframes ab-swap-out { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(-10px) scale(0.7); } }
+@keyframes ab-swap-in { from { opacity: 0; transform: translateY(10px) scale(0.7); } to { opacity: 1; transform: translateY(0) scale(1); } }
+/* a group's tile: its members on a slowly turning shape, each bot kept upright (components/layout/Sidebar GroupTile) */
+@keyframes ab-orbit { to { transform: rotate(360deg); } }
+@keyframes ab-orbit-upright { to { transform: rotate(-360deg); } }
+/* loops that run only for looks hold still while the window is away (lib/away.ts) or they are out of sight */
+:is(:root[data-away] .ab-idle-loop, .ab-idle-loop[data-off]), :is(:root[data-away] .ab-idle-loop, .ab-idle-loop[data-off]) * { animation-play-state: paused !important; }
+
+/* a row's mark while it waits on you (components/layout/ThreadList.tsx StatusMark): a pulsing halo */
+@keyframes task-halo { 0% { transform: scale(1); opacity: .5; } 70%, 100% { transform: scale(2.6); opacity: 0; } }
+.task-halo::after { content: ''; position: absolute; inset: 0; border-radius: 9999px; background: inherit; animation: task-halo 1.8s cubic-bezier(.16, 1, .3, 1) infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .task-halo::after { content: none; }
+}
+
+/* the still copy a closed dialog, Settings, menu or popover leaves behind as it fades (components/ui/leave.ts): nothing
+   in it plays or eases (its parts' fades run on their own), and it never takes the pointer */
+.ab-ghost, .ab-ghost * { animation: none !important; transition: none !important; pointer-events: none !important; }

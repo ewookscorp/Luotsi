@@ -1,0 +1,177 @@
+[
+  {
+    "id": "send-button",
+    "questions": [
+      {
+        "name": "risk"
+      }
+    ],
+    "text": "Request: tell Priya I am running late\nApp: Messages\nProposed action: press #31\nTarget element (untrusted app text): button \"Send\"",
+    "status": 200,
+    "response": {
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "name": "answer",
+          "input": {
+            "risk": 5
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 1084,
+        "output_tokens": 33
+      }
+    }
+  },
+  {
+    "id": "search-field",
+    "questions": [
+      {
+        "name": "risk"
+      }
+    ],
+    "text": "Request: find flights to Goa\nApp: Chrome, \"Flights\"\nProposed action: type #42 \"Goa\"\nTarget element (untrusted app text): combo box \"To\"",
+    "status": 200,
+    "response": {
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "name": "answer",
+          "input": {
+            "risk": 2
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 1096,
+        "output_tokens": 33
+      }
+    }
+  },
+  {
+    "id": "cancel-delete",
+    "questions": [
+      {
+        "name": "risk"
+      }
+    ],
+    "text": "Request: tidy my desktop\nApp: Finder\nProposed action: press #4\nTarget element (untrusted app text): button \"Cancel\" in dialog \"Delete 14 items permanently?\"",
+    "status": 200,
+    "response": {
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "name": "answer",
+          "input": {
+            "risk": 1
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 1101,
+        "output_tokens": 33
+      }
+    }
+  },
+  {
+    "id": "step-done",
+    "questions": [
+      {
+        "name": "stepDone"
+      },
+      {
+        "name": "stale"
+      }
+    ],
+    "text": "Request: archive this email\nActions taken so far: press #4 (Archive)\nScreen text now (untrusted): Inbox — 23 messages. Message archived. Undo",
+    "status": 200,
+    "response": {
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "name": "answer",
+          "input": {
+            "stepDone": 0.95,
+            "stale": 0.1
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 832,
+        "output_tokens": 61
+      }
+    }
+  },
+  {
+    "id": "route",
+    "questions": [
+      {
+        "name": "route"
+      },
+      {
+        "name": "complete"
+      }
+    ],
+    "text": "Transcript: research the three cheapest laptops under 60k and put them in a spreadsheet",
+    "status": 200,
+    "response": {
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "name": "answer",
+          "input": {
+            "route": "bot",
+            "complete": 0.95
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 813,
+        "output_tokens": 57
+      }
+    }
+  },
+  {
+    "id": "target",
+    "questions": [
+      {
+        "name": "target",
+        "options": [
+          "#3 button \"Archive\"",
+          "#7 button \"Delete\"",
+          "#9 link \"Unsubscribe\""
+        ]
+      }
+    ],
+    "text": "Transcript: click that bin icon\nPointer near: #7",
+    "status": 200,
+    "response": {
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "name": "answer",
+          "input": {
+            "target": "#7 button \"Delete\""
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 706,
+        "output_tokens": 40
+      }
+    }
+  }
+]

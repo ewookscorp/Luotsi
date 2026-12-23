@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modified for Luotsi on 2026-12-21: independent branding and local desktop operation; original notices retained. -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- embedded in the binary: codesign then signs it as Luotsi (fi.ewooks.luotsi), which macOS's notification
+	     permission is keyed by -->
+	<key>CFBundleIdentifier</key>
+	<string>fi.ewooks.luotsi</string>
+	<key>CFBundleName</key>
+	<string>Luotsi</string>
+</dict>
+</plist>

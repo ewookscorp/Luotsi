@@ -1,0 +1,64 @@
+/* The Marketplace page on the shared page surfaces: the categories on a bar of the page's canvas that stays at the top
+   while the cards scroll cleanly under it, and the cards. */
+.mk-scroll { position: relative; min-height: 0; flex: 1; overflow-y: auto; padding: 0 16px 24px; container-type: inline-size; }
+.mk-bar { position: sticky; top: 0; z-index: 2; margin: 0 -16px; padding: 10px 16px 10px; background: var(--page-canvas); }
+.mk-apps-bar { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.mk-apps-bar > :first-child { min-width: 0; flex: 1; }
+.mk-notes { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.mk-notes:empty { display: none; }
+.mk-heading { margin: 12px 0 4px; font-size: var(--page-text-md); font-weight: 600; letter-spacing: var(--page-tight); color: var(--page-fg); }
+.mk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 16px; padding-top: 6px; margin: 0; }
+
+.mk-card { position: relative; display: flex; flex-direction: column; min-width: 0; border-radius: var(--page-r-card); background: var(--page-card); box-shadow: 0 0 0 1px var(--page-card-ring); color: var(--page-fg); transition: background-color var(--page-fast) var(--page-ease), box-shadow var(--page-fast) var(--page-ease); }
+/* a card off screen skips its layout and paint until it scrolls near (its picture's blur and grain are the page's
+   heaviest drawing), holding the height it last had, or a card's usual height before it has drawn */
+.mk-card { content-visibility: auto; contain-intrinsic-size: auto 232px; }
+.mk-card:hover { background: color-mix(in srgb, var(--page-fg) 2%, var(--page-card)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--page-fg) 18%, transparent); }
+.mk-card:has(.mk-open:active) { background: color-mix(in srgb, var(--page-fg) 5%, var(--page-card)); }
+.mk-ghost { height: 232px; background: color-mix(in srgb, var(--page-fg) 5%, transparent); box-shadow: none; }
+.mk-open { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px; padding: 8px 8px 0; border-radius: var(--page-r-card) var(--page-r-card) 0 0; text-align: start; color: inherit; outline: none; user-select: none; }
+.mk-thumb { display: grid; height: 112px; overflow: hidden; border-radius: 8px; }
+.mk-text { display: flex; flex-direction: column; gap: 2px; padding: 0 4px; }
+.mk-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--page-text-md); font-weight: 600; letter-spacing: var(--page-tight); color: var(--page-fg); }
+.mk-line { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: calc(2 * 1.4em); font-size: var(--page-text-sm); line-height: 1.4; color: var(--page-muted); }
+.mk-foot { display: flex; align-items: center; gap: 8px; padding: 10px 8px 8px 12px; }
+.mk-meta { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--page-text-xs); color: var(--page-muted); }
+
+.mk-search { display: flex; align-items: center; gap: 6px; width: 200px; height: 28px; padding: 0 10px; border-radius: 9999px; background: color-mix(in srgb, var(--ab-fg) 5%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ab-fg) 6%, transparent); color: var(--ab-muted, currentColor); transition: box-shadow 120ms ease-out; }
+.mk-search input { height: 100%; min-width: 0; flex: 1; background: transparent; font-size: 13px; color: var(--ab-fg); outline: none; }
+.mk-search input::placeholder { color: var(--ab-muted, currentColor); }
+.mk-search input::-webkit-search-cancel-button { display: none; }
+
+/* an item's picture (CardArt.tsx): a grainy gradient in its colours (cardLook.ts sets --m1..--m4 and where each sits,
+   --p1..--p4) with its mark in the middle; on a card, the gradient moves a little on hover, and nothing moves under
+   Reduce motion. The same colours in both themes, so a mark reads the same on either. */
+.mk-art { position: relative; display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; isolation: isolate; container-type: size; background: var(--m2); }
+.mk-art-bg { position: absolute; inset: -25%; z-index: -2; filter: blur(6cqw); transition: transform 1.6s cubic-bezier(.2, .7, .2, 1);
+  background:
+    radial-gradient(24% 36% at var(--p4), var(--m4) 0%, color-mix(in srgb, var(--m4) 85%, transparent) 30%, transparent 80%),
+    radial-gradient(30% 42% at var(--p3), var(--m3) 0%, var(--m3) 30%, transparent 78%),
+    conic-gradient(from var(--turn) at var(--p1), var(--m1), var(--m2) 30%, var(--m3) 52%, var(--m2) 74%, var(--m1)); }
+/* the grain: fine noise over it all, heavier where the colours are deep */
+.mk-art::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .8; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 2.2 -.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px; }
+.mk-art-mark { display: grid; place-items: center; width: 100%; height: 100%; }
+.mk-art-logo { height: 34cqh; max-width: 46cqw; object-fit: contain; }
+.mk-art-sq { border-radius: 22%; }
+.mk-art-letter { font-size: 40cqh; line-height: 1; font-weight: 600; letter-spacing: -.04em; }
+.mk-art-name { max-width: 86%; font-family: var(--font-display); font-size: clamp(15px, min(10cqw, 22cqh), 32px); line-height: 1.04; font-weight: 600; letter-spacing: -.025em; color: #fff; text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
+.mk-art-name[data-fit="m"] { font-size: clamp(14px, min(8.6cqw, 19cqh), 28px); }
+.mk-art-name[data-fit="l"] { font-size: clamp(13px, min(7.2cqw, 16cqh), 24px); }
+/* the sheet's square, beside the name */
+.mk-art-tile { width: 56px; height: 56px; flex: none; border-radius: 16px; }
+.mk-art-tile .mk-art-logo { height: 52cqh; max-width: 64cqw; }
+.mk-art-tile .mk-art-letter { font-size: 50cqh; }
+.mk-art-icon { color: #fff; }
+@media (prefers-reduced-motion: no-preference) {
+  .mk-card:hover .mk-art-bg { transform: scale(1.12) rotate(6deg); }
+  .mk-card .mk-art-mark > * { transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+  .mk-card:hover .mk-art-mark > * { transform: scale(1.05); }
+}
+@media (prefers-reduced-motion: reduce) { .mk-art-bg { transition: none; } }
+
+@media (prefers-reduced-motion: reduce) { .mk-card { transition: none; } }

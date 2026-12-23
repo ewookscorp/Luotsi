@@ -1,0 +1,22 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const SRC = join(__dirname, '../..');
+const read = (p: string): string => readFileSync(join(SRC, p), 'utf8').replace(/\r\n/g, '\n');
+
+describe('the hairline edge', () => {
+  it('is a 1px inset a step off the fill, in the components layer', () => {
+    const css = read('index.css');
+    expect(css).toMatch(/:root \{ --ab-edge: color-mix\(in srgb, var\(--ab-fg\) 7%, transparent\); \}/);
+    const layer = css.slice(css.indexOf('@layer components {\n  .ab-edge'));
+    expect(layer).toMatch(/^@layer components \{\n {2}\.ab-edge \{ box-shadow: inset 0 0 0 1px var\(--ab-edge\); \}/);
+  });
+
+  it('edges the raised buttons, secondary buttons and the composer\'s +, and no chat bubble', () => {
+    expect(read('components/layout/Sidebar.tsx')).toMatch(/const RAISED = 'ab-edge /);
+    expect(read('components/ui/Button.tsx')).toMatch(/secondary: 'ab-edge /);
+    expect(read('features/chat/Composer.tsx')).toMatch(/const ADD = 'chat-round ab-edge /);
+    expect(read('index.css')).not.toMatch(/\.chat-(?:bubble|page)[^{]*\{[^}]*--ab-edge/);
+  });
+});

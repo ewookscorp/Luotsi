@@ -1,0 +1,22 @@
+import type { AreaTranslations } from '../../types';
+import es from './es';
+import fr from './fr';
+import de from './de';
+import it from './it';
+import ptBR from './pt-BR';
+import nl from './nl';
+import pl from './pl';
+import tr from './tr';
+import uk from './uk';
+import ru from './ru';
+import ar from './ar';
+import hi from './hi';
+import bn from './bn';
+import id from './id';
+import vi from './vi';
+import th from './th';
+import ja from './ja';
+import zhCN from './zh-CN';
+import ko from './ko';
+
+export const shell: AreaTranslations = { es, fr, de, it, 'pt-BR': ptBR, nl, pl, tr, uk, ru, ar, hi, bn, id, vi, th, ja, 'zh-CN': zhCN, ko };

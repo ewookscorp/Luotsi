@@ -1,0 +1,345 @@
+import { useT } from '../../lib/i18n';
+import { Fragment, useEffect, useRef, useState, type ComponentType, type KeyboardEvent, type RefObject } from 'react';
+import { CreditCard, Search, X } from '../../components/ui/icons';
+import { useCloud } from '../cloud/cloudAccount';
+import './settings.css';
+import { Button, FIELD_SHAPE, Icon, Kbd, MODAL_BACKDROP, MODAL_SURFACE, cn, isDialogOpen } from '../../components/ui';
+import { useHotkey } from '../../lib/hooks';
+import { settingsPartAnchor, ui, useStore, type SettingsPageId, type SettingsSection } from '../../lib/store';
+import { SETTINGS_PAGES, invitedTeam, settingsPage } from './nav';
+import { searchSettings, settingRows, type SettingRow } from './settingsSearch';
+import { Marked, PALETTE_ROW, PALETTE_ROW_ON, PaletteFooter } from '../../components/layout/PaletteRow';
+import { shortcut } from '../../lib/platform';
+import { LeaveCopy } from '../../components/ui/leave';
+
+type SettingResult = ReturnType<typeof searchSettings<SettingRow>>[number];
+import { AppearanceSection } from './sections/Appearance';
+import { ComputerUseSection } from './sections/ComputerUse';
+import { useComputerPermissionsNeeded, useNotificationsMissing } from './sections/Permissions';
+import { NotificationsSection } from './sections/Notifications';
+import { AboutPage, AccountPage, BotsPage, ConnectionsPage, DataPage, GeneralPage, VoicePage } from './pages';
+import { useSettingsShown } from './shown';
+import { useCloudLink } from '../cloud/cloudClient';
+import { ComputerPicker } from '../cloud/ComputerPicker';
+import { settingsPageIsComputers } from '../cloud/allComputers';
+import { landWhenReady } from './landOn';
+
+/*
+ * Settings is a centred overlay over the dimmed app, about 898×700 (the owner's call
+ * 2026-11-27; settings.css holds its colours): Esc, ✕ or a click outside closes it, and
+ * it opens and closes in one frame. A 197px nav down its left (search with "/", then one short list of pages with no
+ * headings: 32px rows, 14px labels, 16px icons at a 1.5px line) and the page beside it: a 24px title, then titled
+ * sections, each one rounded card of rows; ✕ at the top right.
+ */
+
+/** Each page; one made of several sections is put together in pages.tsx. */
+const PAGES: Record<SettingsPageId, ComponentType> = {
+  general: GeneralPage,
+  appearance: AppearanceSection,
+  notifications: NotificationsSection,
+  account: AccountPage,
+  bots: BotsPage,
+  voice: VoicePage,
+  computer: ComputerUseSection,
+  connections: ConnectionsPage,
+  data: DataPage,
+  about: AboutPage,
+};
+
+/*
+ * The nav's rows: 32px, 2px apart, a 16px icon and a 14px label in the text colour, 10px corners; a light
+ * fill under the pointer, and the chosen or pressed one the darker fill, in place.
+ */
+const NAV_ROW =
+  'no-drag relative flex h-8 w-full min-w-0 items-center gap-2 rounded-[10px] px-[9px] text-start text-[14px] leading-5 text-fg select-none outline-none ' +
+  '';
+const NAV_ROW_IDLE = 'hover:bg-[var(--st-hover)] active:bg-[var(--st-selected)]';
+const NAV_ROW_ACTIVE = 'bg-[var(--st-selected)]';
+
+/** The page open doesn't apply here (any more: another computer on screen, the account service gone): Settings goes to General. */
+export function pageGone(page: SettingsPageId | null, shown: (id: SettingsSection) => boolean): boolean {
+  return !!page && !shown(page);
+}
+
+/** The left column: the search field on top, then the pages (of the computer on screen: the sidebar's filter, or the page's picker, switches it). */
+function SettingsNav({ query, setQuery, input, onSearchKey }: {
+  query: string; setQuery: (q: string) => void;
+  input: RefObject<HTMLInputElement | null>;
+  onSearchKey: (e: KeyboardEvent<HTMLInputElement>) => void;
+}) {
+  const t = useT();
+  const active = useStore((s) => s.settingsSection) ?? 'general';
+  // Computer use's and Notifications' rows carry a dot while the system still has to allow something there
+  const computerNeeded = useComputerPermissionsNeeded();
+  const notificationsNeeded = useNotificationsMissing();
+  const shown = useSettingsShown();
+  // Billing (its popup) right under Account wherever the cloud is offered, signed in or out, as the Account page's card has it
+  const billing = useCloud((s) => s.supported !== false);
+  const searching = query.trim().length > 0;
+
+  return (
+    <nav aria-label={t('settings.nav.aria')} className="flex w-[197px] shrink-0 flex-col border-e border-[var(--st-divider)]">
+      {/* the top: the search field, always there (the owner's call 2026-11-27: "like command K but for it"), the app's
+          one-line field (a filled pill, Input's size and fill), its icon and text in line with the rows' below */}
+      <div className="shrink-0 px-3 pt-[17px] pb-2">
+        <label className={cn(FIELD_SHAPE, 'squircle no-drag flex w-full items-center gap-2 bg-surface-2 ps-[9px] pe-2 text-muted transition-[background-color] duration-150 ease-rare hover:bg-surface-3')}>
+          <Icon icon={Search} size={16} className="shrink-0" />
+          <input
+            ref={input}
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={onSearchKey}
+            spellCheck={false}
+            autoCorrect="off"
+            autoCapitalize="off"
+            placeholder={t('common.search')}
+            aria-label={t('settings.search.aria')}
+            role="combobox"
+            aria-expanded={searching}
+            aria-controls={RESULTS_ID}
+            aria-autocomplete="list"
+            className="min-w-0 flex-1 bg-transparent text-[14px] text-fg outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
+          />
+          {searching ? (
+            <button type="button" aria-label={t('settings.search.clear')} onMouseDown={(e) => e.preventDefault()} onClick={() => { setQuery(''); input.current?.focus(); }} className="ab-pill flex size-5 shrink-0 items-center justify-center rounded text-muted hover:text-fg">
+              <Icon icon={X} size={12} />
+            </button>
+          ) : <Kbd className="ab-pill px-1.5 bg-[color-mix(in_srgb,var(--ab-fg)_8%,transparent)]">{shortcut('F')}</Kbd>}
+        </label>
+      </div>
+      {/* the pages: one list, each a row with its own icon (nav.ts) */}
+      <div className="no-drag min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-3 pb-3">
+        <ul className="flex flex-col gap-0.5">
+          {SETTINGS_PAGES.filter((p) => shown(p.id)).map((p) => {
+            const on = !searching && p.id === active;
+            const dot = (p.id === 'computer' && computerNeeded) || (p.id === 'notifications' && notificationsNeeded);
+            return (
+              <Fragment key={p.id}>
+              <li>
+                <button
+                  type="button"
+                  aria-current={on ? 'page' : undefined}
+                  className={cn(NAV_ROW, on ? NAV_ROW_ACTIVE : NAV_ROW_IDLE)}
+                  onClick={() => { setQuery(''); ui.openSettings(p.id); }}
+                >
+                  <Icon icon={p.icon} size={16} className="shrink-0" />
+                  <span className="truncate">{p.label}</span>
+                  {dot ? <span aria-label={t('settings.needsAttention')} className="ms-auto size-1.5 shrink-0 rounded-full bg-attention" /> : null}
+                </button>
+              </li>
+              {p.id === 'account' && billing ? (
+                <li>
+                  <button type="button" className={cn(NAV_ROW, NAV_ROW_IDLE)} onClick={() => { setQuery(''); ui.openBilling(); }}>
+                    <Icon icon={CreditCard} size={16} className="shrink-0" />
+                    <span className="truncate">{t('cloud.paywall.billing')}</span>
+                  </button>
+                </li>
+              ) : null}
+              </Fragment>
+            );
+          })}
+        </ul>
+      </div>
+    </nav>
+  );
+}
+
+const RESULTS_ID = 'settings-search-results';
+
+/**
+ * Settings' search, the ⌘K palette's list over every setting on every page (features/settings/settingsSearch.ts):
+ * each row its page's icon, its name with the matched words in semibold and where it is, the highlight moved by the
+ * arrows and the pointer; Enter or a click opens it (SettingsModal `pick`).
+ */
+function SettingsResults({ results, at, setAt, onPick }: {
+  results: SettingResult[]; at: number; setAt: (i: number) => void; onPick: (r: SettingResult) => void;
+}) {
+  const t = useT();
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => { list.current?.querySelector<HTMLElement>(`[data-index="${at}"]`)?.scrollIntoView({ block: 'nearest' }); }, [at]);
+  return (
+    <div className="relative flex min-h-0 min-w-0 flex-1 flex-col pt-14">
+      <div ref={list} id={RESULTS_ID} role="listbox" aria-label={t('settings.search.results')} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-2">
+        {results.map((r, i) => (
+          <button
+            key={r.key}
+            type="button"
+            id={`${RESULTS_ID}-${i}`}
+            role="option"
+            aria-selected={i === at}
+            tabIndex={-1}
+            data-index={i}
+            onMouseMove={() => { if (i !== at) setAt(i); }}
+            // the field keeps the focus (and its caret)
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => onPick(r)}
+            className={cn(PALETTE_ROW, 'rounded-control-lg', i === at && PALETTE_ROW_ON)}
+          >
+            <span className="flex size-5 shrink-0 items-center justify-center text-fg-2"><Icon icon={r.icon} size={16} /></span>
+            <span className="flex min-w-0 flex-1 items-baseline gap-2">
+              <span className="max-w-[65%] shrink-0 truncate text-copy text-fg"><Marked text={r.label} ranges={r.ranges} /></span>
+              {r.trail ? <span className="min-w-0 truncate text-note text-muted">{r.trail}</span> : null}
+            </span>
+          </button>
+        ))}
+        {!results.length ? <p role="status" className="px-3 py-10 text-center text-copy text-muted">{t('settings.search.none')}</p> : null}
+      </div>
+      <PaletteFooter verb={results.length ? t('prefs.search.open') : undefined} escKeys={['esc']} escLabel={t('prefs.search.clear')} />
+    </div>
+  );
+}
+
+/** The page: its title (✕ sits at the overlay's top right), then its sections scrolling below it. */
+function SettingsContent() {
+  const section = useStore((s) => s.settingsSection) ?? 'general';
+  const target = useStore((s) => s.settingsTarget);
+  const visit = useStore((s) => s.settingsVisit);
+  const page = settingsPage(section);
+  const Page = PAGES[section];
+  const scroller = useRef<HTMLDivElement>(null);
+  const last = useRef<SettingsPageId | null>(null);
+
+  // a page starts at the top, or where it was asked to open: a section of it (a link to Vault, Backups, Agents…) or a
+  // search result's row, there at once on a page that has just opened, travelled to on the one already showing
+  // (landOn.ts). An invite to a team opens Team's section.
+  useEffect(() => {
+    const root = scroller.current;
+    if (!root) return;
+    const fresh = last.current !== section;
+    last.current = section;
+    if (fresh) root.scrollTop = 0;
+    const place = invitedTeam(target) ? settingsPartAnchor('team') : target;
+    if (!place) return;
+    return landWhenReady(root, place, { instant: fresh, reduce: matchMedia('(prefers-reduced-motion: reduce)').matches });
+  }, [section, target, visit]);
+
+  return (
+    <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+      {/* a header row above the scroller, so ✕ never sits on the scrollbar or a card: the page's title on the
+          content's left edge (the same gutter as the scroller below, so they line up), ✕ level with the title */}
+      <div className="relative me-1.5 shrink-0 overflow-clip pt-8 [scrollbar-gutter:stable]">
+        <header className="mx-auto flex w-full max-w-4xl items-center gap-3 pe-14 ps-[45px]">
+          {/* the title alone (what is on the page stays its tooltip and the search's) */}
+          <h1 title={page.description} className="min-w-0 flex-1 truncate text-[24px] leading-8 font-medium tracking-[-0.01em] text-fg">{page.label}</h1>
+          {/* every computer's bots showing: which computer a computer's page is, and where its changes go */}
+          {settingsPageIsComputers(section) ? <ComputerPicker className="-my-0.5 shrink-0" /> : null}
+        </header>
+      </div>
+      {/* inset from the window's bottom edge and rounded corners: the scrollbar floats inside, like the chat's */}
+      <div ref={scroller} data-settings-scroller="" tabIndex={-1} className="me-1.5 mb-3 min-h-0 flex-1 overflow-y-auto outline-none [scrollbar-gutter:stable]">
+        <div className="settings-page mx-auto flex w-full max-w-4xl flex-col gap-7 pt-[27px] pe-4 pb-9 ps-8">
+          <Page key={section} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/**
+ * Settings over the dimmed app (the owner's call 2026-11-27; from 2026-11-14 it filled the window):
+ * an ≈898×700 panel, smaller windows keep a 24px margin. It opens and closes in one frame. Escape (once a field has
+ * let go), ✕ or a click on the dimmed app closes it, and Tab stays inside it. The whole window is dimmed, the rail
+ * with it (the owner's call 2026-12-17). A computer picked in the page's header brings its own settings, and a page
+ * that computer doesn't have gives way to General.
+ */
+export function SettingsModal() {
+  const t = useT();
+  const open = useStore((s) => s.settingsSection !== null);
+  const popup = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const shown = useSettingsShown();
+  const [query, setQuery] = useState('');
+  const [at, setAt] = useState(0);
+  const results = searchSettings(settingRows().filter((r) => shown(r.section)), query);
+  const searching = query.trim().length > 0;
+  const current = results[Math.min(at, results.length - 1)];
+  useEffect(() => { setAt(0); }, [query]);
+  const section = useStore((s) => s.settingsSection);
+  const computer = useCloudLink((s) => `${s.computer}:${s.team ?? ''}`);
+  // a page that stops applying (another computer on screen, the account service gone) gives way to General
+  const gone = pageGone(section, shown);
+  useEffect(() => { if (gone) ui.openSettings('general'); }, [computer, gone]);
+
+  // Escape closes, unless a dialog or menu owns it; inside a field it only lets go of the field (the search field's
+  // own Escape clears it, then closes: `onSearchKey`)
+  useHotkey((e) => e.key === 'Escape' && !isDialogOpen(), () => {
+    const el = document.activeElement;
+    if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) el.blur();
+    else ui.closeSettings();
+  }, open);
+  // the search field takes the keyboard as Settings opens, and on ⌘F or "/" while it is open
+  useEffect(() => { if (open) input.current?.focus({ preventScroll: true }); else setQuery(''); }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      const find = (e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'f';
+      const typing = document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement;
+      if (!(find || (e.key === '/' && !typing)) || isDialogOpen()) return;
+      e.preventDefault();
+      e.stopPropagation();
+      input.current?.focus();
+      input.current?.select();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [open]);
+
+  const pick = (r: SettingResult) => {
+    setQuery('');
+    ui.openSettings(r.section, r.anchor);
+  };
+  const onSearchKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.nativeEvent.isComposing) return;
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && searching) {
+      e.preventDefault();
+      // round the ends, as the palette's list does
+      if (results.length) setAt((i) => (i + (e.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length);
+    } else if (e.key === 'Enter' && searching) {
+      e.preventDefault();
+      if (current) pick(current);
+    } else if (e.key === 'Escape') {
+      // a query clears first; an empty field closes Settings
+      e.preventDefault();
+      e.stopPropagation();
+      if (query) setQuery('');
+      else ui.closeSettings();
+    }
+  };
+
+  // Tab goes round the panel's own controls, never to the app behind it
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'Tab' || e.defaultPrevented || !popup.current) return;
+    const items = Array.from(popup.current.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((x) => x.offsetParent !== null && x.tabIndex >= 0);
+    if (!items.length) return;
+    const first = items[0]!, last = items[items.length - 1]!;
+    const at = document.activeElement;
+    if (e.shiftKey && (at === first || at === popup.current)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
+  };
+
+  if (!open) return null;
+  return (
+    // closed, it is gone at once and a still copy of it fades out (leave.ts)
+    <div data-leave-root="" className="settings-layer fixed inset-0 z-40 flex items-center justify-center p-6">
+      <div aria-hidden data-leave="scrim" className={cn('ab-scrim absolute inset-0', MODAL_BACKDROP)} onMouseDown={ui.closeSettings} />
+      <div
+        ref={popup}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t('common.settings')}
+        data-leave="sheet"
+        tabIndex={-1}
+        onKeyDown={onKey}
+        className={cn(MODAL_SURFACE, 'ab-sheet settings-sheet no-drag relative flex h-[min(700px,100%)] w-[min(898px,100%)] min-h-0 min-w-0 overflow-clip rounded-[16px] outline-none')}
+      >
+        <SettingsNav query={query} setQuery={setQuery} input={input} onSearchKey={onSearchKey} />
+        {searching ? <SettingsResults results={results} at={Math.min(at, Math.max(0, results.length - 1))} setAt={setAt} onPick={pick} /> : <SettingsContent />}
+        <Button variant="ghost" size="icon-sm" icon={X} aria-label={t('common.close')} onClick={ui.closeSettings} className="absolute top-2.5 end-2.5" />
+      </div>
+      <LeaveCopy />
+    </div>
+  );
+}

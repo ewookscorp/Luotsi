@@ -1,0 +1,93 @@
+// The bot chat's header: no bar, only the bot itself floating at the top centre of the chat, its live face in a round
+// glass orb with its name in a glass pill under it, both of the glass of small floating controls (components/ui/liquidGlass.ts). Pressing it opens or closes the bot's side panel (⌥⌘B, Settings › Keyboard). The bot's live browser sits at the end. The strip it sits in drags the window. A right click on the bot opens its menu (Bot
+// settings, Rename, Pin, Find in chat, Copy bot ID), and a dot on the orb marks a reply unread in another thread.
+import { useEffect, type MouseEvent } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import type { Bot, Thread } from '@appubot/protocol';
+import { BotAvatar, Icon, Tooltip, claimContextMenu, openContextMenu, useLiquidGlass } from '../../components/ui';
+import { useWorkKind, useWorkMood } from '../../lib/workMood';
+import './chatIdentity.css';
+import { ChevronRight, GlobeSimple } from '../../components/ui/icons';
+import { setPinned } from '../../lib/actions';
+import { getState, ui, useStore } from '../../lib/store';
+import { closeRightPanel } from '../../components/layout/closeRightPanel';
+import { commandLabel } from '../../lib/keys';
+import { playBotAct } from '../../lib/botActs';
+import { useT } from '../../lib/i18n';
+import { headerMenuItems } from './chatMenus';
+import { openFind } from './ThreadSearch';
+
+/** The side panel's button and its keys: the bot on screen's panel opens, or closes. */
+export function toggleBotPanel(): void {
+  if (getState().rightOpen) closeRightPanel();
+  else ui.openRight('overview');
+}
+
+export function ChatHeader({ bot, thread }: { bot: Bot; thread: Thread | undefined }) {
+  const t = useT();
+  const reduce = useReducedMotion();
+  const orbGlass = useLiquidGlass<HTMLSpanElement>();
+  const nameGlass = useLiquidGlass<HTMLSpanElement>();
+  const browserGlass = useLiquidGlass<HTMLButtonElement>();
+  const panelOpen = useStore((s) => s.rightOpen);
+  const work = useWorkMood(bot.id);
+  const kind = useWorkKind(bot.id);
+  const needsYou = useStore((s) => !!thread && (thread.status === 'waiting' || s.pendingPermissions.some((p) => p.threadId === thread.id)));
+  // a bot with a main thread: its threads carry their own marks in the lists, so none dots its name
+  const othersUnread = useStore((s) => !bot.mainThreadId && s.threads.some((x) => x.botId === bot.id && x.id !== thread?.id && !!s.unread[x.id]));
+  // its chat opens: the bot waves
+  const threadId = thread?.id;
+  useEffect(() => { if (threadId) playBotAct(bot.id, 'wave'); }, [threadId]);
+  // the bot's own browser is running: one press opens its live view (the side panel's Browser tab)
+  const browsing = useStore((s) => !!s.computer?.browsers?.some((b) => b.botId === bot.id) && !(s.rightOpen && s.rightTab === 'browser'));
+  const open = () => { playBotAct(bot.id, 'wave'); toggleBotPanel(); };
+  const menu = (e: MouseEvent) => {
+    claimContextMenu(e);
+    openContextMenu(headerMenuItems({
+      pinned: !!bot.pinned,
+      on: {
+        settings: () => ui.openRight('bot'),
+        rename: () => ui.openModal({ kind: 'rename-bot', botId: bot.id }),
+        pin: () => void setPinned(bot, !bot.pinned),
+        find: openFind,
+        copyId: () => void navigator.clipboard.writeText(bot.id),
+      },
+    }), { x: e.clientX, y: e.clientY }, bot.name);
+  };
+  return (
+    <header className="app-header chat-identity drag">
+      <h1 className="sr-only">{bot.name}</h1>
+      <div className="chat-identity-side no-drag" />
+      <Tooltip label={t('chat.header.botDetails')} keys={commandLabel('panel')} side="bottom">
+        <motion.button
+          type="button"
+          aria-label={t('chat.header.botDetails')}
+          aria-expanded={panelOpen}
+          data-panel-toggle={panelOpen ? undefined : ''}
+          onClick={open}
+          onContextMenu={menu}
+          className="chat-identity-btn no-drag"
+          whileHover={reduce ? undefined : { scale: 1.05 }}
+          whileTap={reduce ? undefined : { scale: 0.9 }}
+          transition={{ type: 'spring', stiffness: 520, damping: 24 }}
+        >
+          <span ref={orbGlass} className="chat-identity-orb liquid-glass">
+            <BotAvatar bot={bot} size={34} mood={needsYou ? 'needs-you' : work ?? 'rest'} work={kind} />
+            {othersUnread ? <span role="img" aria-label={t('chat.header.unreadElsewhere')} className="chat-identity-dot ab-dot rounded-full bg-unread" /> : null}
+          </span>
+          <span ref={nameGlass} className="chat-identity-name liquid-glass"><span className="chat-identity-label">{bot.name}</span><Icon icon={ChevronRight} size={10} className="chat-identity-chev" aria-hidden /></span>
+        </motion.button>
+      </Tooltip>
+      <div className="chat-identity-side end no-drag">
+        {browsing ? (
+          <Tooltip label={t('nav.panel.browser')} side="bottom">
+            <button type="button" aria-label={t('nav.panel.browser')} ref={browserGlass} className="chat-identity-mini liquid-glass relative" onClick={() => ui.openRight('browser')}>
+              <Icon icon={GlobeSimple} size={16} />
+              <span aria-hidden className="absolute end-1 top-1 size-1.5 rounded-full bg-accent" />
+            </button>
+          </Tooltip>
+        ) : null}
+      </div>
+    </header>
+  );
+}

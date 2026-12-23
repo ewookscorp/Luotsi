@@ -1,0 +1,89 @@
+/* The bot chat's header (ChatHeader): the bot's face in a round glass orb, its name in a glass pill under it, both
+   floating over the top of the chat. The strip they sit in is the window's drag area; only the orb and its pill take
+   clicks. Off the glass frame the same pieces use the raised tone. */
+/* ThreadView's frame: with no bar above it the chat fills the frame up to the window's top, as on the glass frame, and
+   what sits at the chat's top (the messages, an empty chat's landing, the new-messages pill, the scroll rail) keeps
+   clear of the bot */
+.chat-identity-frame { position: relative; --chat-top-room: 88px; }
+.chat-identity-frame > .page-panel { margin: 0; border-radius: 0; }
+.chat-identity-frame .chat-transcript { padding-top: calc(var(--chat-top-room) + 16px); }
+.chat-identity-frame .chat-landing { padding-top: var(--chat-top-room); }
+.chat-identity-frame .chat-unread { top: var(--chat-top-room); }
+.chat-identity-frame .chat-rail { top: var(--chat-top-room); }
+.chat-identity {
+  position: absolute; top: 0; inset-inline: 0; z-index: 35; height: 44px;
+  display: flex; justify-content: center; align-items: flex-start; padding-top: 8px; overflow: visible;
+  --identity-right: 12px;
+}
+/* the side buttons by the window's edges: the window's frame stays left to right in Arabic too, so they're placed by
+   left and right; on Windows and Linux the right one keeps clear of the window buttons while the chat meets the
+   window's right edge (the side panel shut, --wco-right in index.css) */
+html:is([data-platform='win32'], [data-platform='linux']) .chat-frame-edge > .chat-identity { --identity-right: calc(12px + var(--wco-right)); }
+.chat-identity-side { position: absolute; top: 10px; left: 12px; display: flex; gap: 6px; align-items: center; }
+.chat-identity-side.end { left: auto; right: var(--identity-right); }
+[dir='rtl'] .chat-identity-side { left: auto; right: var(--identity-right); }
+[dir='rtl'] .chat-identity-side.end { right: auto; left: 12px; }
+.chat-identity-btn { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 0; border: 0; background: none; cursor: pointer; outline: none; }
+.chat-identity-orb, .chat-identity-name, .chat-identity-mini {
+  background: var(--float-tint, var(--ab-tone-raised));
+  -webkit-backdrop-filter: var(--float-blur, blur(24px) saturate(180%)); backdrop-filter: var(--float-blur, blur(24px) saturate(180%));
+  border: .5px solid var(--float-edge, var(--ab-hairline));
+  box-shadow: inset 0 .5px 0 var(--float-top, transparent), var(--float-shadow, 0 6px 20px -8px rgba(0, 0, 0, .25));
+}
+.chat-identity-orb { position: relative; z-index: 1; width: 54px; height: 54px; border-radius: 9999px; display: grid; place-items: center; }
+/* in the chat header: an avatar-sized circle over a name capsule, as a contact header */
+.chat-identity { --orb-size: 46px; --orb-tuck: 6px; }
+.chat-identity .chat-identity-orb { width: var(--orb-size); height: var(--orb-size); }
+/* a reply unread in another of its threads: a dot on the orb's rim, at its top end */
+.chat-identity-dot { position: absolute; top: 5px; inset-inline-end: 5px; width: 8px; height: 8px; box-shadow: 0 0 0 1.5px var(--ab-content); }
+/* the name: a clear capsule tucked behind the orb's lower edge, a bright rim along its top, a soft drop */
+.chat-identity-name {
+  position: relative; display: inline-flex; align-items: center; gap: 2px;
+  max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  margin-top: calc(-1 * var(--orb-tuck, 6px)); padding: 5px 9px 5px 13px;
+  border-radius: 9999px; font-size: 14px; line-height: 18px; font-weight: 600; letter-spacing: -.005em;
+  background: color-mix(in srgb, var(--ab-content) 38%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(190%) brightness(1.1); backdrop-filter: blur(10px) saturate(190%) brightness(1.1);
+  border: 0;
+  box-shadow:
+    inset 0 0 0 .5px rgba(255, 255, 255, .22),
+    inset 0 1px .5px rgba(255, 255, 255, .38),
+    inset 0 -1px 1px rgba(255, 255, 255, .07),
+    0 8px 22px -8px rgba(0, 0, 0, .35);
+}
+.chat-identity-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.chat-identity-chev { flex: none; opacity: .5; }
+/* the name reads over whatever passes under it: its glass a little frostier than the orb's */
+.chat-identity-name.liquid-glass { --lg-blur: 4px; }
+/* the name's bright rim stops where the orb sits over it: the orb's lens would otherwise bend that rim up into a white
+   smear under the bot. Only the rim is cut; the capsule itself still runs behind the orb. */
+.chat-identity .chat-identity-name.liquid-glass::before {
+  --orb-cut: radial-gradient(circle at 50% calc(var(--orb-tuck) - var(--orb-size) / 2), transparent calc(var(--orb-size) / 2 + 1px), #000 calc(var(--orb-size) / 2 + 4px));
+  -webkit-mask: var(--orb-cut); mask: var(--orb-cut);
+}
+.chat-identity-mini { width: 30px; height: 30px; border-radius: 9999px; display: grid; place-items: center; cursor: pointer; transition: scale 150ms var(--ease-out-quint); }
+.chat-identity-mini:active { scale: .94; }
+@media (prefers-reduced-motion: reduce) { .chat-identity-mini:active { scale: none; } }
+/* At rest the bot in the orb is never still: it floats and sways gently (its face still blinks and looks around).
+   Paused while the window is away, off for reduced motion. */
+@keyframes chat-orb-idle {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-2.5px) rotate(-5deg); }
+  50% { transform: translateY(0) rotate(0deg) scale(1.03); }
+  75% { transform: translateY(-1.5px) rotate(5deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chat-identity-orb > .ab-bot[data-mood='rest']:not([data-act]) { animation: chat-orb-idle 3.6s ease-in-out infinite; transform-origin: 50% 70%; }
+}
+:root[data-away] .chat-identity-orb > .ab-bot { animation-play-state: paused; }
+/* Messages fade out as they scroll up under the orb, so a bubble in the bot's own colour never sits right behind it
+   and swallows it: the transcript's top edge fade (Transcript.tsx), taller, a gradient laid over the scroller rather
+   than a mask on it, which would cost every scroll frame (bench/scroll.mjs). A chat with a background picture keeps its
+   own edge mask. It stays on even with nothing scrolled past the top, where it fades only the chat's own colour. */
+.chat-identity-frame .chat-top-fade {
+  height: calc(var(--chat-top-room) + 2px); opacity: 1;
+  background: linear-gradient(to bottom, var(--ab-content) 0, var(--ab-content) 28px, color-mix(in srgb, var(--ab-content) 65%, transparent) 58px, transparent 100%);
+}
+/* the header's circle casts no shadow: only its edge */
+.chat-identity .chat-identity-orb { --lg-shadow: 0 0 0 .5px rgba(0, 0, 0, .06); --float-shadow: none; }
+html.dark .chat-identity .chat-identity-orb { --lg-shadow: 0 0 0 .5px rgba(0, 0, 0, .45); }

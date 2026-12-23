@@ -1,0 +1,555 @@
+/* Modified for Luotsi on 2026-12-21: independent branding and local desktop operation; original notices retained. */
+/** Shared types for the core: injected dependencies and the service registry. */
+import type { AgentRuntime, RuntimeHooks } from '@appubot/agent-runtime';
+import type { NotificationAccess } from '@appubot/protocol';
+import type { Auth } from './auth';
+import type { EventBus } from './events';
+import type { AcpRegistryService, PackageRunner } from './services/acpRegistry';
+import type { AgentBridgeService } from './services/agentBridge';
+import type { AgentCursorHost } from './services/agentCursor';
+import type { AgentSetupService } from './services/agentSetup';
+import type { AnalyticsConfig, AnalyticsService } from './services/analytics';
+import type { AppUpdateService, AppUpdaterHost } from './services/appUpdate';
+import type { BackupService } from './services/backup';
+import type { BotBundleService } from './services/botBundle';
+import type { BotsService } from './services/bots';
+import type { BotScreenHost, BotScreens } from './services/botScreens';
+import type { BotBrowsers } from './services/browser/botBrowser';
+import type { ChannelsService } from './services/channels';
+import type { CharactersService } from './services/characters';
+import type { ChatService } from './services/chat';
+import type { CloudAccountService } from './services/cloudAccount';
+import type { CloudExportService } from './services/cloudExport';
+import type { ComposioService } from './services/composio';
+import type { ComposioConnect } from './services/composioConnect';
+import type { ComputerService, ComputerBackend } from './services/computer';
+import type { ConnectDeps, ConnectService } from './services/connect';
+import type { ConnectorsService } from './services/connectors';
+import type { CreditService } from './services/credit';
+import type { DashboardService } from './services/dashboard';
+import type { ControlBarHost, DesktopControlService } from './services/desktopControl';
+import type { DeviceLoginService } from './services/deviceLogin';
+import type { DevicesService } from './services/devices';
+import type { DocumentsService } from './services/documents';
+import type { FilesService } from './services/files';
+import type { FreeAgentService } from './services/freeAgent';
+import type { installFreeAgent } from './services/freeAgentInstall';
+import type { GitHubService, GitIo } from './services/github';
+import type { GoalsService } from './services/goals';
+import type { GroupsService } from './services/groups';
+import type { HandoffService } from './services/handoffs';
+import type { DesktopHost } from './services/heyAppu/desktop/ports';
+import type { FrameImages } from './services/heyAppu/frames';
+import type { HeyAppuLive } from './services/heyAppu/live/call';
+import type { HeyAppuSession } from './services/heyAppu/session';
+import type { InputWatchHost } from './services/inputRecorder';
+import type { LibraryFoldersService } from './services/libraryFolders';
+import type { LibraryTools } from './services/libraryTools';
+import type { LimitsService } from './services/limits';
+import type { LimitsFetch } from './services/limits/probes';
+import type { CodexCli, LiveCallService } from './services/liveCall';
+import type { LiveViewService } from './services/liveView';
+import type { LoginsService, LoginScope } from './services/logins';
+import type { MacFilesService } from './services/macFiles';
+import type { MachineAlertsService } from './services/machineAlerts';
+import type { MachineLoad } from './services/machineLoad';
+import type { MacLinkService } from './services/macLink';
+import type { RemoteMcp } from './services/mcpRemote';
+import type { Embedder } from './services/memoryEmbedder';
+import type { MemorySearchService } from './services/memorySearch';
+import type { MessageSearchService } from './services/messageSearch';
+import type { MessengersService } from './services/messengers';
+import type { ModelEndpointsService } from './services/modelEndpoints';
+import type { HelperTransport } from './services/nativeHelper';
+import type { installNativeAgent } from './services/nativeInstall';
+import type { NotificationsService } from './services/notifications';
+import type { OutsideApiService } from './services/outsideApi';
+import type { ManagerBackend, PasswordManagersService } from './services/passwordManagers';
+import type { PhotonOrigins } from './services/photon';
+import type { PowerHost, PowerService } from './services/power';
+import type { PromoService } from './services/promo';
+import type { ProvidersService } from './services/providers';
+import type { ProviderUpdatesService, UpdateIo } from './services/providerUpdates';
+import type { PushService } from './services/push';
+import type { RoutinesService } from './services/routines';
+import type { SettingsService } from './services/settings';
+import type { SkillsService } from './services/skills';
+import type { StorageService } from './services/storage';
+import type { SystemService } from './services/system';
+import type { TailscaleService } from './services/tailscale';
+import type { TeachService } from './services/teach';
+import type { ThreadsService } from './services/threads';
+import type { TodayDigestService } from './services/todayDigest';
+import type { UsageService } from './services/usage';
+import type { VaultService } from './services/vault';
+import type { VoiceEngine, VoiceRuntime, VoiceService } from './services/voice';
+import type { WorkflowChatService } from './services/workflowChat';
+import type { WorkflowsService } from './services/workflows';
+import type { WorkflowTools } from './services/workflowTools';
+import type { Store } from './store';
+import type { Logger } from './util';
+
+/** what a native notification came to */
+export interface NotifyResult { shown: boolean; error?: string }
+
+/**
+ * This core runs on an Luotsi Cloud computer (its gateway), not on the user's own machine. Present,
+ * the gateway serves only the end-to-end channel and Telegram webhooks to the internet (route `cloud`), Telegram uses
+ * webhooks, Connect's relay stays off, routines and turns pause while the backend says the computer is on hold,
+ * and the bots' instructions say where they run. Absent (the Mac, Windows, Linux desktops, tests), nothing changes.
+ * The object is shared with the headless entry and mutable: `publicUrl` is '' until the backend's bootstrap says it.
+ * With `host: 'self'` the computer is a person's own server instead: as headless, with none of the public port
+ * (`mode.ts` says which of these each service means).
+ */
+export interface CloudDeps {
+  /** `https://<slug>.agent37.app`: the public port the phones, the desktop and Telegram reach this computer at */
+  publicUrl: string;
+  /** what the backend must send the control API (`Authorization: Bearer`), from the instance's env */
+  controlToken: string;
+  /** the Luotsi Cloud backend (`https://appu.bot/app`, or the old `https://account.appubot.com`) and what this computer sends it */
+  backendUrl: string;
+  backendToken: string;
+  /** agent sessions kept up at once across every bot (the 4 GB computer's measured room: V2) */
+  maxLiveSessions: number;
+  /**
+   * Who hosts this computer: `a37` (absent reads as it), Luotsi's own hosting, with the public address above; `self`,
+   * a person's own server, which has no public address and no control API (`publicUrl` and `controlToken` stay ''):
+   * its devices reach it through Luotsi Connect alone and pair with a grant. Read through `mode.ts`, never here.
+   */
+  host?: 'a37' | 'self';
+  /** a person's own server, once it is claimed (absent before, and on every other computer) */
+  server?: ServerClaim;
+}
+
+/**
+ * What a person's own server learned when it was claimed (`CloudServerRedeemResponse`), which a pairing grant is held
+ * against (protocol pairGrant.ts). The headless entry fills it; the core only reads it.
+ */
+export interface ServerClaim {
+  /** this server at the account service (`CloudWorkspace.id`) */
+  computerId: string;
+  /** the person it belongs to (their account id) */
+  ownerId: string;
+  /** its room on Luotsi Connect (protocol `roomIdForPublicKey` of its own key) */
+  room: string;
+  /** the account service's public keys a grant may be signed with (Ed25519, base64url), pinned at the claim */
+  grantKeys: readonly string[];
+}
+
+export interface CorePaths {
+  /** app data (settings, threads, files registry) */
+  dataDir: string;
+  /**
+   * Luotsi Cloud: the computer's own state, apart from the user's data so deleting that never unpairs or disconnects
+   * the computer (`SYSTEM_FILES`: pairings, the Connect identity, the cloud state and credit, kept by the cloud
+   * computer's gateway). Default `dataDir`.
+   */
+  systemDir?: string;
+  /** ~/Luotsi - bot workspaces live here */
+  botsRoot: string;
+  /** copies of files delivered to devices */
+  filesDir: string;
+  logsDir: string;
+  /** absolute path of packages/mcp-bridge/dist/bridge.mjs (dev) or resources/bridge/bridge.mjs (prod) */
+  bridgePath: string;
+  /** absolute path of the Swift appubot-helper binary (may not exist) */
+  helperPath?: string;
+  /** absolute path of the voice host script (out/main/voiceHost.js): the process that runs the speech models (absent in tests) */
+  voiceHostPath?: string;
+  /** the memory search worker (out/main/memoryWorker.js) and the wasm file it runs, beside it (absent in tests) */
+  memoryWorkerPath?: string;
+  memoryWasmPath?: string;
+  /** where the memory search model already is (the Luotsi Cloud image); else it downloads into the data folder */
+  memoryModelDir?: string;
+}
+
+/**
+ * Re-encoding screenshots for the live view (Electron nativeImage in the app; none in tests): the picture shrunk so
+ * its long edge is at most `maxDim` px, as JPEG at `quality` (0..1). Null when it can't (the frame goes out as is).
+ */
+export interface ImageCodec {
+  encode(base64: string, o: { maxDim: number; quality: number }): { data: string; mimeType: string; width: number; height: number } | null;
+}
+
+/**
+ * A picture of the whole screen for live view (`services/liveView.ts`) where the Mac's native helper isn't there (the
+ * Luotsi Cloud computer: an RFB client to its own Xvnc, in its gateway). `frame` answers the
+ * newest picture of the display when it changed since `after` (its number), at most `maxDim` px on the long edge as
+ * JPEG (or PNG) at `quality` 0..1, else `{ unchanged: true }`; `bounds` is the display in the units input is given in
+ * (pixels on X11). `stop` is called when the last device stops watching: nothing may keep running after it.
+ */
+export interface ScreenSource {
+  frame(o: { maxDim: number; quality: number; after: number }): Promise<ScreenFrame>;
+  stop(): void;
+}
+export interface ScreenFrame {
+  unchanged?: boolean;
+  seq?: number;
+  /** base64 picture, when changed */
+  image_base64?: string;
+  width?: number;
+  height?: number;
+  bounds?: { x: number; y: number; width: number; height: number };
+  cursor?: { x: number; y: number };
+}
+
+/** a person's own OS user: its ids, and the home folder it owns (with this process's group access) */
+export interface MemberUser { uid: number; gid: number; home: string }
+
+export interface CoreDeps {
+  /** Independent Luotsi desktop: no vendor cloud, commerce, relay or app broker. */
+  localOnly?: boolean;
+  paths: CorePaths;
+  /** Factory: the core owns the hooks, so it constructs the runtime itself. */
+  runtime: (hooks: RuntimeHooks) => AgentRuntime;
+  imageCodec?: ImageCodec;
+  openExternal: (url: string) => Promise<void> | void;
+  openTerminal: (command: string) => Promise<void> | void;
+  /** SVG → JPEG bytes at `size`px (the Telegram bot's profile photo; Electron offscreen window; absent in tests). */
+  svgToJpeg?: (svg: string, size: number) => Promise<Uint8Array>;
+  /** SVG → PNG bytes at `width` × `height` (a chart in a Word file; Electron offscreen window; absent: the chart's numbers as a table). */
+  svgToPng?: (svg: string, width: number, height: number) => Promise<Uint8Array>;
+  /** HTML (no scripts, everything inline) printed to a PDF on A4 (`create_document`; Electron; absent: no PDFs here). */
+  printPdf?: (html: string, o: { landscape: boolean }) => Promise<Uint8Array>;
+  /**
+   * The app's own face for a bot's visual page (a variable WOFF2 as base64, with its family name): sent inside the page's
+   * document to an app that asks for it (`/pages/:id?font=app`: the desktop window, which is set in it). Absent or null:
+   * the system's face.
+   */
+  pageFont?: () => { family: string; woff2: string } | null;
+  /** turn the ACP registry on though `ACP_REGISTRY` is off (tests) */
+  acpRegistry?: boolean;
+  /** override HTTP fetches made for the ACP registry, its agents' downloads, update checks and Luotsi Connect (tests) */
+  fetch?: typeof fetch;
+  /** Luotsi Connect's service URL and connector (tests) */
+  connect?: ConnectDeps;
+  /**
+   * Pairing a phone and Luotsi Connect need this computer signed in to Luotsi (`cloudAccount.isSignedIn`):
+   * `pairing.start` refuses `sign_in_required` and the relay isn't dialled while signed out. Set by the app; off in tests
+   * unless they ask. An Luotsi Cloud computer is the account's own: always signed in.
+   */
+  accountRequired?: boolean;
+  /**
+   * A thread never sits empty: the bot opens a new one itself with a short line (`ChatService.openThread`, a turn of
+   * Luotsi's own). Set by the apps; off in tests unless they ask (a turn per new thread would run under each of them).
+   */
+  threadOpeners?: boolean;
+  /** override how agent updates look at and run the CLIs on this Mac (tests) */
+  updateIo?: Partial<UpdateIo>;
+  /** override how git, the GitHub CLI and ssh-keygen are found and run (tests: `services/github.ts`) */
+  gitIo?: Partial<GitIo>;
+  /** override how OpenCode, the free agent, is downloaded and installed (tests) */
+  freeAgentInstall?: typeof installFreeAgent;
+  /** Claude Code's, Codex's and Copilot's own download (`nativeInstall.ts`), swapped in tests */
+  nativeInstall?: typeof installNativeAgent;
+  /** override how the ACP registry's npm / Python packages are installed (tests) */
+  packageRunner?: Partial<PackageRunner>;
+  /**
+   * A team's cloud computer whose host runs each person's agents as an OS user of their own (`services/logins.ts`): the
+   * user and home of a login scope (`member:<id>`, `member:unassigned`); none for the computer's own scope. Absent:
+   * everything runs as this process's user, as on a Mac.
+   */
+  memberUsers?: (scope: string) => MemberUser | undefined;
+  /** override the home folder searched for agent profiles (`~/.claude-*`, Synara's) and for the agents' logs Usage reads (tests) */
+  homeDir?: string;
+  /** whether a macOS Keychain item with this service name exists (`providerProfiles.ts`'s `keychainItem`), swapped in tests */
+  keychainItem?: (service: string) => boolean;
+  /** override Composio's MCP and sign-in (tests) */
+  composioConnect?: () => ComposioConnect;
+  /** where Photon (a bot's iMessage) answers; tests point it at a stand-in */
+  photon?: PhotonOrigins;
+  /** override the client for apps on their own servers (tests) */
+  remoteMcp?: () => RemoteMcp;
+  /** Show a path in Finder: folders open, files are revealed (never launched). Falls back to openExternal(file://). */
+  openPath?: (path: string) => Promise<void> | void;
+  /** open a file in its default app (only Luotsi's own files go here: `files.open`) */
+  openFile?: (path: string) => Promise<void> | void;
+  /** moves a file to the OS's Trash (Electron `shell.trashItem`): the old version of a file a bot on another computer replaced (`macLink.put`) */
+  trashItem?: (path: string) => Promise<void>;
+  /** the person's Downloads folder (Electron `app.getPath('downloads')`; absent: ~/Downloads) */
+  downloadsDir?: () => string;
+  /** shows a notification; resolves with whether the OS took it (`error` says why not) */
+  nativeNotify: (title: string, body: string, onClick?: () => void) => Promise<NotifyResult> | void;
+  /** whether the OS shows Luotsi's notifications (absent: `unknown`) */
+  notificationAccess?: () => Promise<NotificationAccess>;
+  /** asks the OS to allow them (macOS: its prompt, while not asked yet) */
+  requestNotifications?: () => Promise<NotificationAccess>;
+  /** opening Luotsi at login (absent in dev and test instances, which must not register themselves) */
+  loginItem?: { get(): boolean; set(on: boolean): void };
+  /**
+   * How to load `@trycua/cua-driver` (`''`) or its `/electron` entry. Packaged builds load it from app.asar.unpacked:
+   * Cua hands its dylib path straight to dlopen, which cannot read inside app.asar. Default: a plain import.
+   */
+  importCua?: (entry: '' | '/electron') => Promise<unknown>;
+  /**
+   * When computer use may start its backend at launch (Cua's driver takes ~70ms of the main thread): the desktop
+   * resolves it once the window's page has started loading, so that work runs while the renderer is busy. Absent:
+   * right after `core.start()` returns.
+   */
+  computerStartAfter?: Promise<unknown>;
+  /** Draws the bot's pointer on the Mac's screen while it uses the computer (Electron overlay; absent in tests). */
+  agentCursor?: AgentCursorHost;
+  /** Hey Appu's crops of a frame for `inspect` and `copy` (Electron's nativeImage; absent in tests) */
+  heyAppuImages?: FrameImages;
+  /** Hey Appu on Windows and Linux: the screens, frames and global hooks it needs (Electron + uiohook-napi; absent on macOS and in tests) */
+  heyAppuDesktop?: DesktopHost;
+  /** the bar shown while a bot on another of the person's computers uses this one, with Stop (`services/desktopControl.ts`) */
+  controlBar?: ControlBarHost;
+  /**
+   * Teach mode's recording on Windows and Linux: global mouse/keyboard hooks, the window in front, display pictures
+   * (Electron + uiohook-napi; absent on macOS, where the Swift helper records, and in tests).
+   */
+  inputWatch?: InputWatchHost;
+  /** Keeps the Mac awake (Electron powerSaveBlocker/powerMonitor + pmset; macOS app only, never dev-harness instances). */
+  power?: PowerHost;
+  /** Luotsi's own updates (electron-updater; the packaged real app only, and only builds that can update themselves) */
+  appUpdater?: AppUpdaterHost;
+  /** where the version policy is read (the packaged real app only): a stopped version refuses everything but updating */
+  versionPolicyUrl?: string;
+  /** usage analytics (Databuddy; the packaged real app and cloud computers) */
+  analytics?: AnalyticsConfig;
+  /** Electron main only, after app ready: `requestMacOSPermissions()` from @trycua/cua-driver/electron */
+  requestCuaPermissions?: () => Promise<{ accessibility: boolean; screenRecording: boolean }> | { accessibility: boolean; screenRecording: boolean };
+  version: string;
+  /** this computer's name (a Mac's as Finder shows it, `electron/computerName.ts`); main updates it on a rename */
+  hostName: string;
+  /** the device's language, as a BCP 47 tag ("hi-IN"): bots write in it by default (absent: no such line in their instructions) */
+  systemLanguage?: () => string | undefined;
+  log?: Logger;
+  /** validate snapshots/results/events against the protocol schemas (dev/test) */
+  validate?: boolean;
+  /** override the gateway port (0 = ephemeral, used by tests) */
+  port?: number;
+  /** bind host override (default '::' falling back to 0.0.0.0) */
+  host?: string;
+  isAppFocused?: () => boolean;
+  showApp?: (threadId?: string) => void;
+  /**
+   * A notification about a chat was clicked: the window comes forward with that chat open, on the computer it is on
+   * (`local`: this one; `cloud`: the person's own cloud computer; `cloud:<team>`: a team's), switching to it first.
+   */
+  openChat?: (to: { computer: string; threadId?: string; groupId?: string }) => void;
+  /** a notification about a setting was clicked: the window comes forward on that Settings section */
+  openSettings?: (section: string) => void;
+  /** a notification about a workflow was clicked: the window comes forward on it in Workflows */
+  openWorkflow?: (id: string, step?: string) => void;
+  /** a voice call from the menu bar is open (`electron/voiceBar.ts`): a downloaded update doesn't restart meanwhile */
+  voiceCallOpen?: () => boolean;
+  /** the main window is out of sight (menu bar only): the relaunch after an update stays that way */
+  windowHidden?: () => boolean;
+  /**
+   * Stops Luotsi as on a quit and starts it again (a restored backup is put in place as it starts). Absent: this
+   * computer can't restore one.
+   */
+  relaunch?: () => void;
+  /**
+   * How long since the user last touched the keyboard or mouse, in ms (Electron's powerMonitor: whole seconds). Background
+   * computer use waits for a pause with it where the native helper can't say (Windows, Linux, an older helper).
+   */
+  systemIdleMs?: () => number;
+  /** the screen is locked (Electron's powerMonitor): the user isn't at this computer, whatever the idle time says */
+  screenLocked?: () => boolean;
+  /**
+   * Calls `fn` when the computer wakes from sleep or its screen is unlocked (Electron's powerMonitor `resume` and
+   * `unlock-screen`); returns the unsubscribe. Luotsi Connect checks its relay socket then (`ConnectService.nudge`).
+   */
+  onWake?: (fn: (why: string) => void) => () => void;
+  /** override computer backends (tests; `screen`: a bot's own screen, `botScreens`); default: [Cua, Native] */
+  computerBackends?: (screen?: string) => ComputerBackend[];
+  /** your Luotsi computer: a display of its own per bot (`services/botScreens.ts`); absent: the bots share one screen */
+  botScreens?: BotScreenHost;
+  /**
+   * Live view's pictures where there is no native helper (the Luotsi Cloud computer's screen through its own VNC
+   * display, `ScreenSource`); input then goes through the computer-use backend's desktop scope. Made on the first
+   * watch, so nothing runs until a device watches; null where the screen can't be read.
+   */
+  liveScreen?: () => ScreenSource | null;
+  /**
+   * Live view's pictures of a bot's own screen (`botScreens`: the host's display for that bot, read through its VNC),
+   * asked for once the screen is up; null where it can't be read. Absent: devices watch the computer's own screen only.
+   */
+  botLiveScreen?: (botId: string) => ScreenSource | null;
+  /** override the native helper transport factory (tests) */
+  helperTransport?: () => HelperTransport | null;
+  /** override tailscale CLI lookup (tests) */
+  tailscale?: TailscaleService;
+  /** how to launch the MCP bridge: defaults to process.execPath (+ ELECTRON_RUN_AS_NODE=1 under Electron) */
+  bridgeLauncher?: { command: string; env: Record<string, string> };
+  /** where the sherpa-onnx addon for this OS and chip is (Electron main resolves it; absent: voice unsupported) */
+  voiceRuntime?: VoiceRuntime;
+  /** override what runs the speech models (tests) */
+  voiceEngine?: VoiceEngine;
+  /** override the Codex CLI a live call runs (tests: a fake app-server) */
+  liveCodex?: CodexCli;
+  /** what turns memory facts into vectors (tests: a fake; else the worker on the downloaded model, memorySearch.ts) */
+  memoryEmbedder?: Embedder;
+  /** how long a thread is quiet before its bot is asked what to remember (20 minutes; tests shorten it) */
+  memoryIdleSaveMs?: number;
+  /** how long after a goal's turn Luotsi sends it on (`GOAL_GAP_MS`, 1.5 s; tests shorten it) */
+  goalGapMs?: number;
+  /** how long a workflow step waits before each try again (tests: short; default `WORKFLOW_RETRY_WAIT_MS`) */
+  workflowRetryMs?: readonly number[];
+  /**
+   * Decodes a compressed recording (WebM/Opus, MP3, M4A, WAV…) to 16 kHz mono PCM (Electron offscreen window; absent
+   * in tests, where only PCM and OGG/Opus are read).
+   */
+  decodeAudio?: (bytes: Uint8Array, mimeType: string) => Promise<{ pcm16: Int16Array; sampleRate: number }>;
+  /**
+   * Encrypts the Vault's secrets with the OS's keychain (Electron safeStorage). Absent (tests, or no keychain), they
+   * are kept as they are in a file only this user can read.
+   */
+  secretBox?: { encrypt(plain: string): string; decrypt(sealed: string): string };
+  /** override how a password manager is reached (tests); default 1Password's SDK and Bitwarden's CLI */
+  passwordManagers?: Partial<Record<'onepassword' | 'bitwarden', ManagerBackend>>;
+  /** skip starting background things like provider detection/channels (tests) */
+  quiet?: boolean;
+  /** this is an Luotsi Cloud computer (see `CloudDeps`); absent everywhere else */
+  cloud?: CloudDeps;
+  /**
+   * The Luotsi Cloud backend the Mac's `cloudAccount` service talks to (default `https://appu.bot/app`; a staging
+   * backend, or a fake in tests). Only read on the user's own computer, never on the cloud one.
+   */
+  cloudBackendUrl?: string;
+  /** fetch for the Luotsi Cloud backend alone (a staging backend's, a test's fake); default `fetch` */
+  cloudFetch?: typeof fetch;
+  /**
+   * A fake Luotsi Cloud backend in this process (`services/cloudFake.ts`; dev only: `APPUBOT_CLOUD_FAKE=<state>`):
+   * `state` to start in, `file` to watch for changes (default `<dataDir>/cloud-fake.json`). Never on a cloud computer.
+   */
+  cloudFake?: { state?: string; file?: string };
+  /** override how the agents' plan limits are read (tests); default `services/limits/probes.ts` */
+  limitsFetch?: Partial<LimitsFetch>;
+  /** what `providers.deviceLogin.start` runs for an agent (tests); default the agent's own CLI login */
+  deviceLoginCommand?: (providerId: string, methodId?: string) => Promise<{ command: string; args: string[]; env: Record<string, string>; pty?: boolean; token?: boolean } | null>;
+}
+
+export interface Services {
+  settings: SettingsService;
+  bots: BotsService;
+  threads: ThreadsService;
+  chat: ChatService;
+  providers: ProvidersService;
+  acpRegistry: AcpRegistryService;
+  providerUpdates: ProviderUpdatesService;
+  computer: ComputerService;
+  /** Hey Appu's session (`services/heyAppu/session.ts`): absent until its parts run on this computer */
+  heyAppu?: HeyAppuSession;
+  /** Hey Appu's Live mode call (`services/heyAppu/live/call.ts`): with the session */
+  heyAppuLive?: HeyAppuLive;
+  /** which screen a bot's computer use goes to: its own (your Luotsi computer), else `computer` */
+  screens: BotScreens;
+  liveView: LiveViewService;
+  /** every bot's own browser (`services/browser/botBrowser.ts`) */
+  browsers: BotBrowsers;
+  teach: TeachService;
+  skills: SkillsService;
+  routines: RoutinesService;
+  /** groups of bots talking with each other (`services/groups.ts`) */
+  groups: GroupsService;
+  /** a task handed to another bot with @Name in a bot's chat, its answer posted back there (`services/handoffs.ts`) */
+  handoffs: HandoffService;
+  /** goals bots work toward on their own (`services/goals.ts`) */
+  goals: GoalsService;
+  channels: ChannelsService;
+  /** the bots' Slack, Discord, WhatsApp and iMessage accounts (`services/messengers.ts`); started and stopped with `channels` */
+  messengers: MessengersService;
+  composio: ComposioService;
+  /** the connected apps of a login scope (a team member's own on a team's computer; `''` is `composio`) */
+  composioFor(scope: LoginScope): ComposioService;
+  /** whose logins a bot or a device runs on (§6.11) */
+  logins: LoginsService;
+  /** an Luotsi Cloud computer's included Claude credit and its Luotsi AI agent (`services/credit.ts`, §6.13); present everywhere, idle off the cloud */
+  credit: CreditService;
+  /** an Luotsi Cloud computer setting Claude Code up at its first start (`services/agentSetup.ts`); idle off the cloud */
+  agentSetup: AgentSetupService;
+  /** the free Claude day on a person's own computer (`services/promo.ts`) */
+  promo: PromoService;
+  /** OpenCode, the agent that needs no account: installed, switched on and made the default where it should be (`services/freeAgent.ts`) */
+  freeAgent: FreeAgentService;
+  files: FilesService;
+  agentBridge: AgentBridgeService;
+  /** documents (PDF, Word, Excel, PowerPoint), queries over data files and dashboards for the bots */
+  documents: DocumentsService;
+  /** the Dashboard: the cards the bots keep and their refreshes (`services/dashboard.ts`) */
+  dashboard: DashboardService;
+  /** Workflows: steps that run on their own, and their runs (`services/workflows.ts`) */
+  workflows: WorkflowsService;
+  /** a bot's workflow tools, with the person's Allow (`services/workflowTools.ts`) */
+  workflowTools: WorkflowTools;
+  /** a workflow's chat: a bot changes the board from plain words (`services/workflowChat.ts`) */
+  workflowChat: WorkflowChatService;
+  libraryTools: LibraryTools;
+  devices: DevicesService;
+  connect: ConnectService;
+  push: PushService;
+  tailscale: TailscaleService;
+  system: SystemService;
+  notifications: NotificationsService;
+  power: PowerService;
+  appUpdate: AppUpdateService;
+  analytics: AnalyticsService;
+  voice: VoiceService;
+  /** voice mode in real time through the Codex CLI (`services/liveCall.ts`) */
+  liveCall: LiveCallService;
+  /** search in the bots' memories (`services/memorySearch.ts`) */
+  memory: MemorySearchService;
+  /** search across every chat's messages (`services/messageSearch.ts`) */
+  search: MessageSearchService;
+  /** the Library's folders (`services/libraryFolders.ts`) */
+  libraryFolders: LibraryFoldersService;
+  /** the morning notification of what the bots did (`services/todayDigest.ts`) */
+  digest: TodayDigestService;
+  usage: UsageService;
+  /** the agents' plan limits: what's left of each subscription, per window and model (`providers.limits`) */
+  limits: LimitsService;
+  endpoints: ModelEndpointsService;
+  vault: VaultService;
+  /** 1Password and Bitwarden, connected in Settings › Vault, for the vaults each bot may use (`services/passwordManagers.ts`) */
+  passwordManagers: PasswordManagersService;
+  /** MCP servers the person added (Settings › Apps › Custom connectors), offered to the bots through the bridge */
+  connectors: ConnectorsService;
+  storage: StorageService;
+  /** how busy this computer is (the Usage page's machine meter) */
+  machineLoad: MachineLoad;
+  machineAlerts: MachineAlertsService;
+  characters: CharactersService;
+  /** "Download my bots" on an Luotsi Cloud computer (a zip over the channel) */
+  cloudExport: CloudExportService;
+  /** one bot packed for another computer, and unpacked from one (`bots.export` / `bots.import`) */
+  botBundle: BotBundleService;
+  /** backups of everything on this computer, sealed with a password, and restoring one (Settings › Backups) */
+  backup: BackupService;
+  /** git's name and email and the GitHub sign-in, carried between the person's computers (`services/github.ts`) */
+  github: GitHubService;
+  /** this computer's folders lent to the bots on another of the person's computers (`services/macLink.ts`) */
+  macLink: MacLinkService;
+  /** the bots reached from outside the app: a key per bot, and the MCP mode (`services/outsideApi.ts`) */
+  api: OutsideApiService;
+  /** the other end: another computer's lent folders, read for this one's bots (`services/macFiles.ts`) */
+  macFiles: MacFilesService;
+  /** this computer used by the bots on a linked one: commands, the screen, apps (`services/desktopControl.ts`) */
+  desktopControl: DesktopControlService;
+  /** the user's Luotsi Cloud account, on their own computer (sign-in, the meter, pairing, notices while hidden) */
+  cloudAccount: CloudAccountService;
+  /** an agent's CLI login run here for a phone (`providers.deviceLogin.*`) */
+  deviceLogin: DeviceLoginService;
+}
+
+export interface CoreCtx {
+  deps: CoreDeps;
+  paths: CorePaths;
+  store: Store;
+  bus: EventBus;
+  auth: Auth;
+  log: Logger;
+  runtime: AgentRuntime;
+  s: Services;
+  /** filled once the gateway listens */
+  gateway: { port: number; disconnectDevice(id: string): void; reconnectDevice(id: string, reason?: string): void; onlineDevices(): Set<string>; inFront(deviceId: string): boolean; atDesk(member: string | undefined): boolean };
+  startedAt: number;
+}
+
+/** the files kept in `CorePaths.systemDir` (the core's; the cloud gateway adds its own `cloud*.json`) */
+export const SYSTEM_FILES = ['devices.json', 'connect.json', 'sent-ids.json', 'cloud-state.json', 'cloud-credit.json', 'version-policy.json', 'grants-seen.json'] as const;
+/** where the computer's own state goes: `paths.systemDir`, else the data folder */
+export function systemDirOf(paths: CorePaths): string { return paths.systemDir ?? paths.dataDir; }

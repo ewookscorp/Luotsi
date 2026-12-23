@@ -1,0 +1,184 @@
+<!doctype html>
+<!--
+  The page the computer-use benchmark's whole tasks run on (run.mts, "task: ..."): a form that saves a moment after
+  Submit, a search whose results take a while to come, a long list of files, and (in place of them) a settings page
+  whose sections open pages of links (a title and a line under it, one name) and switches. What happens is posted to /ev as
+  JSON ({t: epoch ms, ev, ...}); "reset" arrives over /cmd (server-sent events), as on page.html.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bench Tasks</title>
+<style>
+  body { margin: 0; font: 14px system-ui, sans-serif; display: flex; flex-direction: column; height: 100vh; }
+  #band { background: #ff00ff; height: 28px; flex: none; }
+  #work { flex: 1; min-height: 0; display: flex; }
+  #left { flex: 1; min-width: 0; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+  #left input { font: inherit; padding: 4px 6px; }
+  #left button { font: inherit; padding: 4px 10px; align-self: flex-start; }
+  #results { display: flex; flex-direction: column; gap: 2px; }
+  #results button { align-self: stretch; text-align: left; }
+  #files { width: 230px; flex: none; overflow-y: scroll; border-left: 1px solid #999; }
+  #files button { display: block; width: 100%; height: 28px; box-sizing: border-box; font: inherit; text-align: left; margin: 0; }
+  /* the folder: a page of its own kind, shown in place of the rest for its task (see "folder" below) */
+  #folder { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  #folder[hidden], #work[hidden], #settings[hidden] { display: none; }
+  #settings { flex: 1; min-height: 0; display: flex; }
+  #settings nav { width: 200px; flex: none; border-right: 1px solid #ccc; padding: 8px 0; display: flex; flex-direction: column; }
+  #settings nav a, #pane a { display: block; padding: 8px 16px; color: inherit; text-decoration: none; }
+  #pane { flex: 1; min-width: 0; padding: 8px 16px; }
+  #pane h2 { margin: 4px 0 8px; font-size: 18px; }
+  #pane a span { display: block; color: #666; font-size: 12px; }
+  #pane label { display: flex; justify-content: space-between; max-width: 420px; padding: 8px 0; }
+  #folder header { padding: 8px 16px; border-bottom: 1px solid #ccc; }
+  #folder h1 { margin: 0; font-size: 18px; }
+  #folder p { margin: 2px 0 0; color: #666; }
+  #cols, #rows button { display: grid; grid-template-columns: 1fr 120px 80px; gap: 12px; padding: 0 16px; align-items: center; }
+  #cols { height: 28px; flex: none; color: #666; border-bottom: 1px solid #ccc; }
+  #rows { flex: 1; min-height: 0; overflow-y: scroll; }
+  #rows button { width: 100%; height: 36px; box-sizing: border-box; border: 0; border-bottom: 1px solid #eee; background: #fff; font: inherit; text-align: left; margin: 0; }
+</style>
+</head>
+<body>
+<div id="band"></div>
+<div id="work">
+  <div id="left">
+    <input id="name" aria-label="Name" autocomplete="off" spellcheck="false">
+    <input id="email" aria-label="Email" autocomplete="off" spellcheck="false">
+    <input id="city" aria-label="City" autocomplete="off" spellcheck="false">
+    <button id="submit">Submit</button>
+    <div id="status" role="status"></div>
+    <input id="search" aria-label="Search" autocomplete="off" spellcheck="false">
+    <div id="results"></div>
+  </div>
+  <div id="files"></div>
+</div>
+<!-- a folder of 400 files as file pages show one: a list in a box of its own under a heading, each row a file's name,
+     date and size (so a row's label is more than its name, and the list is longer than a look at the window lists) -->
+<div id="folder" hidden>
+  <header><h1>Reports</h1><p>Team files · 400 items</p><p id="opened" role="status"></p></header>
+  <div id="cols"><span>Name</span><span>Modified</span><span>Size</span></div>
+  <div id="rows"></div>
+</div>
+<!-- settings: sections on the left; each opens a page of links, and some of those a page of switches or a button -->
+<div id="settings" hidden>
+  <nav>
+    <a href="#" data-go="account">Your account</a>
+    <a href="#" data-go="privacy">Privacy and safety</a>
+    <a href="#" data-go="notifications">Notifications</a>
+  </nav>
+  <main id="pane"></main>
+</div>
+<script>
+  const say = (ev, more = {}) => fetch('/ev', { method: 'POST', keepalive: true, body: JSON.stringify({ t: performance.timeOrigin + performance.now(), ev, ...more }) });
+  const $ = (id) => document.getElementById(id);
+  const files = $('files');
+  const name = (i) => 'report-' + String(i).padStart(3, '0') + '.pdf';
+  for (let i = 0; i < 150; i++) {
+    const b = document.createElement('button');
+    b.textContent = name(i);
+    // what was opened shows, as it does in an app: a bot can tell that its click did something
+    b.addEventListener('click', (e) => { $('status').textContent = 'Opened ' + name(i); say('open', { n: i, trusted: e.isTrusted }); });
+    files.append(b);
+  }
+  files.addEventListener('scroll', () => say('scroll', { pos: Math.round(files.scrollTop), view: files.clientHeight }));
+
+  const rows = $('rows');
+  for (let i = 0; i < 400; i++) {
+    const b = document.createElement('button');
+    for (const text of [name(i), 'Nov ' + (1 + ((i * 7) % 28)) + ', 2026', (120 + ((i * 53) % 880)) + ' KB']) b.append(Object.assign(document.createElement('span'), { textContent: text }));
+    b.addEventListener('click', (e) => { $('opened').textContent = 'Opened ' + name(i); say('opened', { n: i, trusted: e.isTrusted }); });
+    rows.append(b);
+  }
+  rows.addEventListener('scroll', () => say('rolled', { pos: Math.round(rows.scrollTop), view: rows.clientHeight }));
+
+  // the form: saved a moment after Submit, as a page that asks its server is
+  const SAVE_MS = 450;
+  $('submit').addEventListener('click', () => {
+    const values = { name: $('name').value, email: $('email').value, city: $('city').value };
+    $('status').textContent = 'Saving…';
+    setTimeout(() => { $('status').textContent = 'Saved ' + values.name; say('saved', values); }, SAVE_MS);
+  });
+
+  // the search: its results come after a while that differs from one search to the next, as a network's answers do
+  // (by the number in the query, so the same search always takes as long)
+  const WAITS = [300, 700, 1100, 1500, 1900];
+  $('search').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const query = $('search').value;
+    const wait = WAITS[Number((query.match(/\d+/) || [0])[0]) % WAITS.length];
+    $('results').textContent = '';
+    say('search', { query, wait });
+    setTimeout(() => {
+      for (let n = 1; n <= 4; n++) {
+        const b = document.createElement('button');
+        b.textContent = 'Result ' + n + ' for ' + query;
+        b.addEventListener('click', (ev) => { $('status').textContent = 'Opened ' + b.textContent; say('result', { n, query, trusted: ev.isTrusted }); });
+        $('results').append(b);
+      }
+      say('results', { query });
+    }, wait);
+  });
+
+  // the settings pages: a page is a heading and links (each a title with a line under it) or switches or a button
+  const PAGES = {
+    account: { title: 'Your account', links: [['info', 'Account information', 'See your account information like your phone number and email address.'], ['password', 'Change your password', 'Change your password at any time.'], ['archive', 'Download an archive of your data', 'Get insights into the type of information stored for your account.']] },
+    privacy: { title: 'Privacy and safety', links: [['audience', 'Audience and tagging', 'Manage what information you allow other people to see.'], ['sharing', 'Data sharing and personalization', 'Control how we personalize content and collect and share certain data.'], ['location', 'Location information', 'Manage the location information we use to personalize your experience.']] },
+    notifications: { title: 'Notifications', links: [['filters', 'Filters', 'Choose the notifications you would like to see.'], ['prefs', 'Preferences', 'Select your preferences by notification type.']] },
+    sharing: { title: 'Data sharing and personalization', switches: ['Personalized ads', 'Personalize based on your inferred identity', 'Allow additional information sharing with business partners', 'Personalize based on places you have been'] },
+    prefs: { title: 'Preferences', switches: ['Push notifications', 'Email notifications', 'Weekly digest'] },
+    archive: { title: 'Download an archive of your data', button: 'Request archive' },
+    info: { title: 'Account information' }, password: { title: 'Change your password' }, audience: { title: 'Audience and tagging' }, location: { title: 'Location information' }, filters: { title: 'Filters' },
+  };
+  let switches = {};
+  const pane = $('pane');
+  function go(id) {
+    const page = PAGES[id];
+    pane.replaceChildren(Object.assign(document.createElement('h2'), { textContent: page.title }));
+    for (const [to, title, line] of page.links ?? []) {
+      const a = Object.assign(document.createElement('a'), { href: '#' });
+      a.append(title, Object.assign(document.createElement('span'), { textContent: line }));
+      a.addEventListener('click', (e) => { e.preventDefault(); go(to); });
+      pane.append(a);
+    }
+    for (const name of page.switches ?? []) {
+      const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: switches[name] ?? name !== 'Weekly digest' });
+      box.setAttribute('role', 'switch');
+      box.addEventListener('change', () => { switches[name] = box.checked; say('switch', { name, on: box.checked }); });
+      const label = document.createElement('label');
+      label.append(name, box);
+      pane.append(label);
+    }
+    if (page.button) {
+      const b = Object.assign(document.createElement('button'), { textContent: page.button });
+      b.addEventListener('click', () => { pane.append(Object.assign(document.createElement('p'), { textContent: 'Archive requested' })); say('archive'); });
+      pane.append(b);
+    }
+    say('page', { id });
+  }
+  for (const a of document.querySelectorAll('#settings nav a')) a.addEventListener('click', (e) => { e.preventDefault(); go(a.dataset.go); });
+
+  new EventSource('/cmd').addEventListener('message', (m) => {
+    if (m.data === 'settings') { $('work').hidden = true; $('folder').hidden = true; $('settings').hidden = false; switches = {}; pane.replaceChildren(); setTimeout(() => say('settings'), 30); return; }
+    // the folder in place of the rest of the page, for the task that is about to start
+    if (m.data === 'folder') { $('work').hidden = true; $('settings').hidden = true; $('folder').hidden = false; rows.scrollTop = 0; setTimeout(() => say('folder'), 30); return; }
+    if (m.data !== 'reset') return;
+    $('folder').hidden = true;
+    $('settings').hidden = true;
+    $('work').hidden = false;
+    $('opened').textContent = '';
+    rows.scrollTop = 0;
+    for (const id of ['name', 'email', 'city', 'search']) $(id).value = '';
+    $('status').textContent = '';
+    $('results').textContent = '';
+    files.scrollTop = 0;
+    document.activeElement?.blur();
+    // after the scroll event of the scroll back up, if there was one
+    setTimeout(() => say('reset'), 30);
+  });
+  // whether the browser counts the page as shown: a page it counts as covered is not drawn
+  document.addEventListener('visibilitychange', () => say('vis', { state: document.visibilityState }));
+  say('ready', { row: 28, view: files.clientHeight, vis: document.visibilityState });
+</script>
+</body>
+</html>

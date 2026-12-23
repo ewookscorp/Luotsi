@@ -1,0 +1,46 @@
+/* A page with no top bar (PageFrame `bare`: Dashboard, Library): its rounded panel runs to the window's top, and what the
+   bar held sits in a slim row at the panel's top, the title (when it is a control) at the start, the computer picker
+   and the actions at the end, the room between dragging the window. Clear of the traffic lights where the panel starts
+   near them, and of Windows' and Linux's window buttons at the end. */
+.page-frame-bare > .page-panel { margin-top: 4px; }
+.page-bare-row { display: flex; align-items: center; gap: 8px; min-height: 40px; flex-shrink: 0; padding: 4px 8px 0 12px; }
+.page-bare-title { display: flex; min-width: 0; align-items: center; margin: 0; font-size: 14px; font-weight: 600; line-height: 20px; }
+/* focused on opening so a screen reader starts there, it shows no ring */
+.page-bare-title:focus { outline: none; }
+.page-bare-actions { display: flex; align-items: center; gap: 4px; margin-inline-start: auto; }
+html[data-platform='darwin']:not([data-fullscreen]) .app-shell[data-lead='rail'] .page-bare-row { padding-left: max(12px, calc(var(--page-lights-end) + 22px - 52px)); }
+html[data-platform='darwin']:not([data-fullscreen]) .app-shell[data-lead='folded'] .page-bare-row { padding-left: max(12px, calc(var(--page-lights-end) + 14px - 116px)); }
+html:is([data-platform='win32'], [data-platform='linux']) .page-bare-row { padding-inline-end: calc(8px + var(--wco-right)); }
+/* On the glass frame, Dashboard and Library sit on the window's glass like the rail beside them: everything behind
+   their cards shows the desktop through the coat, and only the cards (and Library's own panels) stay solid. */
+html[data-glass="on"] .content-card:is([data-page='dashboard'], [data-page='library']) { background: transparent; }
+html[data-glass="on"] .content-card:is([data-page='dashboard'], [data-page='library'])::before { display: none; }
+html[data-glass="on"] .page-frame-bare { background: transparent; }
+html[data-glass="on"] .page-frame-bare > .page-panel { background: transparent; box-shadow: none; }
+html[data-glass="on"] .page-frame-bare .dash-box { background: transparent; }
+html[data-glass="on"] .page-frame-bare.lib-root { --page-canvas: transparent; --ab-content: transparent; }
+/* a file opened from the Library keeps the top bar: like Workflows, the bar (and the frame round the file) shows the
+   window's glass and the file's panel stays as it is. */
+html[data-glass="on"] .content-card[data-page='library'] .page-frame:not(.page-frame-bare) { background: transparent; }
+/* Planning the same, with its top bar kept: the bar and the page behind its calendar show the window's glass. */
+html[data-glass="on"] .content-card[data-page='planning'] { background: transparent; }
+html[data-glass="on"] .content-card[data-page='planning']::before { display: none; }
+html[data-glass="on"] .content-card[data-page='planning'] .page-frame { background: transparent; --page-canvas: transparent; }
+html[data-glass="on"] .content-card[data-page='planning'] .page-frame > .page-panel { background: transparent; box-shadow: none; }
+/* with no panel under the bar to join, Planning's tabs are pills: the picked one filled, no joining outline */
+html[data-glass="on"] .content-card[data-page='planning'] .page-top :is(.page-tab-row, .page-tabs) { align-self: center; align-items: center; height: auto; }
+html[data-glass="on"] .content-card[data-page='planning'] .page-top .page-tab { height: 30px; margin-bottom: 0; border-radius: 9999px; }
+html[data-glass="on"] .content-card[data-page='planning'] .page-top .page-tab[aria-selected='true'] { background: var(--page-pressed); }
+html[data-glass="on"] .content-card[data-page='planning'] .page-top .page-tab-shape { display: none; }
+html[data-glass="on"] .content-card[data-page='planning'] .page-top :is(.page-top-icon, .page-top-btn) { height: 30px; border-radius: 9999px; }
+html[data-glass="on"] .content-card[data-page='planning'] .page-top > .page-top-actions { align-self: center; margin-top: 0; }
+/* Workflows: only its top bar (and the frame round its canvas) shows the glass; the canvas stays as it is. */
+html[data-glass="on"] .content-card[data-page='workflows'] { background: transparent; }
+html[data-glass="on"] .content-card[data-page='workflows']::before { display: none; }
+html[data-glass="on"] .content-card[data-page='workflows'] .page-frame { background: transparent; }
+/* Marketplace and Usage the same as Dashboard and Library: on the glass behind their cards; Marketplace's
+   category row scrolls away with the cards instead of sitting on them as a band. */
+html[data-glass="on"] .content-card:is([data-page='marketplace'], [data-page='usage']) { background: transparent; }
+html[data-glass="on"] .content-card:is([data-page='marketplace'], [data-page='usage'])::before { display: none; }
+html[data-glass="on"] .content-card:is([data-page='marketplace'], [data-page='usage']) .page-frame { --page-canvas: transparent; }
+html[data-glass="on"] .page-frame-bare .mk-bar { position: static; background: transparent; }

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="560" viewBox="0 0 1440 560" role="img" aria-labelledby="title desc">
+  <title id="title">Luotsi — Your computer. Your choice of AI.</title>
+  <desc id="desc">Original Luotsi compass identity, with Mistral featured alongside other model providers and local models.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#102b3f"/><stop offset="1" stop-color="#07151f"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#5eead4" stop-opacity=".16"/><stop offset="1" stop-color="#5eead4" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#b1d5df" stroke-opacity=".045"/></pattern>
+  </defs>
+  <rect width="1440" height="560" rx="28" fill="url(#bg)"/>
+  <rect width="1440" height="560" rx="28" fill="url(#grid)"/>
+  <circle cx="1155" cy="250" r="330" fill="url(#glow)"/>
+  <g transform="translate(80 68)">
+    <rect width="72" height="72" rx="18" fill="#153a50"/>
+    <circle cx="36" cy="36" r="22" fill="none" stroke="#5eead4" stroke-width="1.7"/>
+    <path d="m52 17-11 24-24 11 11-24Z" fill="#f4fbfc"/><path d="M52 17 41 41 28 28Z" fill="#5eead4"/>
+    <text x="94" y="52" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="54" font-weight="650" fill="#f4fbfc" letter-spacing="-2">Luotsi</text>
+  </g>
+  <g font-family="Inter,Segoe UI,Arial,sans-serif">
+    <text x="80" y="228" font-size="54" font-weight="650" fill="#f4fbfc" letter-spacing="-1.6">Your computer.</text>
+    <text x="80" y="292" font-size="54" font-weight="650" fill="#5eead4" letter-spacing="-1.6">Your choice of AI.</text>
+    <text x="82" y="345" font-size="21" fill="#b5cbd6">An independent desktop assistant for Windows and macOS.</text>
+    <rect x="80" y="388" width="265" height="38" rx="19" fill="#5eead4" fill-opacity=".1" stroke="#5eead4" stroke-opacity=".3"/>
+    <text x="99" y="413" font-size="16" fill="#8cf2df">Mistral · a European option</text>
+    <text x="364" y="413" font-size="17" fill="#b5cbd6">Other providers + local models</text>
+    <text x="82" y="492" font-size="16" fill="#93aebd">Bring your own account or API key. Provider fees are your responsibility.</text>
+  </g>
+  <g transform="translate(1135 254)">
+    <circle r="149" fill="none" stroke="#5eead4" stroke-opacity=".12"/>
+    <circle r="124" fill="none" stroke="#5eead4" stroke-opacity=".35"/>
+    <circle r="96" fill="none" stroke="#5eead4" stroke-opacity=".14" stroke-dasharray="2 10"/>
+    <path d="M0-165v28M165 0h-28M0 165v-28M-165 0h28" stroke="#b5cbd6" stroke-opacity=".45" stroke-width="2"/>
+    <path d="M88-104 30 30-104 88-46-46Z" fill="#f4fbfc"/>
+    <path d="M88-104 30 30-46-46Z" fill="#5eead4"/>
+    <circle cx="-8" cy="-8" r="10" fill="#102b3f"/>
+    <text y="-186" text-anchor="middle" fill="#81a9ba" font-size="15" font-family="Segoe UI,Arial,sans-serif">N</text>
+  </g>
+</svg>
