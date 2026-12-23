@@ -6,19 +6,50 @@ import { useRegistry } from '../../providers/RegistryCatalog';
 // are followed by every bot that hasn't picked its own (`Bot.follows`; its Details' pickers end with "Default" for one
 // it has), the language they write in and their backup models (a bot's own list replaces them). About you and the
 // instructions every bot gets follow it on the page (Instructions.tsx).
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { offersFastMode, type Settings } from '@appubot/protocol';
 import { Button, Select } from '../../../components/ui';
 import { ChevronLeft, ChevronRight } from '../../../components/ui/icons';
 import { useStore } from '../../../lib/store';
+import { savePersonalNames } from '../../../lib/personalNames';
 import { LOCALES, useT } from '../../../lib/i18n';
 import { ModelPicker } from '../../providers/ModelPicker';
 import { PermissionPicker } from '../../providers/PermissionPicker';
 import { BackupList } from '../../bots/BackupModels';
+import { PilotSettings } from '../../bots/Autopilot';
 import { SectionLoading, SettingRow, SettingsGroup, updateSettings, useSolo } from './shared';
 
 /** the pickers hug what they say, and give way (the profile's name truncating) before the row's title does */
 const CONTROL = 'sm:min-w-0 sm:max-w-[60%] sm:shrink';
+
+function PersonalNames({ preferredName }: { preferredName: string }) {
+  const bot = useStore((s) => s.bots[0]);
+  const [person, setPerson] = useState(preferredName);
+  const [assistant, setAssistant] = useState(bot?.name ?? 'Luotsi');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(false);
+  useEffect(() => setPerson(preferredName), [preferredName]);
+  useEffect(() => setAssistant(bot?.name ?? 'Luotsi'), [bot?.name]);
+  const changed = person.trim() !== preferredName || assistant.trim() !== (bot?.name ?? 'Luotsi');
+  const save = async () => {
+    setSaving(true); setError(false);
+    const saved = await savePersonalNames(person, assistant, copy('Could not save names', 'Nimien tallennus epäonnistui'));
+    setSaving(false);
+    if (!saved) setError(true);
+  };
+  return <SettingsGroup title={copy('Names', 'Nimet')}>
+    <SettingRow title={copy('Your name', 'Oma nimesi')} description={copy('Bots can use this name when speaking to you. Leave it empty if you prefer.', 'Botit voivat puhutella sinua tällä nimellä. Kentän voi jättää tyhjäksi.')}>
+      <input className="w-48 rounded-lg border border-border bg-surface px-3 py-2 text-copy text-fg" maxLength={60} value={person} onChange={(e) => setPerson(e.target.value)} aria-label={copy('Your name', 'Oma nimesi')} />
+    </SettingRow>
+    <SettingRow title={copy('Assistant name', 'Avustajan nimi')} description={copy('Rename the first bot on this computer.', 'Nimeä tämän koneen ensimmäinen botti uudelleen.')}>
+      <input className="w-48 rounded-lg border border-border bg-surface px-3 py-2 text-copy text-fg" maxLength={60} value={assistant} onChange={(e) => setAssistant(e.target.value)} aria-label={copy('Assistant name', 'Avustajan nimi')} />
+    </SettingRow>
+    <div className="flex items-center justify-end gap-3 p-3">
+      {error ? <span role="alert" className="text-note text-danger">{copy('Could not save names', 'Nimien tallennus epäonnistui')}</span> : null}
+      <Button size="sm" variant="secondary" loading={saving} disabled={!changed || !assistant.trim()} onClick={() => void save()}>{copy('Save names', 'Tallenna nimet')}</Button>
+    </div>
+  </SettingsGroup>;
+}
 
 /** Backup models for every bot without its own list (`Settings.defaultBackups`): the page's own view */
 function DefaultBackups({ settings, onBack }: { settings: Settings; onBack: () => void }) {
@@ -53,6 +84,8 @@ export function GlobalSection() {
 
   return (
     <div className="space-y-6">
+      <PersonalNames preferredName={settings.preferredName} />
+      <PilotSettings />
       <div className="space-y-3"><h2 className="text-title font-semibold">{copy('Model and service provider', 'Malli ja palveluntarjoaja')}</h2>
         <p className="text-note text-muted">{copy('Change the default model below. In an existing chat, use Model & service beside the message box to switch that chat. Add your own provider here.', 'Vaihda oletusmalli alta. Vaihda nykyisen keskustelun malli viestikentän Malli ja palvelu -valinnasta. Lisää oma palveluntarjoaja tästä.')}</p>
         <Button variant="primary" onClick={() => setAdding(true)}>{copy('Add model service', 'Lisää mallipalvelu')}</Button>

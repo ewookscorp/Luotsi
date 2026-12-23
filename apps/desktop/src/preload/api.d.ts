@@ -1,3 +1,21 @@
+// Modified for Luotsi: local Autopilot controls.
+export type MailAccount = { session:string; email:string; imap:string; smtp:string; imapPort:number|null; port:465|587|null };
+export type MailAction = 'list' | ({type:'add';password:string} & Omit<MailAccount,'session'>)
+  | {type:'remove';session:string} | {type:'send';session:string;to:string;subject:string;text:string};
+export type MailView = {accounts:MailAccount[]; error?:'locked'|'imap'|'smtp'|'invalid'|'cancel'|'send'};
+export type BriefSource = { id:string; kind:'mail'|'calendar'; label:string; session:string };
+export type BriefOptions = { mail:string; calendar:string; model:string; limit:number };
+export type BriefData = { unread?:number | undefined; important?: number | undefined; meetings?:number | undefined; next?:number | undefined; conflicts?:number | undefined; allDay?:number | undefined; more?:boolean | undefined; focus?:number | undefined };
+export type BriefView = {
+  sources:BriefSource[]; options:BriefOptions; used:number; at:number; busy:boolean; error:string;
+  data?:BriefData | undefined; summary?:string | undefined; pending:boolean; modelError:boolean;
+};
+export type BriefAction = 'status'|'check'|'dismiss'|'clear'|'stop'|BriefOptions;
+export type PilotMode = 'off' | 'suggest' | 'digest' | 'work';
+export type PilotReport = { copies: string[][]; repeated: string[]; empty: string[]; total: number };
+export type PilotEvent = { at: number; mode: PilotMode; report?: PilotReport | undefined; done?: boolean | undefined; until?: number | undefined; changes: { name: string; kind: 'added' | 'edited' | 'removed' }[] };
+export type PilotView = { paused: boolean; mode: PilotMode; folder: string; history: PilotEvent[]; seen: number; snooze: number; error: boolean; checked: number; quiet?: boolean; nights?: boolean; daily?: boolean; due?: boolean; alerts?: boolean; task?: string | undefined };
+export type PilotAction = PilotMode | 'status' | 'choose' | 'forget' | 'check' | 'dismiss' | 'later' | 'pause' | 'resume' | 'welcomed' | 'restore' | 'nights' | 'anytime' | 'daily' | 'once' | 'alerts' | 'silent' | 'export';
 import type { BotFile, DirectoryIndex, SkillsIndex } from '@appubot/protocol';
 
 /** A file of another computer: which one (`own`, `team-<id>`), its id there, its name and size. */
@@ -69,6 +87,9 @@ export interface AppuBotDesktopApi {
    * `load` reads that back (null when there is none); `clear` forgets it. Absent from an older main process.
    */
   chatPicture?(req: { op: 'pick' | 'load' } | { op: 'save'; bytes: Uint8Array } | { op: 'clear' }): Promise<Uint8Array | boolean | null>;
+  mailbox?(action:MailAction):Promise<MailView>;
+  brief?(id:string,action:BriefAction):Promise<BriefView>;
+  autopilot?(id: string, action: PilotAction | 'forgetTask', at?: number, task?: string): Promise<PilotView>;
   pickFiles(opts?: { multiple?: boolean; directories?: boolean; filters?: { name: string; extensions: string[] }[] }): Promise<string[]>;
   /** Saves text the window made (a bot's .appubot file) where the person picks, Downloads to start; its path, or null when cancelled. */
   saveFile?(req: { name: string; text: string; filter?: { name: string; extensions: string[] } }): Promise<string | null>;

@@ -12,6 +12,7 @@ import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from
 import { CLOUD_VOICE_NAMES, DEFAULT_VOICE_TTS_MODEL, LEVEL_MODE_ID, findVoiceModel, offersFastMode, withModelOption, type BackupModel, type Bot, type BotFollow, type CloudReader, type ReadWith } from '@appubot/protocol';
 import { asksFirst, botLoginsText, canShare, type BotVisibility } from '@appubot/chat-core';
 import { AlertCircle, Check, ChevronDown, ChevronLeft, ChevronRight } from '../../components/ui/icons';
+import { Pilot } from './Autopilot';
 import { EmptyState, Icon, MarkdownEditor, Menu, Select, SettingsCard, SettingsSegmented, Switch, cn, type MenuItem } from '../../components/ui';
 import { updateBot } from '../../lib/actions';
 import { useAutoSave } from '../../lib/hooks';
@@ -331,6 +332,7 @@ export function BotPanel() {
   return (
     // room under the last row for the support bubble in the window's corner
     <div className="flex h-full flex-col gap-3 overflow-y-auto px-3.5 pt-1 pb-24">
+      <Pilot key={bot.id} id={bot.id} place="panel" />
       {/* a container: the model's row drops its effort and context size where the panel is narrow (ModelPicker).
           shrink-0 on every card: a card clips its content, so in a short window it would shrink instead of the tab scrolling */}
       <SettingsCard className="@container shrink-0">

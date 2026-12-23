@@ -252,7 +252,8 @@ async function main(): Promise<void> {
   const log = fileLogger(paths.logsDir, !!process.env.APPUBOT_DEBUG);
   // the language the window last chose, before anything shows text (the tray, menus, notifications)
   await startLanguage(paths.dataDir);
-  registerDeepLinks((m) => log.info(m));
+  // Luotsi: isolated package checks must never replace the installed URL handler.
+  if (!process.env.LUOTSI_PACKAGE_TEST) registerDeepLinks((m) => log.info(m));
 
   // computer use starts its backend once the window's page is loading (CoreDeps.computerStartAfter), at the latest 2s in
   let pageLoading: () => void = () => undefined;

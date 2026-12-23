@@ -13,6 +13,7 @@ import { ApprovalBar } from './ApprovalBar';
 import { HeldBar } from './HeldBar';
 import { LimitNotice, useLimitNotice } from './LimitNotice';
 import { GoalBar } from './GoalBar';
+import { Pilot } from '../bots/Autopilot';
 import { ChatHeader } from './ChatHeader';
 import { PageTop, PageHistoryNav, chatFrame } from '../../components/layout/PageHeader';
 import { NOTICE_LINE } from './NoticeCard';
@@ -338,6 +339,7 @@ export function ThreadView() {
                   {docked.length ? <ApprovalBar key="approval" requests={docked} botName={bot.name} from={dockedFrom} keys={dockedFrom === undefined} /> : null}
                   {thread?.held && !docked.length ? <HeldBar key={`held-${thread.held.messageId}`} thread={thread} held={thread.held} bot={bot} /> : null}
                 </AnimatePresence>
+                {!docked.length && !thread?.held && !thread?.goal && <Pilot key={bot.id + ':' + thread?.id} id={bot.id} place="chat" threadId={thread?.id} />}
                 <Composer key={draftKey} thread={thread} bot={bot} draftKey={draftKey} onSend={send} docked={docked.length > 0 || !!thread?.held} />
               </div>
             </div>

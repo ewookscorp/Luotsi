@@ -2,6 +2,10 @@ import { contextBridge, ipcRenderer, webFrame, webUtils } from 'electron';
 import type { AppuBotDesktopApi, GlanceShape } from './api';
 
 const api: AppuBotDesktopApi = {
+  // Modified for Luotsi: local Autopilot controls.
+  mailbox: action => ipcRenderer.invoke('luotsi:mailbox',action),
+  brief: (id,action) => ipcRenderer.invoke('luotsi:brief',id,action),
+  autopilot: (id, action, at, task) => ipcRenderer.invoke('luotsi:autopilot', id, action, at, task),
   getGateway: () => ipcRenderer.invoke('appubot:getGateway'),
   platform: process.platform as AppuBotDesktopApi['platform'],
   version: process.env.APPUBOT_VERSION ?? '0.1.0',

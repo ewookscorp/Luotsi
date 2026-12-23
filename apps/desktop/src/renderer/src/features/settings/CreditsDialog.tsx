@@ -5,7 +5,9 @@
 // carries with its licence's text.
 import { useMemo, useState } from 'react';
 import { creditByline, creditGroups, creditLinkText, type Credit } from '@appubot/chat-core';
-import { Button, Dialog } from '../../components/ui';
+import { Button, Dialog, Logo } from '../../components/ui';
+import { PROJECT_URL } from '@appubot/protocol';
+import { useMacSystem } from '../../lib/thisMac';
 import { ExternalLink, FileText } from '../../components/ui/icons';
 import { SettingsCard, SETTINGS_ROW, SETTINGS_ROW_DESCRIPTION, SETTINGS_ROW_TITLE } from '../../components/ui/SettingsCard';
 import { native } from '../../lib/native';
@@ -40,8 +42,35 @@ function CreditRow({ credit }: { credit: Credit }) {
   );
 }
 
+export function ProjectCredit({ version }: { version:string }) {
+  const links = [
+    ['luotsi.org','https://luotsi.org/'],
+    [copy('Source code','Lähdekoodi'),PROJECT_URL],
+    ['Apache 2.0',PROJECT_URL + '/blob/main/LICENSE'],
+    [copy('Notices','Tekijänoikeustiedot'),PROJECT_URL + '/blob/main/NOTICE'],
+  ] as const;
+  return <section className="space-y-3 rounded-2xl border border-accent/30 bg-accent/5 p-5" aria-label="Luotsi">
+    <div className="flex items-center gap-3">
+      <Logo size={48} />
+      <div>
+        <h3 className="flex flex-wrap items-baseline gap-2 text-title font-semibold">Luotsi
+          <span className="selectable text-note font-normal text-muted">{version}</span>
+        </h3>
+        <p className="text-ui font-medium">{copy('Sami T and contributors','Sami T ja muut tekijät')} · Apache 2.0</p>
+        <p className="text-note text-muted">{copy('Maintained by ewooks','Ylläpitäjä · ewooks')}</p>
+      </div>
+    </div>
+    <p className="text-ui text-muted">{copy(
+      'Luotsi is a desktop AI assistant developed in Finland. Choose a European service, another model provider or a model on your own computer.',
+      'Luotsi on Suomessa kehitetty tekoälyavustaja tietokoneelle. Voit valita eurooppalaisen mallipalvelun, muun palveluntarjoajan tai omalla koneellasi toimivan mallin.')}</p>
+    <div className="flex flex-wrap gap-2">{links.map(([label,url]) =>
+      <Button key={url} size="sm" variant="outline" iconRight={ExternalLink} onClick={() => void native().openExternal(url)}>{label}</Button>)}</div>
+  </section>;
+}
+
 export function CreditsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const t = useT();
+  const version = useMacSystem(s => s.version, native().version);
   const locale = useLocale();
   const groups = useMemo(() => creditGroups(), [locale]); // eslint-disable-line react-hooks/exhaustive-deps
   // this build's own file of licences: none in a browser preview, or a build that was never packaged with one
@@ -62,18 +91,7 @@ export function CreditsDialog({ open, onClose }: { open: boolean; onClose: () =>
       )}
     >
       <div className="flex flex-col gap-7 pb-1">
-        <section className="flex flex-col gap-2.5">
-          <div>
-            <h3 className="text-copy font-semibold tracking-ui text-fg">{copy('Made by', 'Tekijät')}</h3>
-            <p className="mt-0.5 text-ui text-muted">{copy('The team developing this version.', 'Tämän version kehittäjät.')}</p>
-          </div>
-          <SettingsCard>
-            <CreditRow credit={{
-              kind: 'code', name: 'Luotsi', by: 'ewooks', url: 'https://github.com/ewookscorp/Luotsi',
-              used: copy('Independent development, Finnish localization and Luotsi integrations.', 'Itsenäinen kehitys, suomenkielinen käyttöliittymä ja Luotsin liitännät.'),
-            }} />
-          </SettingsCard>
-        </section>
+        <ProjectCredit version={version} />
         {groups.map((g) => (
           <section key={g.kind} className="flex flex-col gap-2.5">
             <div>

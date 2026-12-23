@@ -1,5 +1,23 @@
 # Luotsi change notices
 
+Release source archives contain the application code and notices for each published version. Website sources and internal development documentation are excluded.
+
+## 2026-12-23 — release 0.1.9
+
+Luotsi added local IMAP and SMTP connections with user-supplied servers and ports. Each bot needs an explicit grant to monitor inbox counters. Mail checks never fetch subjects or bodies. Desktop users can send individual plain text messages after confirming the recipient and content. Credentials require encrypted system storage.
+
+Luotsi added opt-in Gmail unread counts and primary Google Calendar availability checks for individually authorized bots. Checks use read-only Google API requests and can suggest a 30-minute weekday slot without booking it. Optional local Ollama summaries have a per-bot rolling attempt limit. The credits dialog shows the Luotsi project, maintainers, version, public source and licence above the retained third-party notices. Isolated package tests leave the installed URL handler alone.
+
+Optional local reports identify empty files, recurring edits and possible copies based on names and sizes. The desktop can notify users without disclosing filenames. The daily overview supports exporting a report as a new text file and preparing a review request for another bot without granting folder access. Planning can remember a recurring task per bot with permission and suggest relevant connector templates locally.
+
+The daily overview combines recent folder activity from local bots. Users can search by filename or bot, snooze individual changes, restore dismissed suggestions and mute chat cards overnight. Each bot can offer an optional two-question planning draft once a day after 08:00 local time.
+
+Luotsi added optional per-bot folder monitoring, local change summaries and editable chat suggestions. The first bot offers help without file access. Choosing a folder starts monitoring its top-level file metadata. Users can pause all bots, turn monitoring off individually or forget a folder and its history. Folder checks run locally without calling a model.
+
+## 2026-12-22 — personal names
+
+First-run setup now asks how the assistant should address the owner and what the owner wants to call the first bot. Both names can be changed later under Settings → Bots → Names. The chosen owner name is stored in local settings and included in generated bot instructions; the assistant name uses the existing bot rename API. A blank owner name leaves the choice to the conversation. This does not rename the Luotsi app or its product branding.
+
 ## 2026-12-22 — release 0.1.8
 
 Updated the root and desktop package versions to 0.1.8 for the next Windows, Linux and macOS release. This release includes the Luotsi text and credits updates and the European connector catalog from the previous change entries. The actual platform artifacts and validation are recorded separately.
@@ -7,6 +25,7 @@ Updated the root and desktop package versions to 0.1.8 for the next Windows, Lin
 Restored the first-line shebang in the MCP bridge and outside entry points. Their Luotsi modification comments had been placed above it, causing esbuild to reject both files during the release build.
 
 
+Moved website sources and deployment configuration out of the desktop repository.
 
 ## 2026-12-22 — European connector choices
 
@@ -54,6 +73,7 @@ Removed the smile and cheek marks from the homepage mascot. Reworked the eyes in
 
 ## 2026-12-21 — primary website domain
 
+Changed the public website, canonical metadata, sitemap, robots file, current documentation, release-note links and Microsoft 365 Copilot setup link to luotsi.org. Added the new domain and www alias to Cloudflare Pages, updated GitHub's homepage and Wiki links, and deployed permanent www and former-host redirects. The new site and redirects were checked in Chrome.
 
 ## 2026-12-21 — compass mascot face
 

@@ -71,6 +71,7 @@ interface StoredConnector {
   server?: { name: string; version?: string };
   /** the standard MCP sign-in, when the server asked for one */
   oauth?: {
+    session?: string;
     at: RemoteSignIn;
     client: Omit<RemoteClient, 'clientSecret'> & { clientSecret?: Sealed; redirectUri: string };
     tokens?: { accessToken: Sealed; refreshToken?: Sealed; expiresAt?: number };
@@ -442,7 +443,7 @@ export class ConnectorsService {
     this.put({
       ...c,
       oauth: {
-        at: s.at, client: s.client,
+        at: s.at, client: s.client, session: newId('oauth'),
         tokens: { accessToken: this.seal(tokens.accessToken), ...(tokens.refreshToken ? { refreshToken: this.seal(tokens.refreshToken) } : {}), ...(tokens.expiresAt ? { expiresAt: tokens.expiresAt } : {}) },
         ...(tokens.account ? { account: tokens.account } : {}),
       },
@@ -462,6 +463,28 @@ export class ConnectorsService {
     l.error = undefined;
     this.emit();
     return this.get(id);
+  }
+
+  // Luotsi: bind background reads to an explicit bot grant and this OAuth sign-in.
+  briefSources(botId:string) {
+    return this.all().flatMap(c => {
+      const kind = c.url === 'https://gmailmcp.googleapis.com/mcp/v1' ? 'mail' as const
+        : c.url === 'https://calendarmcp.googleapis.com/mcp/v1' ? 'calendar' as const : null;
+      if (!kind || !c.oauth?.tokens || !botMayUse(c.bots,botId) || c.transport !== 'http') return [];
+      const required = kind === 'mail' ? 'gmail.readonly' : 'calendar.events.readonly';
+      if (!c.oauthClient?.scopes.includes('https://www.googleapis.com/auth/' + required)) return [];
+      const session = c.oauth.session ?? createHash('sha256').update(c.id + ':' + (c.oauth.tokens.refreshToken ?? c.oauth.tokens.accessToken).v).digest('hex');
+      return [{ id:c.id, kind, session, label:c.name + ' · ' + (c.oauth.account || c.id.slice(-6)) }];
+    });
+  }
+
+  async briefToken(botId:string, session:string, kind:'mail'|'calendar') {
+    const find = () => this.briefSources(botId).find(x => x.session === session && x.kind === kind);
+    const source = find();
+    if (!source) throw Error('Connection unavailable');
+    const token = await this.accessToken(source.id);
+    if (!token || !find()) throw Error('Sign-in changed');
+    return token;
   }
 
   /** A valid access token, renewed when it is about to run out (none without a sign-in). */

@@ -1,10 +1,16 @@
 /* Modified for Luotsi on 2026-12-21: independent branding and local desktop operation; original notices retained. */
 import { isRetiredServiceUrl } from '@appubot/protocol';
+import { Autopilot } from './autopilot';
+import { Mailboxes } from './mailboxes';
+import { Briefs } from './briefs';
+import type { BriefAction } from '../../preload/api';
+import { getLocale } from '@appubot/chat-core';
+import type { PilotAction } from '../../preload/api';
 /** IPC handlers for every `appubot:*` channel the preload exposes (see src/preload/api.d.ts). */
 import { execFile, spawn } from 'node:child_process';
 import { cancelAuthRelay, catchAuthReturn, type AuthRelayRequest } from './authRelay';
 import { chmodSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { randomBytes } from 'node:crypto';
@@ -130,6 +136,94 @@ export async function openExternalSafe(url: string): Promise<void> {
 }
 
 export function registerIpc(core: Core): void {
+  // Luotsi: no network or remote agent API for folder access.
+  const pilot = new Autopilot(join(core.ctx.paths.dataDir, 'autopilot.json'));
+  const mailboxes = new Mailboxes(join(core.ctx.paths.dataDir,'mailboxes.enc'),core.ctx.deps.secretBox);
+  const briefs = new Briefs(join(core.ctx.paths.dataDir,'briefs.json'),core.ctx.s.connectors,id => {
+    const state = pilot.view(id);
+    return !!core.ctx.s.bots.get(id) && !state.paused && state.mode !== 'off';
+  }, () => getLocale() === 'fi', mailboxes);
+  ipcMain.handle('luotsi:mailbox', (e,action:unknown) => {
+    const win=mainWindow();
+    if (!win || e.sender!==win.webContents || e.senderFrame!==e.sender.mainFrame) throw Error('Unavailable');
+    const fi=getLocale()==='fi';
+    return mailboxes.run(action,async detail=>(await dialog.showMessageBox(win,{
+      message:fi?'Lähetetäänkö sähköposti?':'Send email?',detail,
+      buttons:fi?['Peruuta','Lähetä']:['Cancel','Send'],cancelId:0,defaultId:0,
+    })).response===1,session=>briefs.revokeMail(session));
+  });
+  ipcMain.handle('luotsi:brief', async (e,id:string,action:BriefAction) => {
+    const win=mainWindow();
+    if (!win || e.sender !== win.webContents || e.senderFrame !== e.sender.mainFrame ||
+        !core.ctx.s.bots.list().some(b => b.id === id)) throw Error('Unavailable');
+    if (typeof action === 'object') { briefs.configure(id,action); await briefs.check(id,true); }
+    else if (action === 'check') await briefs.check(id,true);
+    else if (action === 'clear') briefs.clear(id);
+    else if (action === 'dismiss') briefs.dismiss(id);
+    else if (action === 'stop') briefs.stop(id);
+    return briefs.view(id);
+  });
+  const poll = setInterval(() => {
+    if (core.ctx.s.settings.get().onboarded) void briefs.tick(core.ctx.s.bots.list().map(b => b.id))
+      .then(updated=>{
+        if (updated && core.ctx.s.settings.get().notifications.desktop) {
+          core.ctx.s.notifications.notify({title:'Luotsi · Autopilot',settings:'global',
+            body:getLocale()==='fi'?'Sähköposti- tai kalenterikooste päivittyi.':'Your email or calendar overview changed.'});
+        }
+      })
+      .catch(() => core.ctx.log.warn('Autopilot overview unavailable'));
+    if (core.ctx.s.settings.get().onboarded) void pilot.tick(core.ctx.s.bots.list().map(b => b.id))
+      .then(() => {
+        if (core.ctx.s.settings.get().notifications.desktop && pilot.takeNotice(core.ctx.s.bots.list().map(b => b.id))) {
+          core.ctx.s.notifications.notify({ title: 'Luotsi · Autopilot', settings: 'global',
+            body: getLocale() === 'fi' ? 'Päivänäkymässä on uusia havaintoja.' : 'New activity in your daily overview.' });
+        }
+      })
+      .catch(() => core.ctx.log.warn('Autopilot could not update local state'));
+  }, 60_000);
+  app.once('will-quit', () => { clearInterval(poll); briefs.stop(); });
+  ipcMain.handle('luotsi:autopilot', async (e, id: string, action: PilotAction | 'forgetTask', at?: number, task?: string) => {
+    const win = mainWindow();
+    if (!win || e.sender !== win.webContents || e.senderFrame !== e.sender.mainFrame ||
+        !core.ctx.s.bots.list().some(b => b.id === id)) throw Error('Unavailable');
+    pilot.initialize(core.ctx.s.bots.list()[0]?.id);
+    switch (action) {
+      case 'choose': {
+        const result = await dialog.showOpenDialog(win, { properties: ['openDirectory'] });
+        if (!result.canceled && result.filePaths[0] && core.ctx.s.bots.get(id)) await pilot.grant(id, result.filePaths[0]);
+        break;
+      }
+      case 'off': briefs.stop(id); pilot.mode(id,action); break;
+      case 'suggest': case 'digest': pilot.mode(id, action); break;
+      case 'work': pilot.mode(id, action); await pilot.check(id); break;
+      case 'alerts': case 'silent': pilot.alerts(id, action === 'alerts'); break;
+      case 'export': {
+        if (typeof at !== 'number') throw Error('Missing report');
+        const fi = getLocale() === 'fi';
+        const report = pilot.report(id, at, fi);
+        if (!report) throw Error('Report unavailable');
+        const result = await dialog.showSaveDialog(win, {
+          defaultPath: 'Luotsi-' + at + '.txt', filters: [{name: 'Text', extensions: ['txt']}],
+        });
+        if (result.canceled || !result.filePath) break;
+        if (!result.filePath.toLowerCase().endsWith('.txt') || pilot.report(id, at, fi) !== report) throw Error('Selection changed');
+        await writeFile(result.filePath, report, { flag: 'wx', mode: 0o600 });
+        break;
+      }
+      case 'pause': briefs.stop(); pilot.pause(true); break;
+      case 'resume': pilot.pause(false); break;
+      case 'forget': pilot.forget(id); break;
+      case 'welcomed': pilot.welcomeDone(id, task); break;
+      case 'forgetTask': pilot.forgetTask(id); break;
+      case 'daily': case 'once': pilot.daily(id, action === 'daily'); break;
+      case 'check': await pilot.check(id); break;
+      case 'nights': case 'anytime': pilot.nights(action === 'nights'); break;
+      case 'dismiss': case 'later': case 'restore':
+        if (typeof at === 'number') pilot.feedback(id, at, action === 'later', action === 'restore');
+        break;
+    }
+    return pilot.view(id);
+  });
   keepOutOfBrowser(core.ownerToken);
   registerVoiceBarIpc();
   registerDashboardWindowIpc();

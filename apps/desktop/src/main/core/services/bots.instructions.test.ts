@@ -1,3 +1,4 @@
+/* Modified for Luotsi on 2026-12-22: cover locally chosen owner name in bot instructions. */
 /**
  * A bot's generated CLAUDE.md is part of its profile key: a byte that changes restarts every bot's agent at its next
  * turn. AppuBot Cloud adds one paragraph to cloud bots' instructions and must leave the Mac's text exactly as it was,
@@ -69,6 +70,13 @@ describe('the generated instructions', () => {
     expect(languageName('hi-IN')).toBe('Hindi');
     expect(languageName('en-IN')).toBe('English');
     expect(languageName('')).toBeUndefined();
+  });
+
+  it('uses the owner’s chosen name without changing instructions when no name is set', () => {
+    const bot = BOTS[0]!;
+    const plain = renderAgentInstructions(bot);
+    expect(renderAgentInstructions(bot, { preferredName: '' })).toBe(plain);
+    expect(renderAgentInstructions(bot, { preferredName: 'Sami' })).toContain('The user prefers to be addressed as "Sami".');
   });
 });
 

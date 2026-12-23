@@ -1,4 +1,5 @@
 /* Modified for Luotsi on 2026-12-21: bundled direct connector catalog and clear first-use guidance. */
+import { MailPanel } from './MailPanel';
 import { StarterConnectors } from '../../apps/StarterConnectors';
 import { luotsiText as copy } from '../../../lib/luotsiText';
 import { useState } from 'react';
@@ -29,6 +30,7 @@ export function ConnectorsGroup() {
       bare
     >
       <p className="text-note text-muted">{copy("Connections use your accounts or local programs. Library contains your shared files; add service connections here.", "Yhteydet käyttävät omia tilejäsi tai paikallisia ohjelmia. Kirjasto sisältää jaetut tiedostot. Palveluyhteydet lisätään tässä.")}</p>
+      {on==='local' && <MailPanel />}
       <StarterConnectors onAdded={(id) => setOpen({ kind: 'view', id })} />
       <h3 className="mt-5 text-copy font-medium">{copy("Your connections", "Omat yhteydet")}</h3>
       <SettingsCard>

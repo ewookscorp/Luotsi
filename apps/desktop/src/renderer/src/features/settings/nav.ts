@@ -349,6 +349,7 @@ export const SETTINGS_SEARCH_ENTRIES: SettingsSearchEntry[] = [
   entry('notifications', key('general.phoneNotifications'), 'prefs.kw.phoneNotifications'),
   entry('general', openAtLoginTitle, 'prefs.kw.openAtLogin'),
   entry('providers', key('settings.page.providers'), 'prefs.kw.agents'),
+  ...(!IS_WEB ? [{ section:'global' as const, title:'Autopilot', keywords:'daily overview päivänäkymä kansioseuranta folder monitoring automaattiohjaus' }] : []),
   entry('global', key('bots.panel.model'), 'prefs.kw.model'),
   // Permissions is the Permissions page's title: Global's row is found by its card, by the same words
   entry('global', key('global.bots'), 'prefs.kw.newBotPermissions'),
@@ -427,4 +428,4 @@ export const SETTINGS_SEARCH_ENTRIES: SettingsSearchEntry[] = [
   entry('backups', () => BACKUPS_SAVED_TITLE, 'prefs.kw.backupsSaved'),
   entry('voice', () => VOICE_STORAGE_TITLE, 'prefs.kw.voiceStorage'),
   // a browser has no Mac to carry bots from (Transfer isn't in its settings)
-].filter((e) => !IS_WEB || e.section !== 'transfer');
+].filter((e) => !['account','billing','team','transfer','devices','apps','whats-new'].includes(e.section));
