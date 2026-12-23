@@ -3,14 +3,14 @@
  * @appubot/agent-runtime - ACP client that runs coding agents as child processes.
  */
 import { homedir, tmpdir } from 'node:os';
-import { basename, isAbsolute, join, resolve as resolvePath } from 'node:path';
+import { basename, delimiter, dirname, isAbsolute, join, resolve as resolvePath } from 'node:path';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import type { AuthMethod, InitializeResponse } from '@agentclientprotocol/sdk';
 import { AgentAuthError, ProviderNotInstalledError, SessionNotFoundError, errorMessage } from './errors';
 import { getPathEntries, getPathString, resolveExecutable, setExtraPath } from './path';
 import { AgentSession, authMethodInfos, type SpawnSpec } from './process';
-import { applyLoginHome, mergeEnv, userEnv, withPath, withoutEnv } from './spawn';
+import { applyLoginHome, launchSpec, mergeEnv, userEnv, withPath, withoutEnv } from './spawn';
 import { LOGOUT_ARGS, checkLogin, logoutCli, noteLoginRefused, noteLoginWorked } from './login';
 import { PROFILE_HOME_ENV, providerBase } from '@appubot/protocol';
 import { BUILTIN_PROVIDERS, DEFAULT_AUTH_COMMANDS, NODE_COMMAND, adapterCli, adapterCliEnv, adapterCliName, emptyStatus, mergeBuiltin, nodeRunEnv, probeProvider, profileSpec, providerCli, providerRuntimeEnv, withBuiltinLogins, withStartEffort } from './providers';
@@ -373,8 +373,13 @@ export function createAgentRuntime(opts: RuntimeOptions): AgentRuntime {
       // Modified for Luotsi: Entra sign-in is offered by /login in the interactive CLI.
       // Do not append the ACP server arguments or invent a Microsoft login flag.
       if (providerBase(providerId) === 'copilot' && methodId === 'microsoft-365-login') {
-        const command = (await resolveExecutable(spec.command)) ?? spec.command;
-        return { command, args: [], env: { ...spec.env } };
+        const command = await resolveExecutable(spec.command);
+        if (!command) return null;
+        // A downloaded CLI can be behind a UTF-8 .cmd shim in a non-ASCII home.
+        // Launch its native target and give the interactive terminal the same CLI path.
+        const launch = launchSpec(command, [], process.platform, hostEnv());
+        const PATH = [dirname(launch.command), await getPathString()].join(delimiter);
+        return { command: launch.command, args: launch.args, env: { ...spec.env, PATH } };
       }
       const methods = rawAuthMethods.get(providerId) ?? [];
       const terminalMethods = methods.filter((m): m is Extract<AuthMethod, { type: 'terminal' }> => 'type' in m && m.type === 'terminal');

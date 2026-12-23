@@ -341,3 +341,4 @@ Modified on 2026-12-21. Original notices and licences remain in place. See LUOTS
 - `packages/agent-runtime/src/providers.ts`
 - `packages/agent-runtime/src/providers.test.ts`
 - `apps/desktop/src/renderer/src/features/apps/appsData.ts`
+- `NOTICE`: Luotsi introduction and unchanged original upstream notice.

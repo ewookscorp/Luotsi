@@ -1,5 +1,8 @@
 /* Modified for Luotsi on 2026-12-21: verify distinct GitHub and Microsoft 365 CLI setup. */
 import { describe, expect, it } from 'vitest';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { delimiter, dirname, join } from 'node:path';
 import { APPUBOT_AI_PROVIDER_ID, CLAUDE_MODEL_CATALOG, profileId, providerBase } from '@appubot/protocol';
 import { createAgentRuntime } from './index';
 import { APPROVAL_MODES, BUILTIN_PROVIDERS, CLAUDE_MCP_BLOCKING, builtinInstallHint, emptyStatus, withBuiltinLogins, adapterCli, agentModeFor, providerRuntimeEnv, providerSessionMeta, isNoAskMode, permissionChoice, profileSpec, providerModes, toOfferedMode } from './providers';
@@ -178,13 +181,26 @@ describe('logins every built-in agent offers', () => {
 
   it('opens the interactive Copilot CLI for Microsoft 365 without ACP or GitHub login arguments', async () => {
     const rt = createAgentRuntime({ hooks: { requestPermission: async () => 'allow', onTurnOp: () => {}, onSessionState: () => {}, log: () => {} } as never });
+    rt.setProviders([{ ...BUILTIN_PROVIDERS.find(p => p.id === 'copilot')!, command: process.execPath }]);
     const cmd = await rt.authCommand('copilot', 'microsoft-365-login');
     expect(cmd?.command).toBeTruthy();
     expect(cmd?.args).toEqual([]);
+    expect(cmd?.env.PATH?.split(delimiter)[0]).toBe(dirname(process.execPath));
     const methods = withBuiltinLogins('copilot', []);
     expect(ids(methods)).toEqual(['github-login', 'microsoft-365-login']);
     expect(ids(withBuiltinLogins('copilot', methods))).toEqual(ids(methods));
     await rt.shutdown();
+  });
+
+  it.skipIf(process.platform !== 'win32')('opens a downloaded native CLI directly instead of its non-ASCII batch shim', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'luotsi-ää space-'));
+    const rt = createAgentRuntime({ hooks: { requestPermission: async () => 'allow', onTurnOp: () => {}, onSessionState: () => {}, log: () => {} } as never });
+    try {
+      const shim = join(dir, 'copilot.cmd');
+      writeFileSync(shim, `@echo off\r\n"${process.execPath}" %*\r\n`);
+      rt.setProviders([{ ...BUILTIN_PROVIDERS.find(p => p.id === 'copilot')!, command: shim }]);
+      expect(await rt.authCommand('copilot', 'microsoft-365-login')).toMatchObject({ command: process.execPath, args: [] });
+    } finally { await rt.shutdown(); rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); }
   });
 
   it('always lists Claude Code’s subscription login first, whatever its handshake advertised', () => {

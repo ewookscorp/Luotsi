@@ -20,6 +20,7 @@ import { registerChatPictureIpc } from './chatPicture';
 import { registerWindowGlass } from './windowGlass';
 import { copyBytes } from '../core/services/cloudFiles';
 import { t } from '../core/i18n';
+import { windowsConsoleScript } from './consoleScript';
 
 const SETTINGS_PANES = {
   accessibility: 'x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility',
@@ -69,7 +70,7 @@ function terminalScript(ext: string, body: string): string {
  */
 async function openInConsole(command: string): Promise<void> {
   // in a batch file `%` starts a variable: doubled, it stays a plain `%`
-  const file = terminalScript('.cmd', `@echo off\r\n${command.replace(/%/g, '%%')}\r\ncmd /d /k\r\n`);
+  const file = terminalScript('.cmd', windowsConsoleScript(command));
   const err = await shell.openPath(file);
   if (err) throw new Error(t('main.terminal.consoleFailed', { error: err }));
 }

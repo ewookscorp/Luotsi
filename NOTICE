@@ -1,3 +1,24 @@
+Luotsi
+======
+
+Luotsi is an independent derivative of AppuBot's source code, maintained by
+Luotsi contributors. Luotsi is not made, sponsored or endorsed by AppuBot
+or its original author.
+
+Copyright 2026 Luotsi contributors, for their original modifications and
+replacement artwork. The source-code licence remains Apache License 2.0,
+subject to the applicable third-party licences and notices.
+
+The upstream notice below is retained for source attribution and licence
+information. Its AppuBot branding and asset descriptions refer to the
+upstream originals; they do not claim ownership of Luotsi's independently
+created replacement name, icons or artwork. The original source history
+and third-party notices are retained. See docs/LUOTSI_CHANGES.md for Luotsi
+modifications and THIRD_PARTY_NOTICES.md for additional attributions.
+
+Original upstream notice (retained unchanged)
+--------------------------------------------
+
 AppuBot
 Copyright 2026 Sarthak Gupta (https://appu.bot)
 

@@ -44,3 +44,15 @@ Validation for 0.1.3: desktop TypeScript checks passed; 19 focused desktop regre
 - Rewrote docs/COPILOT.fi.md as a complete Finnish walkthrough with troubleshooting. Added a blog article, public guide/blog indexes, homepage navigation and a guide highlight. The static renderer reuses the canonical Markdown guide for website and Wiki publication; no organization is prefilled.
 - At the owner's explicit request, made the repository public after a redacted scan of the ten Luotsi commits since upstream (no findings), enabled Wiki and published its guide. Prepared the unsigned Windows x64 0.1.4 preview for GitHub Releases. Website download activation is restricted to the project's own release path or its allowed hosts.
 - Desktop TypeScript checks and the setup UI regression check passed after the installation instructions were added. Local static links were checked across five pages. Other platform packages, complete Finnish localization and real Microsoft 365 sign-in remain unverified.
+
+Before public site deployment, the owner requested an English-only website. Added English guide/blog sources, English metadata/navigation/download text and canonical /guides/ and /blog/ routes. Older help URLs redirect to English, preserving the released client link. The Wiki retains a separate Finnish guide. Public Windows release v0.1.4 contains the verified unsigned installer and checksums; no macOS/Linux binaries were published.
+
+## 2026-12-21 — desktop preview 0.1.5
+
+Fixed the Microsoft 365 Copilot setup button's Windows console launch: resolve the installed CLI, unwrap its native executable from the downloaded batch shim and prepend the executable directory to the terminal PATH. A missing executable now returns no command instead of opening a non-working shell. Generated Windows console scripts select UTF-8 before reading paths, so accented user directories work. The runtime still opens the interactive CLI without ACP or GitHub login arguments for Microsoft sign-in.
+
+Added a real Windows batch-file regression with accented paths, spaces and literal percent arguments, plus a native-shim authentication-command regression. These checks cover CLI launch, not Microsoft account eligibility. A prior real Microsoft Entra login attempt reached the Windows Microsoft broker and failed with access denied; the login issue remains unresolved and no successful Microsoft 365 model request is claimed. No organization or account defaults were added.
+
+NOTICE: added a Luotsi-specific introduction identifying the independent derivative and original Luotsi modifications/artwork, followed by the unchanged upstream notice. Upstream asset descriptions are explicitly distinguished from Luotsi replacement artwork. Original attribution, licence exceptions and third-party notices remain.
+
+Validation: 24 agent-provider tests, a real Windows console-script regression and desktop TypeScript checks passed. On the installed Copilot CLI, the legacy console launch failed and the fixed launch returned its version; the corrected terminal also resolved the copilot command. These checks do not establish Microsoft 365 entitlement or successful sign-in.
