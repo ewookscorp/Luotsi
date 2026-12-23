@@ -2,6 +2,10 @@
 
 Release source archives contain the application code and notices for each published version. Website sources and internal development documentation are excluded.
 
+## 2026-12-23 — release 0.1.10
+
+The mailbox form offers optional server templates for OVHcloud MX Plan Europe, IONOS Mail (.com), Gmail, Yahoo Mail and Fastmail alongside manual configuration. No provider or protocol is selected initially. Changing provider clears the password and replaces server details.
+
 ## 2026-12-23 — release 0.1.9
 
 Luotsi added local IMAP and SMTP connections with user-supplied servers and ports. Each bot needs an explicit grant to monitor inbox counters. Mail checks never fetch subjects or bodies. Desktop users can send individual plain text messages after confirming the recipient and content. Credentials require encrypted system storage.

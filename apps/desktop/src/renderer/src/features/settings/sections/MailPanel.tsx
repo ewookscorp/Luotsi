@@ -4,11 +4,21 @@ import { native } from '../../../lib/native';
 import { luotsiText as c } from '../../../lib/luotsiText';
 import type { MailView, MailAction } from '../../../../../preload/api';
 
+// Applied only on explicit selection. Never infer a provider from an address.
+const providers=[
+  {id:'ovh',name:'OVHcloud MX Plan (EU)',imap:'imap.mail.ovh.net',smtp:'smtp.mail.ovh.net',port:587,app:false},
+  {id:'ionos',name:'IONOS Mail (.com)',imap:'imap.ionos.com',smtp:'smtp.ionos.com',port:465,app:false},
+  {id:'gmail',name:'Gmail',imap:'imap.gmail.com',smtp:'smtp.gmail.com',port:587,app:true},
+  {id:'yahoo',name:'Yahoo Mail',imap:'imap.mail.yahoo.com',smtp:'smtp.mail.yahoo.com',port:465,app:true},
+  {id:'fastmail',name:'Fastmail',imap:'imap.fastmail.com',smtp:'smtp.fastmail.com',port:465,app:true},
+] as const;
 const input='block w-full rounded-lg border border-border bg-surface p-2';
 const button='rounded-full border border-border px-3 py-1.5 hover:bg-surface disabled:opacity-50';
 export function MailPanel() {
   const api=native().mailbox;
   const [view,set]=useState<MailView>();
+  const [provider,choose]=useState('');
+  const preset=providers.find(p=>p.id===provider);
   const [imap,read]=useState(false);
   const [smtp,send]=useState(false);
   const [busy,lock]=useState(false);
@@ -32,7 +42,7 @@ export function MailPanel() {
       set(result);
       if (result.error) return;
       form?.reset();
-      if (action!=='list' && action.type==='add') { read(false); send(false); }
+      if (action!=='list' && action.type==='add') { choose(''); read(false); send(false); }
       window.dispatchEvent(new Event('luotsi-brief'));
       show(action!=='list' && action.type==='send'?c('Accepted by SMTP server.','SMTP-palvelin vastaanotti viestin.'):
         action!=='list' && action.type==='remove'?c('Disconnected.','Yhteys poistettu.'):c('Connected. Monitoring is off.','Yhdistetty. Seuranta on pois päältä.'));
@@ -67,28 +77,41 @@ export function MailPanel() {
       const get=(name:string)=>String(values.get(name)??'').trim();
       const password=f.querySelector<HTMLInputElement>('input[type=password]')!;
       const port=Number(get('port'));
-      if ((!imap && !smtp) || (imap && (!get('imap') || !get('imapPort'))) ||
+      if (!provider || (!imap && !smtp) || (imap && (!get('imap') || !get('imapPort'))) ||
           (smtp && (!get('smtp') || (port!==465 && port!==587)))) return;
       void run({type:'add',email:get('email'),password:password.value,imap:get('imap'),smtp:get('smtp'),
         imapPort:imap?Number(get('imapPort')):null,port:port===465||port===587?port:null},f);
       password.value='';
     }}>
       <strong>{c('Add a mailbox','Lisää postilaatikko')}</strong>
-      <p className="text-muted">{c('Enter the server details supplied by your email provider. Use your mailbox password. Credentials are stored encrypted on this device.',
-        'Syötä sähköpostipalvelusi palvelintiedot. Käytä postilaatikon salasanaa. Tunnukset tallennetaan salattuina tälle laitteelle.')}</p>
+      <label className="block">{c('Email provider','Sähköpostipalvelu')}
+        <select className={input} name="provider" required value={provider} onChange={e=>{choose(e.target.value);show('');}}>
+          <option value="" disabled>{c('Choose a provider','Valitse palvelu')}</option>
+          {providers.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
+          <option value="custom">{c('Other · manual settings','Muu · omat asetukset')}</option>
+        </select>
+      </label>
+      <p className="text-muted">{c('Choose a provider to fill in server details or select Other to enter your own. Credentials are encrypted on this device.',
+        'Valitse palvelu, niin Luotsi täyttää palvelintiedot. Valitse Muu, jos haluat syöttää tiedot itse. Tunnukset tallennetaan salattuina tälle laitteelle.')}</p>
+      {preset?.app && <p>{provider==='gmail'
+        ? c('Use a Google app password. This requires two-step verification and an account that allows app passwords.',
+            'Käytä Googlen sovellussalasanaa. Tilillä pitää olla kaksivaiheinen vahvistus ja lupa käyttää sovellussalasanoja.')
+        : c('Create an app password in your email account settings.','Luo sovellussalasana sähköpostitilisi asetuksissa.')}</p>}
       <label className="block">{c('Email address','Sähköpostiosoite')}<input className={input} type="email" name="email" required/></label>
-      <label className="block">{c('Mailbox password','Postilaatikon salasana')}<input className={input} type="password" autoComplete="off" required/></label>
+      <fieldset key={provider} disabled={!provider} className="min-w-0 space-y-2">
+      <label className="block">{preset?.app?c('App password','Sovellussalasana'):c('Mailbox password','Postilaatikon salasana')}<input className={input} type="password" autoComplete="off" required/></label>
       <label className="block"><input type="checkbox" checked={imap} onChange={e=>read(e.target.checked)}/> IMAP · {c('Inbox counters','Saapuneiden laskurit')}</label>
       {imap && <>
-        <label className="block">{c('IMAP server','IMAP-palvelin')}<input className={input} name="imap" required/></label>
-        <label className="block">{c('IMAP port (TLS)','IMAP-portti (TLS)')}<input type="number" min="1" max="65535" className={input} name="imapPort" required/></label>
+        <label className="block">{c('IMAP server','IMAP-palvelin')}<input className={input} name="imap" defaultValue={preset?.imap ?? ''} readOnly={!!preset} required/></label>
+        <label className="block">{c('IMAP port (TLS)','IMAP-portti (TLS)')}<input type="number" min="1" max="65535" className={input} name="imapPort" defaultValue={preset?993:''} readOnly={!!preset} required/></label>
       </>}
       <label className="block"><input type="checkbox" checked={smtp} onChange={e=>send(e.target.checked)}/> SMTP · {c('Send with confirmation','Lähetys vahvistuksella')}</label>
       {smtp && <>
-        <label className="block">{c('SMTP server','SMTP-palvelin')}<input className={input} name="smtp" required/></label>
+        <label className="block">{c('SMTP server','SMTP-palvelin')}<input className={input} name="smtp" defaultValue={preset?.smtp ?? ''} readOnly={!!preset} required/></label>
         <label className="block">{c('SMTP port and encryption','SMTP-portti ja salaus')}
-        <select className={input} name="port" required defaultValue=""><option value="" disabled>{c('Choose','Valitse')}</option><option value="587">587 STARTTLS</option><option value="465">465 TLS</option></select></label></>}
-      <button disabled={!imap&&!smtp} className={button}>{c('Test and connect','Testaa ja yhdistä')}</button>
+        {preset?<><input className={input} readOnly value={preset.port===465?'465 TLS':'587 STARTTLS'}/><input type="hidden" name="port" value={preset.port}/></>:<select className={input} name="port" required defaultValue=""><option value="" disabled>{c('Choose','Valitse')}</option><option value="587">587 STARTTLS</option><option value="465">465 TLS</option></select>}</label></>}
+      </fieldset>
+      <button disabled={!provider||(!imap&&!smtp)} className={button}>{c('Test and connect','Testaa ja yhdistä')}</button>
     </form>}
     </fieldset>
     <p role="status" className="mt-2">{busy?c('Please wait…','Odota hetki…'):view.error?errors[view.error]:notice}</p>
