@@ -59,7 +59,8 @@ globalThis.fetch = (input, init) => {
   return originalFetch(input, init);
 };
 // Windows shows notifications (and groups the taskbar button) by this id; electron-builder.yml's appId
-const BUNDLE_ID = PRODUCT_ID;
+// Luotsi: Windows notification shortcuts for source runs must never claim the installed app's ID.
+const BUNDLE_ID = process.platform === 'win32' && !app.isPackaged ? `${PRODUCT_ID}.dev` : PRODUCT_ID;
 
 /** shown notifications, held until they're done: a collected one loses its click handler */
 const liveNotifications = new Set<Notification>();

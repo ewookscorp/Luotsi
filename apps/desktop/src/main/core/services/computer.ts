@@ -9,6 +9,7 @@ import { errMsg, Mutex, RpcError, sleep, truncate } from '../util';
 import { machineParams, t } from '../i18n';
 import type { HelperTransport } from './nativeHelper';
 import { AgentCursorController } from './agentCursor';
+import { launchWindowsBrowser } from './windowsBrowser';
 import { linuxSessionProblem } from './inputRecorder';
 import { ScreenControlHolder, type ControlHolder } from './screenControl';
 import type { Borrow, ComputerBackend, Opened, Perms, ScreenInfo, Shot, WindowGeometry, WindowList, WindowSnapshot } from './computerBackend';
@@ -282,8 +283,7 @@ export class ComputerService {
 
   private async startBackend(): Promise<void> {
     // macOS, Windows and Linux (computerUseSupported): elsewhere no backend starts and bots run without computer use.
-    // Only macOS has the native helper, which makes focusing, launching and looking at windows quicker: elsewhere Cua
-    // does all of it.
+    // Windows can launch standard browsers directly. macOS has a native helper.
     const mac = process.platform === 'darwin';
     const importCua = this.importCua;
     const candidates = this.ctx.deps.computerBackends?.(this.own?.botId) ?? (!computerUseSupported(process.platform) ? [] : !mac ? [
@@ -293,6 +293,7 @@ export class ComputerService {
         defaultDim: () => AGENT_DIM,
         // Wayland: Cua knows only the pointer it moved itself there, so the user's isn't put back after a borrowed step
         restorePointer: process.platform !== 'linux' || !linuxSessionProblem(process.env),
+        ...(process.platform === 'win32' ? { launch: launchWindowsBrowser } : {}),
         ...(importCua ? { load: () => importCua('') } : {}),
       }),
     ] : [

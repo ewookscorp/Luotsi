@@ -1,4 +1,6 @@
+// Modified for Luotsi: test Windows browser launch and handoff.
 import { describe, expect, it } from 'vitest';
+import { browserCommand } from './windowsBrowser';
 import type { ComputerAction } from '@appubot/protocol';
 import { silentLogger } from '../util';
 import { agentCursorSupport, AGENT_CURSOR_TITLE } from './agentCursor';
@@ -95,6 +97,27 @@ describe('opening apps on each OS', () => {
     expect(launchArgs('win32', { bundleId: 'Microsoft.WindowsNotepad_8wekyb3d8bbwe!App' })).toEqual({ bundle_id: 'Microsoft.WindowsNotepad_8wekyb3d8bbwe!App' });
     // no app: the default browser
     expect(launchArgs('win32', { url: 'https://a.b' })).toEqual({ urls: ['https://a.b'] });
+  });
+
+  it('limits direct Windows launches to known browsers and web URLs', () => {
+    const resolve = (name: string, urls: string[] = []) => browserCommand(name, urls, { ProgramFiles: 'C:/Apps' }, () => true);
+    expect(resolve('Google Chrome', ['https://example.org'])?.image).toBe('chrome.exe');
+    expect(resolve('Microsoft Edge')?.image).toBe('msedge.exe');
+    expect(resolve('chrome.exe', ['--version'])).toBeUndefined();
+    expect(resolve('other')).toBeUndefined();
+    expect(browserCommand('Chrome', [], {}, () => false)).toBeUndefined();
+  });
+
+  it('selects only the newly opened browser window after a process handoff', async () => {
+    const old = { ...win(200, 1, 4), app_name: 'chrome.exe' };
+    const next = { ...win(200, 2, 3), app_name: 'chrome.exe' };
+    const { backend, calls } = fakeCua('win32', {
+      list_windows: a => ok({ windows: a.on_screen_only ? [old, next] : [old] }),
+    }, { launch: async () => ({ pid: 100, image: 'chrome.exe' }) });
+    await backend.init();
+    const result = await backend.act({ type: 'open_app', app: 'Google Chrome' }, { desktop: false });
+    expect(result.opened).toEqual({ pid: 200, windowId: 2 });
+    expect(calls.some(c => c.name === 'launch_app' || c.name === 'list_apps')).toBe(false);
   });
 
   it('opens Linux apps by name or desktop-file id', () => {

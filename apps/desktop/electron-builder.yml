@@ -14,6 +14,8 @@ files:
   - out/**
   - package.json
   - "!**/*.map"
+  # Luotsi: build-time notice inventory contains absolute paths on the build host.
+  - "!**/bridge.packages.json"
   # Claude Code's and Codex's own programs aren't shipped: their ACP adapters (and the Claude Agent SDK's JS) are, and
   # drive the user's own `claude` / `codex` (agent-runtime `adapterCli`), which installs like any agent's CLI
   - "!**/node_modules/@anthropic-ai/claude-agent-sdk-*{,/**}"
@@ -172,6 +174,7 @@ nsis:
   uninstallerSidebar: resources/luotsi/installerSidebar.bmp
   installerHeader: resources/luotsi/installerHeader.bmp
 linux:
+  description: Luotsi is an independent desktop AI assistant for Linux.
   icon: resources/luotsi/icon.png
   category: Utility
   # the npm name (@appubot/desktop) isn't a file name: the binary and its .desktop entry are `appubot`
@@ -186,7 +189,7 @@ linux:
     - package.json
     - "!**/node_modules/uiohook-napi/prebuilds/{darwin,win32}-*{,/**}"
     - "!**/node_modules/sherpa-onnx-{darwin,win}-*{,/**}"
-  synopsis: Your computer's AI agents, reachable from Telegram.
+  synopsis: Luotsi desktop AI assistant
   # deb packages list a maintainer (published in every .deb)
   maintainer: Luotsi contributors <ewookscorp@users.noreply.github.com>
   # the window and tray icon (electron/window.ts appIconPath)
@@ -194,6 +197,7 @@ linux:
     - from: resources/luotsi/icon.png
       to: icon.png
 appImage:
+  executableArgs: []
   # like the other downloads: the arch (electron-builder spells x64 "x86_64" for an AppImage), no version
   artifactName: Luotsi-${arch}.${ext}
 deb:

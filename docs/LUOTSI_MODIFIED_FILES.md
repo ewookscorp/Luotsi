@@ -43,6 +43,7 @@ Modified on 2026-12-21. Original notices and licences remain in place. See LUOTS
 - `apps/desktop/src/main/core/services/composioConnect.ts`
 - `apps/desktop/src/main/core/services/composioDirectory.ts`
 - `apps/desktop/src/main/core/services/computer.ts`
+- `apps/desktop/src/main/core/services/computer.platform.test.ts`
 - `apps/desktop/src/main/core/services/computerBackend.ts`
 - `apps/desktop/src/main/core/services/computerHelpers.ts`
 - `apps/desktop/src/main/core/services/connect.ts`

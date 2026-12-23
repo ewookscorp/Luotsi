@@ -1,5 +1,13 @@
 # Luotsi change notices
 
+## 2026-12-21 — Linux x64 preview packaging
+
+Updated the Linux desktop description, Debian synopsis and AppImage launch arguments. The first DEB was repacked with updated metadata and checksums. Excluded the local bridge dependency inventory from distribution builds. Updated the download table and added release notes.
+
+## 2026-12-21 — Windows browser launch and notification identity (0.1.6)
+
+Luotsi now starts standard Windows Chrome and Edge installations directly for ordinary web URLs or an empty window. It checks for a new window belonging to the expected executable before targeting it. Other launches retain the existing driver. The development app uses a separate Windows identity so its notification shortcut cannot claim the installed app's ID. The packaged identity stays unchanged.
+
 This record accompanies per-file notices where applicable. It does not replace the original LICENSE, NOTICE or third-party licences.
 
 ## 2026-12-21 — project initialization
@@ -56,3 +64,5 @@ Added a real Windows batch-file regression with accented paths, spaces and liter
 NOTICE: added a Luotsi-specific introduction identifying the independent derivative and original Luotsi modifications/artwork, followed by the unchanged upstream notice. Upstream asset descriptions are explicitly distinguished from Luotsi replacement artwork. Original attribution, licence exceptions and third-party notices remain.
 
 Validation: 24 agent-provider tests, a real Windows console-script regression and desktop TypeScript checks passed. On the installed Copilot CLI, the legacy console launch failed and the fixed launch returned its version; the corrected terminal also resolved the copilot command. These checks do not establish Microsoft 365 entitlement or successful sign-in.
+
+Documentation follow-up: made the eligible paid Microsoft 365 Copilot subscription/license requirement prominent before installation in both guides, the English website/blog, provider documentation and the setup-page source. A standard Microsoft 365 subscription, free Copilot chat or installing the CLI does not supply the entitlement. Preview/admin requirements and possible additional usage charges remain explicit. The published 0.1.5 installer is unchanged.

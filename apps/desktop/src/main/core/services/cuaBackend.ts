@@ -278,7 +278,7 @@ export class CuaBackend implements ComputerBackend {
     /** a quicker way to front a window (the native helper: ~0.1s, where Cua's bring_to_front takes over a second); true once it saw the window in front */
     raise?: (pid: number, windowId: number) => Promise<boolean | void>;
     /** a quicker way to launch or activate an app, with URLs to open in it (the native helper: 0.06-0.2s and in front when asked, where Cua's launch_app takes 0.9-1.8s and stays in the background) */
-    launch?: (o: { name?: string; bundleId?: string; urls?: string[]; activate: boolean }) => Promise<{ pid: number }>;
+    launch?: (o: { name?: string; bundleId?: string; urls?: string[]; activate: boolean }) => Promise<{ pid: number; image?: string } | undefined>;
     /**
      * the window's newest frame from a persistent capture stream (the native helper: 15-40ms, where Cua's one-shot
      * capture takes ~140ms); `settled`: the window was just watched until it settled, so the newest frame is the
@@ -1113,8 +1113,20 @@ export class CuaBackend implements ComputerBackend {
         const userFront = o.borrow ? await this.front() : undefined;
         let r: CuaToolResult | undefined;
         let quick: number | undefined;
+        let image: string | undefined;
+        const previous = new Set<number>();
         if (this.opts.launch) {
-          try { quick = (await this.opts.launch({ name: bundleId ? undefined : a.app, bundleId, ...(d.url ? { urls: [String(d.url)] } : {}), activate: !!o.front })).pid; }
+          try {
+            if (this.os === 'win32') {
+              const before = await this.call('list_windows', {});
+              const snapshot = this.structured<{ windows?: CuaWindowInfo[] }>(before);
+              if (!snapshot?.windows) throw new Error('Cannot identify existing browser windows');
+              for (const w of snapshot.windows) if (w.window_id) previous.add(w.window_id);
+            }
+            const launched = await this.opts.launch({ name: bundleId ? undefined : a.app, bundleId, ...(d.url ? { urls: [String(d.url)] } : {}), activate: !!o.front });
+            quick = launched?.pid;
+            image = launched?.image;
+          }
           catch (e) { this.opts.log.debug('quick launch failed, using Cua', errMsg(e)); }
         }
         r ??= quick ? { text: `Opened ${a.app ?? bundleId ?? 'the app'}.`, images: [], isError: false, structuredJson: JSON.stringify({ pid: quick }) }
@@ -1126,13 +1138,23 @@ export class CuaBackend implements ComputerBackend {
         let wins: Win[] = [];
         // a freshly launched app takes a moment to put its window up
         for (let i = 0; i < 40; i++) {
-          wins = this.structured<{ windows?: Win[] }>(await this.call('list_windows', { pid }).catch(() => r!))?.windows ?? [];
+          if (image) {
+            // Chromium can hand the URL to a running instance and immediately exit.
+            const visible = (await this.windowsOnScreen()).filter(w =>
+              w.app_name?.toLowerCase() === image && w.pid && w.window_id && !previous.has(w.window_id));
+            const hit = visible.find(w => w.pid === pid) ?? visible[0];
+            if (hit?.pid) {
+              pid = hit.pid;
+              wins = visible.filter(w => w.pid === pid).map(w => ({ ...w, window_id: w.window_id! }));
+            }
+          } else wins = this.structured<{ windows?: Win[] }>(await this.call('list_windows', { pid }).catch(() => r!))?.windows ?? [];
           if (wins.some((w) => w.is_on_screen !== false && (w.layer ?? 0) === 0)) break;
           await sleep(50);
         }
         // Windows and Linux: an app already running often hands what it was asked to open to that copy and quits (a
         // browser given a URL), so the launched pid has no window: the running app's own is the one
-        if (this.os !== 'darwin' && a.app && !wins.some((w) => w.is_on_screen !== false && (w.layer ?? 0) === 0)) {
+        if (image && !wins.length) throw new Error('Could not identify a new browser window. No existing window was selected.');
+        if (!image && this.os !== 'darwin' && a.app && !wins.some((w) => w.is_on_screen !== false && (w.layer ?? 0) === 0)) {
           const running = await this.pidForApp(a.app).catch(() => undefined);
           if (running && running !== pid) {
             const theirs = this.structured<{ windows?: Win[] }>(await this.call('list_windows', { pid: running }).catch(() => r!))?.windows ?? [];

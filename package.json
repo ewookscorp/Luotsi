@@ -1,7 +1,7 @@
 {
   "name": "appubot",
   "private": true,
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Luotsi: independent desktop AI assistant for Windows and macOS.",
   "license": "Apache-2.0",
   "packageManager": "pnpm@11.25.0",
