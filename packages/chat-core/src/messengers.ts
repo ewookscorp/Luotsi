@@ -1,3 +1,4 @@
+// Modified for Luotsi on 2026-12-22: product name in displayed messages and bot instructions.
 /**
  * What Slack, Discord, WhatsApp and iMessage need from a bot's reply: Slack's own markup ("mrkdwn") and WhatsApp's, messages cut
  * to each service's length with code blocks closed and reopened across the cut, and the links that set a bot up there
@@ -260,7 +261,7 @@ export interface SlackAppFace { name: string; job?: string; color?: string }
  * replies, reactions, files both ways and people's names.
  */
 export function slackManifest(face: SlackAppFace): Record<string, unknown> {
-  const name = face.name.trim().slice(0, 35) || 'AppuBot';
+  const name = face.name.trim().slice(0, 35) || 'Luotsi';
   const description = (face.job ?? '').replace(/\s+/g, ' ').trim().slice(0, 139);
   const color = /^#[0-9a-f]{6}$/i.test(face.color ?? '') ? face.color! : '#1f1f1f';
   const handle = name.toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'appubot';

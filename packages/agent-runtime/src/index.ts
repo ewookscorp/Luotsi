@@ -1,3 +1,4 @@
+// Modified for Luotsi on 2026-12-22: product name in agent tool descriptions and connection errors.
 /* Modified for Luotsi on 2026-12-21: add user-owned Microsoft 365 Copilot preview setup. */
 /**
  * @appubot/agent-runtime - ACP client that runs coding agents as child processes.
@@ -425,10 +426,10 @@ export function createAgentRuntime(opts: RuntimeOptions): AgentRuntime {
     async logout(providerId, login) {
       const spec = getSpec(providerId);
       if (!LOGOUT_ARGS[providerBase(providerId)]) {
-        if (!statuses.get(providerId)?.canLogOut) return { ok: false, message: `${spec.name} can't be logged out from AppuBot.` };
+        if (!statuses.get(providerId)?.canLogOut) return { ok: false, message: `${spec.name} can't be logged out from Luotsi.` };
         const session = await handshakeSession(spec, login);
         try {
-          if (!(await session.logout(LOGOUT_TIMEOUT_MS))) return { ok: false, message: `${spec.name} can't be logged out from AppuBot.` };
+          if (!(await session.logout(LOGOUT_TIMEOUT_MS))) return { ok: false, message: `${spec.name} can't be logged out from Luotsi.` };
         } catch (err) {
           return { ok: false, message: errorMessage(err) };
         }

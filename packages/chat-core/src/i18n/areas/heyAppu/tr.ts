@@ -1,3 +1,4 @@
+// Modified for Luotsi on 2026-12-22: product name in displayed translations.
 // Turkish: Hey Appu's strings (en.ts beside this is the source)
 import type { Translation } from '../../types';
 import type { en } from './en';
@@ -54,7 +55,7 @@ export default {
   'heyAppu.settings.confirm': 'Riskli adımlardan önce sor',
   'heyAppu.settings.countdown': 'Geri sayım',
   'heyAppu.settings.seconds': '{n} sn',
-  'heyAppu.settings.seeAppu': 'Model AppuBot’u görebilsin',
+  'heyAppu.settings.seeAppu': 'Model Luotsi’u görebilsin',
   'heyAppu.settings.memory': 'Hafıza',
   'heyAppu.settings.screenTo': 'Ekranın gittiği yer',
   'heyAppu.settings.forget': 'Unut',

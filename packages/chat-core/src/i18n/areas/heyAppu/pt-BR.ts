@@ -1,3 +1,4 @@
+// Modified for Luotsi on 2026-12-22: product name in displayed translations.
 // Brazilian Portuguese: Hey Appu's strings (en.ts beside this is the source)
 import type { Translation } from '../../types';
 import type { en } from './en';
@@ -54,7 +55,7 @@ export default {
   'heyAppu.settings.confirm': 'Perguntar antes de passos arriscados',
   'heyAppu.settings.countdown': 'Contagem regressiva',
   'heyAppu.settings.seconds': '{n} s',
-  'heyAppu.settings.seeAppu': 'Deixar o modelo ver o AppuBot',
+  'heyAppu.settings.seeAppu': 'Deixar o modelo ver o Luotsi',
   'heyAppu.settings.memory': 'Memória',
   'heyAppu.settings.screenTo': 'Tela enviada para',
   'heyAppu.settings.forget': 'Esquecer',

@@ -1,5 +1,6 @@
+// Modified for Luotsi on 2026-12-22: product name in agent tool descriptions and connection errors.
 /**
- * AppuBot as an MCP server for MCP clients on this computer (Claude Desktop, Cursor, Codex…): the bots, reached through
+ * Luotsi as an MCP server for MCP clients on this computer (Claude Desktop, Cursor, Codex…): the bots, reached through
  * the app's own HTTP API (protocol `outside.ts`, desktop `core/outsideRoutes.ts`) with the MCP mode's key. It lists
  * bots, sends them work, waits for replies, reads chats, stops a turn and switches a bot's model. It never answers an
  * approval or a bot's question, and never deletes anything: those stay with the person, in the app. Hey Appu's tools
@@ -34,7 +35,7 @@ export function replyText(r: Reply): string {
     case 'complete': return r.reply ? r.reply : `${who} finished without a reply (${ids}).`;
     case 'cancelled': return `${who}'s turn was stopped (${ids}).${r.reply ? `\n\nSo far:\n${r.reply}` : ''}`;
     case 'error': return `${who} couldn't finish: ${r.error ?? 'an error'} (${ids}).`;
-    case 'waiting': return `${who} is waiting for the person to answer in the AppuBot app (${ids}). Call wait_for_reply later.`;
+    case 'waiting': return `${who} is waiting for the person to answer in the Luotsi app (${ids}). Call wait_for_reply later.`;
     default: return `${who} is still working (${ids}). Call wait_for_reply with this chat and message.${r.reply ? `\n\nSo far:\n${r.reply}` : ''}`;
   }
 }
@@ -51,10 +52,10 @@ export function createOutsideServer(access: () => OutsideAccess, fetchImpl: type
         headers: { authorization: `Bearer ${a.key}`, ...(init.body ? { 'content-type': 'application/json' } : {}), ...init.headers },
         ...(init.body ? { body: JSON.stringify(init.body) } : {}),
       });
-    } catch { throw new Error('AppuBot isn\'t running. Open it, then try again.'); }
+    } catch { throw new Error('Luotsi isn\'t running. Open it, then try again.'); }
     const out = await res.json().catch(() => ({})) as T & { error?: string };
-    if (res.status === 401) throw new Error('AppuBot refused the key. Turn MCP on in AppuBot › Settings › API.');
-    if (!res.ok) throw new Error(out.error ?? `AppuBot answered ${res.status}.`);
+    if (res.status === 401) throw new Error('Luotsi refused the key. Turn MCP on in Luotsi › Settings › API.');
+    if (!res.ok) throw new Error(out.error ?? `Luotsi answered ${res.status}.`);
     return out;
   };
   const q = (o: Record<string, string | number | undefined>): string => {
@@ -78,7 +79,7 @@ export function createOutsideServer(access: () => OutsideAccess, fetchImpl: type
   const WAIT = z.number().int().min(0).max(TOOL_WAIT_MAX_S).optional();
 
   server.registerTool('list_bots', {
-    description: 'List the AppuBot bots on this computer: id, name, job, model, and whether each is working now.',
+    description: 'List the Luotsi bots on this computer: id, name, job, model, and whether each is working now.',
     inputSchema: {},
     annotations: { readOnlyHint: true },
   }, async () => {

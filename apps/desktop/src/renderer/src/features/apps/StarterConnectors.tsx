@@ -1,3 +1,4 @@
+// Modified for Luotsi on 2026-12-22: show European options first without hiding other connections.
 // Luotsi, 2026-12-21: local catalog with user-owned credentials; no vendor catalog/broker.
 import { useState } from 'react';
 import { Button, Dialog, Field, Input } from '../../components/ui';
@@ -19,6 +20,11 @@ export function StarterConnectors({ onAdded }: { onAdded: (id: string) => void }
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const preset = STARTER_CONNECTORS.find(p => p.id === picked);
+  const card = (p: typeof STARTER_CONNECTORS[number]) => <button key={p.id} type="button" className="rounded-xl border border-border p-3 text-start hover:bg-surface-2" onClick={() => void pick(p.id)}>
+    <span className="block text-copy font-medium">{p.id === 'files' ? copy('Files', 'Tiedostot') : p.kind === 'local' ? copy('Web pages', 'Verkkosivut') : p.name}</span>
+    <span className="mt-1 block text-note text-muted">{copy(p.description, p.fi)}</span>
+    <span className="mt-2 block text-note text-muted">{p.requirement} · {copy('Set up', 'Määritä')}</span>
+  </button>;
   const close = () => { setPicked(null); setToken(''); setClientSecret(''); setClientId(''); setFolder(''); setError(''); setCallback(''); };
   const pick = async (id: StarterId) => {
     close(); setPicked(id);
@@ -42,12 +48,24 @@ export function StarterConnectors({ onAdded }: { onAdded: (id: string) => void }
   return <div className="space-y-3">
     <div><h3 className="text-copy font-medium">{copy('Choose a connector', 'Valitse liitin')}</h3>
       <p className="mt-1 text-note text-muted">{copy('Built-in setup templates. Use your own accounts. Read access is the starting point; choose allowed bots after adding. Nothing is connected automatically.', 'Valmiit liitinpohjat omille tileillesi. Aloitusasetuksena on lukukäyttö. Valitse sallitut botit lisäämisen jälkeen. Yhteyksiä ei muodosteta automaattisesti.')}</p></div>
-    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-      {STARTER_CONNECTORS.map(p => <button key={p.id} type="button" className="rounded-xl border border-border p-3 text-start hover:bg-surface-2" onClick={() => void pick(p.id)}>
-        <span className="block text-copy font-medium">{p.kind === 'folder' ? copy('Files', 'Tiedostot') : p.kind === 'local' ? copy('Web pages', 'Verkkosivut') : p.name}</span>
-        <span className="mt-1 block text-note text-muted">{copy(p.description, p.fi)}</span>
-        <span className="mt-2 block text-note text-muted">{p.requirement} · {copy('Set up', 'Määritä')}</span>
-      </button>)}
+    <div className="space-y-2">
+      <h4 className="text-copy font-medium">{copy('European options', 'Eurooppalaiset vaihtoehdot')}</h4>
+      <p className="text-note text-muted">{copy('Mistral is available under Model & service. For files, connect a local Nextcloud sync folder. Where data is stored depends on your chosen service and server.', 'Mistral löytyy kohdasta Malli ja palvelu. Tiedostoille voit liittää paikallisen Nextcloud-synkronointikansion. Tietojen sijainti riippuu valitsemastasi palvelusta ja palvelimesta.')}</p>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">{STARTER_CONNECTORS.filter(p => p.id === 'nextcloud').map(card)}
+        <div className="rounded-xl border border-border p-3">
+          <span className="block text-copy font-medium">Proton Mail</span>
+          <span className="mt-1 block text-note text-muted">{copy('Planned. Proton Mail Bridge provides local IMAP/SMTP, but Luotsi does not have a tested mail connector for it yet.', 'Suunnitteilla. Proton Mail Bridge tarjoaa paikallisen IMAP/SMTP-yhteyden, mutta Luotsissa ei vielä ole sille testattua sähköpostiliitintä.')}</span>
+          <Button variant="ghost" size="sm" onClick={() => void native().openExternal('https://proton.me/mail/bridge')}>{copy('About Proton Mail Bridge', 'Tietoa Proton Mail Bridgestä')}</Button>
+        </div>
+        <div className="rounded-xl border border-border p-3">
+          <span className="block text-copy font-medium">Qwant</span>
+          <span className="mt-1 block text-note text-muted">{copy('Planned web search option. Luotsi does not yet have a tested Qwant search connection.', 'Suunniteltu verkkohakuvaihtoehto. Luotsissa ei vielä ole testattua Qwant-hakuyhteyttä.')}</span>
+          <Button variant="ghost" size="sm" onClick={() => void native().openExternal('https://www.qwant.com/')}>{copy('About Qwant', 'Tietoa Qwantista')}</Button>
+        </div>
+      </div>
+    </div>
+    <div className="space-y-2"><h4 className="text-copy font-medium">{copy('Other connections', 'Muut yhteydet')}</h4>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">{STARTER_CONNECTORS.filter(p => p.id !== 'nextcloud').map(card)}</div>
     </div>
     {preset ? <Dialog open onClose={busy ? () => undefined : close} title={preset.name} size="md" footer={<><Button variant="ghost" disabled={busy} onClick={close}>{copy('Cancel', 'Peruuta')}</Button><Button variant="primary" loading={busy} onClick={() => void add()}>{copy('Add connection', 'Lisää yhteys')}</Button></>}>
       <div className="space-y-4">

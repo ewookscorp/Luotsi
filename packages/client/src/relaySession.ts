@@ -1,3 +1,4 @@
+// Modified for Luotsi on 2026-12-22: product name in agent tool descriptions and connection errors.
 /**
  * The session itself: `RelaySession` (one encrypted channel to a computer, through the relay or direct), the
  * `RelaySocket` it gives GatewayClient, and their limits and helpers. connect.ts tells the whole story, keeps one
@@ -36,18 +37,18 @@ export interface RelayTransport {
 }
 export type RelayTransportCtor = new (url: string) => RelayTransport;
 
-export const NO_HOST_MESSAGE = 'Your computer isn’t on AppuBot Connect right now. Is it awake with AppuBot open?';
+export const NO_HOST_MESSAGE = 'Your computer isn’t on Luotsi Connect right now. Is it awake with Luotsi open?';
 
-export const RELAY_BUSY_MESSAGE = 'AppuBot Connect is busy right now. Trying again in a moment.';
+export const RELAY_BUSY_MESSAGE = 'Luotsi Connect is busy right now. Trying again in a moment.';
 
 const RELAY_REASONS: Record<string, string> = {
-  rate_limited: 'Too many tries through AppuBot Connect. Wait a few minutes and try again.',
-  room_busy: 'Your computer has too many connections through AppuBot Connect right now.',
-  bad_room: 'This computer’s AppuBot Connect address isn’t valid. Pair again.',
+  rate_limited: 'Too many tries through Luotsi Connect. Wait a few minutes and try again.',
+  room_busy: 'Your computer has too many connections through Luotsi Connect right now.',
+  bad_room: 'This computer’s Luotsi Connect address isn’t valid. Pair again.',
 };
 
 /**
- * Whether this app may use AppuBot Connect right now: only while signed in to AppuBot. The app says (the phone: its
+ * Whether this app may use Luotsi Connect right now: only while signed in to Luotsi. The app says (the phone: its
  * account session); a relay session dialled meanwhile fails with `sign_in_required`. Allowed until set.
  */
 let relayAllowed: () => boolean = () => true;
@@ -71,7 +72,7 @@ export interface RelaySessionOptions {
   /** that socket is over Tailscale, not the Wi-Fi (how its failures read, and the longer wait a tunnel may need) */
   overTailscale?: boolean;
   /**
-   * that socket goes to an AppuBot Cloud computer's public port (`wss://<slug>.agent37.app/secure`): a sleeping
+   * that socket goes to an Luotsi Cloud computer's public port (`wss://<slug>.agent37.app/secure`): a sleeping
    * computer is woken by the connection itself and answers only once restored, so its first byte may take minutes
    * (`CLOUD_READY_TIMEOUT_MS`), and its failures say so
    */
@@ -110,7 +111,7 @@ export interface BodySource { read(): Promise<Uint8Array | null>; close?(): void
 /** How a session's failures read: through the relay, or on the same Wi-Fi. */
 interface Words { via: string; on: string; unreachable: string; noAnswer: string }
 const RELAY_WORDS: Words = {
-  via: 'through AppuBot Connect', on: 'on AppuBot Connect', unreachable: 'Couldn’t reach AppuBot Connect', noAnswer: 'AppuBot Connect didn’t answer in time',
+  via: 'through Luotsi Connect', on: 'on Luotsi Connect', unreachable: 'Couldn’t reach Luotsi Connect', noAnswer: 'Luotsi Connect didn’t answer in time',
 };
 const DIRECT_WORDS: Words = {
   via: 'on this Wi-Fi', on: 'on this Wi-Fi', unreachable: 'Couldn’t reach your computer on this Wi-Fi', noAnswer: 'Your computer didn’t answer on this Wi-Fi',
@@ -119,7 +120,7 @@ const TAILSCALE_WORDS: Words = {
   via: 'over Tailscale', on: 'over Tailscale', unreachable: 'Couldn’t reach your computer over Tailscale', noAnswer: 'Your computer didn’t answer over Tailscale',
 };
 const CLOUD_WORDS: Words = {
-  via: 'to your AppuBot computer', on: 'on your AppuBot computer', unreachable: 'Couldn’t reach your AppuBot computer', noAnswer: 'Your AppuBot computer didn’t wake up in time',
+  via: 'to your Luotsi computer', on: 'on your Luotsi computer', unreachable: 'Couldn’t reach your Luotsi computer', noAnswer: 'Your Luotsi computer didn’t wake up in time',
 };
 
 type PendingRequest = {
@@ -147,7 +148,7 @@ const READY_TIMEOUT_MS = 8000;
 /** on the same Wi-Fi an answer takes milliseconds: a computer that isn't there is given up on sooner */
 const DIRECT_READY_TIMEOUT_MS = 5000;
 /**
- * an AppuBot Cloud computer asleep when the socket opens is restored first (seconds), or rebuilt from scratch when its
+ * an Luotsi Cloud computer asleep when the socket opens is restored first (seconds), or rebuilt from scratch when its
  * checkpoint can't be restored (up to a few minutes): the connection waits that long for the first byte
  */
 export const CLOUD_READY_TIMEOUT_MS = 180_000;
@@ -409,7 +410,7 @@ export class RelaySession {
   private dial() {
     const WS = this.opts.WebSocketImpl ?? (globalThis as unknown as { WebSocket?: RelayTransportCtor }).WebSocket;
     if (!WS) { this.fail(new GatewayError('connect_failed', 'No WebSocket implementation available')); return; }
-    if (!this.directUrl && !this.connectId) { this.fail(new GatewayError('connect_failed', 'No AppuBot Connect room to join')); return; }
+    if (!this.directUrl && !this.connectId) { this.fail(new GatewayError('connect_failed', 'No Luotsi Connect room to join')); return; }
     if (!this.directUrl && !relayAllowed()) { this.fail(new GatewayError('sign_in_required', CONNECT_SIGN_IN_TEXT)); return; }
     let ws: RelayTransport;
     try {
@@ -436,7 +437,7 @@ export class RelaySession {
       const reason = ev?.reason ?? '';
       if (reason === 'host_gone' && !this.directUrl) this.fail(new GatewayError('no_host', NO_HOST_MESSAGE));
       // a phone that fell behind is dropped by the relay: an ordinary drop, the client reconnects and resumes
-      else if (this.state === 'ready') this.fail(new GatewayError('closed', ev?.code === CLOSE_TRY_AGAIN && !this.directUrl ? 'AppuBot Connect dropped a slow connection. Reconnecting…' : `Lost the connection ${this.words.via}`));
+      else if (this.state === 'ready') this.fail(new GatewayError('closed', ev?.code === CLOSE_TRY_AGAIN && !this.directUrl ? 'Luotsi Connect dropped a slow connection. Reconnecting…' : `Lost the connection ${this.words.via}`));
       else if (ev?.code === CLOSE_TRY_AGAIN && !this.directUrl) this.fail(new GatewayError('busy', RELAY_BUSY_MESSAGE));
       else this.fail(new GatewayError('connect_failed', `Couldn’t reach your computer ${this.words.via}${reason ? ` (${reason})` : ''}`));
     };
@@ -455,7 +456,7 @@ export class RelaySession {
       if (m?.t === 'ready') this.joined();
       else if (m?.t === 'no_host') this.fail(new GatewayError('no_host', NO_HOST_MESSAGE));
       else if (m?.t === 'error' && BUSY_REASONS.has(m.reason ?? '')) this.fail(new GatewayError('busy', RELAY_BUSY_MESSAGE));
-      else if (m?.t === 'error') this.fail(new GatewayError('connect_failed', RELAY_REASONS[m.reason ?? ''] ?? `AppuBot Connect refused the connection${m.reason ? ` (${m.reason})` : ''}`));
+      else if (m?.t === 'error') this.fail(new GatewayError('connect_failed', RELAY_REASONS[m.reason ?? ''] ?? `Luotsi Connect refused the connection${m.reason ? ` (${m.reason})` : ''}`));
       return;
     }
     const bytes = toBytes(data);
@@ -483,8 +484,8 @@ export class RelaySession {
       hs.abandon();
       const update = reply[0]! > CHANNEL_VERSION ? 'client' : 'server';
       this.fail(new GatewayError('incompatible', update === 'client'
-        ? `Your computer runs a newer AppuBot. Update this app to connect ${this.words.via}.`
-        : `Your computer runs an older AppuBot. Update it to connect ${this.words.via}.`, { update }));
+        ? `Your computer runs a newer Luotsi. Update this app to connect ${this.words.via}.`
+        : `Your computer runs an older Luotsi. Update it to connect ${this.words.via}.`, { update }));
       return;
     }
     const ch = hs.finish(reply);
@@ -637,7 +638,7 @@ export class RelaySession {
       case Msg.WS_MORE:
       case Msg.WS_TEXT: {
         const sock = this.sockets.get(msg.id);
-        if (sock && !sock._piece(msg.payload, msg.kind === Msg.WS_TEXT)) this.fail(new GatewayError('closed', 'A message through AppuBot Connect was too large'));
+        if (sock && !sock._piece(msg.payload, msg.kind === Msg.WS_TEXT)) this.fail(new GatewayError('closed', 'A message through Luotsi Connect was too large'));
         break;
       }
       case Msg.WS_CLOSE: {

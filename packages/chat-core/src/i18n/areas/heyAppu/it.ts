@@ -1,3 +1,4 @@
+// Modified for Luotsi on 2026-12-22: product name in displayed translations.
 // Italian: Hey Appu's strings (en.ts beside this is the source)
 import type { Translation } from '../../types';
 import type { en } from './en';
@@ -54,7 +55,7 @@ export default {
   'heyAppu.settings.confirm': 'Chiedi prima dei passi rischiosi',
   'heyAppu.settings.countdown': 'Conto alla rovescia',
   'heyAppu.settings.seconds': '{n} s',
-  'heyAppu.settings.seeAppu': 'Lascia che il modello veda AppuBot',
+  'heyAppu.settings.seeAppu': 'Lascia che il modello veda Luotsi',
   'heyAppu.settings.memory': 'Memoria',
   'heyAppu.settings.screenTo': 'Schermo inviato a',
   'heyAppu.settings.forget': 'Dimentica',

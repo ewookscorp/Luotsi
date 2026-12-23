@@ -1,3 +1,4 @@
+// Modified for Luotsi on 2026-12-22: product name in displayed translations.
 /**
  * Copy chat-core builds for both apps: plans and prices, the paywall, tool sentences, the work trail, live steps, turn failures, forms, suggestions, characters, limits, the launch gift, cloud repair.
  * The English source: every other language in this folder translates it, and i18n.test.ts checks each has every key
@@ -161,7 +162,7 @@ export const en = {
   'shared.trail.usedTools_other': 'Used {count} tools',
   'shared.trail.usedToolsLive_one': 'Using a tool',
   'shared.trail.usedToolsLive_other': 'Using {count} tools',
-  // a row of the trail for AppuBot's own tools
+  // a row of the trail for Luotsi's own tools
   'shared.trail.lookedForAppTool': 'Looked for the right app tool',
   'shared.trail.lookedForAppToolLive': 'Looking for the right app tool',
   'shared.trail.readAppTool': 'Read how an app tool works',
@@ -259,7 +260,7 @@ export const en = {
   'shared.trail.proposedGoalLive': 'Proposing a goal',
   'shared.trail.finishedGoal': 'Finished its goal',
   'shared.trail.finishedGoalLive': 'Finishing its goal',
-  // a tool of AppuBot's with no words of its own; {tool} is its raw name, like "list skills"
+  // a tool of Luotsi's with no words of its own; {tool} is its raw name, like "list skills"
   'shared.trail.usedTool': 'Used {tool}',
   'shared.trail.usedToolLive': 'Using {tool}',
 
@@ -471,18 +472,18 @@ export const en = {
   // A sent message's info (messageInfo): where it came from, when, what it carried. {machine}: "Mac", "PC" or "computer"
   'shared.messageInfo.computer.value': 'Your {machine}',
   'shared.messageInfo.computer.from': 'From your {machine}',
-  'shared.messageInfo.computer.note': 'In the AppuBot app',
+  'shared.messageInfo.computer.note': 'In the Luotsi app',
   'shared.messageInfo.phone.value': 'Your phone',
   'shared.messageInfo.phone.from': 'From your phone',
-  'shared.messageInfo.phone.note': 'In the AppuBot app',
+  'shared.messageInfo.phone.note': 'In the Luotsi app',
   'shared.messageInfo.telegram.value': 'Telegram',
   'shared.messageInfo.telegram.from': 'From Telegram',
   'shared.messageInfo.telegram.note': 'Its reply went to Telegram too',
   'shared.messageInfo.routine.value': 'A routine',
   'shared.messageInfo.routine.from': 'From a routine',
   'shared.messageInfo.routine.note': 'Sent on its schedule',
-  'shared.messageInfo.appubot.value': 'AppuBot',
-  'shared.messageInfo.appubot.from': 'From AppuBot',
+  'shared.messageInfo.appubot.value': 'Luotsi',
+  'shared.messageInfo.appubot.from': 'From Luotsi',
   'shared.messageInfo.bot.value': 'Another bot',
   'shared.messageInfo.bot.from': 'From another bot',
   'shared.messageInfo.bot.note': 'A bot messaged this one',
@@ -607,7 +608,7 @@ export const en = {
   'shared.character.import.text': 'Text is left out.',
   'shared.character.import.transform': 'A transform could not be read and was ignored.',
   'shared.character.import.outline': 'Outline-only shapes are left out (only filled areas count).',
-  'shared.character.import.sizes': 'A shape with sizes AppuBot can’t read (like percentages) was left out.',
+  'shared.character.import.sizes': 'A shape with sizes Luotsi can’t read (like percentages) was left out.',
   'shared.character.import.tooDetailed': 'The drawing is too detailed to import.',
   'shared.character.import.unreadable': 'A shape that couldn’t be read was left out.',
   'shared.character.import.evenOdd': 'Holes drawn with the even-odd rule may fill in.',
@@ -645,13 +646,13 @@ export const en = {
   'shared.import.instructionsCut': '{name}: its instructions were longer than {max} characters and were cut there.',
   'shared.import.memoryCut': '{name}: only the first {max} of {count} memories were kept.',
   // {routine}: the routine's name; {when}: when it runs, in the other app's words
-  'shared.import.noSchedule': '{name}: the routine “{routine}” has no schedule AppuBot could read, so it was left out. You can add it by hand.',
-  'shared.import.noScheduleWhen': '{name}: the routine “{routine}” has no schedule AppuBot could read (“{when}”), so it was left out. You can add it by hand.',
+  'shared.import.noSchedule': '{name}: the routine “{routine}” has no schedule Luotsi could read, so it was left out. You can add it by hand.',
+  'shared.import.noScheduleWhen': '{name}: the routine “{routine}” has no schedule Luotsi could read (“{when}”), so it was left out. You can add it by hand.',
   'shared.import.routinesCut': '{name}: only the first {max} routines were kept.',
   'shared.import.skillsCut': '{name}: only the first {max} skills were kept.',
   'shared.import.empty': 'The file is empty.',
   'shared.botFile.notABot': 'This isn’t a bot file.',
-  'shared.botFile.newer': 'This bot needs a newer version of AppuBot.',
+  'shared.botFile.newer': 'This bot needs a newer version of Luotsi.',
   'shared.botFile.tooLarge': 'This file is too large to be a bot.',
   'shared.import.tooLarge': 'That file is too large to be an answer to the import prompt.',
   'shared.import.botsCut': 'Only the first {max} of {count} bots were read.',
@@ -779,7 +780,7 @@ export const en = {
   'shared.form.app.signIn': 'Sign in to Apps',
   'shared.form.app.signInLine': 'Sign in once, then connect {app}.',
   'shared.form.app.connect': 'Connect {app}',
-  'shared.form.app.connectLine': 'Signs in to {app} in your browser. {bot} then uses it through AppuBot, within what you allow.',
+  'shared.form.app.connectLine': 'Signs in to {app} in your browser. {bot} then uses it through Luotsi, within what you allow.',
   'shared.form.app.turnOn': 'Turn on for {bot}',
   'shared.form.app.turnOnLine': '{app} is connected, but turned off for {bot}.',
   'shared.form.app.connected': 'Connected',
@@ -907,7 +908,7 @@ export const en = {
   // {price}: a month's share of the yearly price
   'shared.plan.billedYearly': '{price} a month, billed yearly',
   // small headings over a card's rows
-  'shared.plan.group.computer': 'AppuBot computer',
+  'shared.plan.group.computer': 'Luotsi computer',
   'shared.plan.group.ai': 'AI',
   'shared.plan.group.team': 'Team',
   // a team's price per extra member
@@ -1013,7 +1014,7 @@ export const en = {
 
   // Settings › About › Credits (credits.ts): the groups, and what each credit is used for
   'shared.credit.code.title': 'Built on',
-  'shared.credit.code.line': 'Code and designs ported into AppuBot. Each keeps its own licence.',
+  'shared.credit.code.line': 'Code and designs ported into Luotsi. Each keeps its own licence.',
   'shared.credit.service.title': 'Runs on',
   'shared.credit.service.line': 'What the apps are built with and talk to.',
   'shared.credit.asset.title': 'Fonts and icons',
@@ -1022,7 +1023,7 @@ export const en = {
   'shared.credit.models.line': 'Downloaded to your computer when you first use voice.',
   'shared.credit.stt': 'Hears what you say.',
   'shared.credit.tts': 'Reads replies aloud.',
-  // what AppuBot uses of each project (names, paths, file names and licence names stay as they are)
+  // what Luotsi uses of each project (names, paths, file names and licence names stay as they are)
   'shared.credit.used.synara': 'The chat transcript (turn layout, tool rows, streaming text, durations, table repair), sign-in checks, the Claude model catalog, settings layout and styles, the empty chat\'s animated ASCII background.',
   'shared.credit.used.t3Code': 'Through Synara and Akeru Bot, both built on it; directly: how the Usage page reads Claude Code, Codex, Grok, OpenCode and Pi history and prices it, and how the ⌘K palette matches and ranks what you type. Also how the model picker reads an agent\'s models and effort levels.',
   'shared.credit.used.akeruBot': 'Conversation history and priming, the bot roster, question cards.',
@@ -1030,25 +1031,25 @@ export const en = {
   'shared.credit.used.shadcnUi': 'The text shimmer.',
   'shared.credit.used.sileroVad': 'The voice activity model voice mode ships (silero_vad_v5.onnx).',
   'shared.credit.used.rareUi': 'Animated components by Swami Malode (https://github.com/swamimalode07/rare-ui), ported into src/renderer/src/components/rare: voice mode\'s orb (FluidOrb), voice notes (VoiceNote), pictures and files appearing (GridReveal), the time and date wheels (DurationPicker), secret fields on Vault cards (PasswordInput), one-time codes (OTPInput), notices (Toast), reactions (EmojiReaction), the Usage page\'s activity grid (GitHubActivity) and rolling numbers (AnimatedCounter), code blocks (CodeBlock), the chat\'s working line (AiStatus), ticks and checkboxes (the task list\'s check) and the delete button that asks in place (DeleteButton). The app\'s own controls, cards and motion follow Rare UI\'s design language since the 2026-11-14 overhaul.',
-  'shared.credit.used.geist': 'The desktop app\'s typeface, and the plan cards\', as appu.bot is set (@fontsource-variable/geist 5.3.0). SIL Open Font License 1.1, Copyright 2024 The Geist Project Authors.',
+  'shared.credit.used.geist': 'The desktop app\'s typeface (@fontsource-variable/geist 5.3.0). SIL Open Font License 1.1, Copyright 2024 The Geist Project Authors.',
   'shared.credit.used.simpleIcons': 'Some agent logos. CC0 1.0: no attribution needed; the logos are their owners\' trademarks.',
   'shared.credit.used.instrumentSans': 'The face of headings in the phone app and on the install screens. SIL Open Font License 1.1.',
   'shared.credit.used.jetbrainsMono': 'The face of code, commands and file names. SIL Open Font License 1.1.',
   'shared.credit.used.inter': 'Text where the system\'s own face isn\'t there. SIL Open Font License 1.1.',
   'shared.credit.used.hugeicons': 'The icons across both apps (its free set).',
-  'shared.credit.used.agentClientProtocol': 'How AppuBot talks to every agent, and the registry behind More agents.',
+  'shared.credit.used.agentClientProtocol': 'How Luotsi talks to every agent, and the registry behind More agents.',
   'shared.credit.used.cua': 'Computer use: how a bot sees and works an app\'s window.',
   'shared.credit.used.sherpaOnnx': 'Hearing and speaking on your own computer.',
-  'shared.credit.used.novnc': 'Showing your AppuBot computer\'s screen in the app.',
+  'shared.credit.used.novnc': 'Showing your Luotsi computer\'s screen in the app.',
   'shared.credit.used.electronAndExpo': 'What the desktop app and the phone app are built with.',
 
-  // The launch gift card (launchGift.ts). “AppuBot Launch Gift” is the name a bot's model picker shows: keep it as it is.
-  'shared.gift.eyebrow': 'AppuBot Launch Gift',
+  // The launch gift card (launchGift.ts). “Luotsi Launch Gift” is the name a bot's model picker shows: keep it as it is.
+  'shared.gift.eyebrow': 'Luotsi Launch Gift',
   'shared.gift.steps.launch': 'Support the launch',
   'shared.gift.steps.post': 'Share it',
   'shared.gift.steps.gift': 'Open your gift',
   'shared.gift.launch.title': 'We’re live on Product Hunt today',
-  'shared.gift.launch.body': 'To celebrate, everyone gets unlimited Claude in AppuBot, free for 24 hours. First, support the launch by upvoting and replying.',
+  'shared.gift.launch.body': 'To celebrate, everyone gets unlimited Claude in Luotsi, free for 24 hours. First, support the launch by upvoting and replying.',
   'shared.gift.launch.open': 'Open Product Hunt',
   'shared.gift.launch.done': 'Done, next',
   'shared.gift.launch.again': 'Open Product Hunt again',
@@ -1058,14 +1059,14 @@ export const en = {
   'shared.gift.post.done': 'Posted, next',
   'shared.gift.post.again': 'Open the post again',
   'shared.gift.gift.title': 'Your gift: unlimited Claude, free',
-  'shared.gift.gift.body': 'Claude is added to AppuBot until the gift ends. You choose which bots use it. Nothing to pay and no key to enter.',
-  'shared.gift.gift.signIn': 'Sign in to AppuBot',
+  'shared.gift.gift.body': 'Claude is added to Luotsi until the gift ends. You choose which bots use it. Nothing to pay and no key to enter.',
+  'shared.gift.gift.signIn': 'Sign in to Luotsi',
   'shared.gift.gift.signInLine': 'Sign in so the gift is yours: with Google, Apple or your email, in your browser.',
-  'shared.gift.gift.waiting': 'Finish signing in in your browser. AppuBot comes back here by itself.',
+  'shared.gift.gift.waiting': 'Finish signing in in your browser. Luotsi comes back here by itself.',
   'shared.gift.gift.start': 'Open my gift',
   'shared.gift.gift.note': 'Fair use applies. It ends early if the gift runs out.',
   'shared.gift.on.title': 'Claude is yours until it ends',
-  'shared.gift.on.body': 'Turn it on for the bots you like. You can also pick “AppuBot Launch Gift” in any bot’s model picker, and they go back to what they used when the gift ends.',
+  'shared.gift.on.body': 'Turn it on for the bots you like. You can also pick “Luotsi Launch Gift” in any bot’s model picker, and they go back to what they used when the gift ends.',
   'shared.gift.on.choose': 'Use Claude',
   'shared.gift.on.close': 'Done',
   'shared.gift.over.title': 'The launch gift has ended',
@@ -1085,14 +1086,14 @@ export const en = {
   'shared.gift.endsInMinutes_other': 'Ends in {count} minutes',
 
   // The cloud card in the sidebar, the cloud step of setup and its terms (cloudPromo.ts). {machine}: "Mac", "PC" or "computer"
-  'shared.promo.card.eyebrow': 'AppuBot Cloud',
+  'shared.promo.card.eyebrow': 'Luotsi Cloud',
   'shared.promo.card.title': 'Keep your bots working 24/7',
   'shared.promo.card.line': 'A computer in the cloud for your bots, on even when this one sleeps.',
   'shared.promo.card.cta': 'See plans',
   // {price}: the cheapest plan's monthly price, like "$19"
   'shared.promo.from': 'from {price}/mo',
   'shared.promo.thenFrom': 'then from {price}/mo',
-  'shared.promo.onboarding.eyebrow': 'AppuBot Cloud',
+  'shared.promo.onboarding.eyebrow': 'Luotsi Cloud',
   'shared.promo.onboarding.title': 'Keep your bots working 24/7',
   'shared.promo.onboarding.body': 'Give them a computer of their own in the cloud. Nothing to set up, and your {machine} can sleep.',
   'shared.promo.onboarding.points.always.title': 'Always on',
@@ -1146,7 +1147,7 @@ export const en = {
   'shared.app.noBots': 'No bots',
   'shared.app.someBots': '{count} of {total} bots',
 
-  // AppuBot Cloud (cloud.ts): the cloud computer's plans, team, state and the included Claude credit. "AppuBot", "Claude",
+  // Luotsi Cloud (cloud.ts): the cloud computer's plans, team, state and the included Claude credit. "Luotsi", "Claude",
   // "ChatGPT", "Claude Code", "Codex", "Vault", "Sonnet", "Haiku" are names: keep them. {price} and {budget} are amounts
   // with their currency ("$49"); {date} is a short date ("3 Dec"); {plan} is a plan's name and interval ("Pro · Monthly").
   'shared.cloud.shape': '{memory} GB RAM · {cpu} vCPU · {disk} GB disk',
@@ -1161,16 +1162,16 @@ export const en = {
   'shared.cloud.keepDays_one': 'one day',
   'shared.cloud.keepDays_other': '{count} days',
   // {days} is one of the two above
-  'shared.cloud.onHold': 'Your AppuBot computer is paused: the payment didn’t go through. Your bots and files are kept for {days}, then deleted; update your card in Settings › Billing in AppuBot on your computer to carry on.',
-  'shared.cloud.exportOnly': 'Your plan has ended, so your AppuBot computer is stopped. Its bots and files are kept for {days}, then deleted.',
+  'shared.cloud.onHold': 'Your Luotsi computer is paused: the payment didn’t go through. Your bots and files are kept for {days}, then deleted; update your card in Settings › Billing in Luotsi on your computer to carry on.',
+  'shared.cloud.exportOnly': 'Your plan has ended, so your Luotsi computer is stopped. Its bots and files are kept for {days}, then deleted.',
   'shared.cloud.onHoldTitle': 'Payment on hold',
   'shared.cloud.exportOnlyTitle': 'Plan ended',
   'shared.cloud.changesTo': 'Changes to {plan} on {date}',
   // {names} is a list of quoted routine names
   'shared.cloud.andMore_one': '{names} and {count} more',
   'shared.cloud.andMore_other': '{names} and {count} more',
-  'shared.cloud.skippedRoutines_one': 'A routine didn’t run while your AppuBot computer was paused: {names}. It runs again on schedule from now.',
-  'shared.cloud.skippedRoutines_other': '{count} routines didn’t run while your AppuBot computer was paused: {names}. They run again on schedule from now.',
+  'shared.cloud.skippedRoutines_one': 'A routine didn’t run while your Luotsi computer was paused: {names}. It runs again on schedule from now.',
+  'shared.cloud.skippedRoutines_other': '{count} routines didn’t run while your Luotsi computer was paused: {names}. They run again on schedule from now.',
   // a notification's title; {bot} is a bot's name
   'shared.cloud.notice.done': '{bot} finished',
   'shared.cloud.notice.needsYou': '{bot} needs you',
@@ -1240,7 +1241,7 @@ export const en = {
   'shared.cloud.seatDrop.text': '{from} → {to} seats from {date}',
   // the Claude each plan includes every month
   'shared.cloud.creditName': 'Claude included',
-  'shared.cloud.creditNote': 'Your plan includes Claude each month, which bots spend on AppuBot AI with Claude Sonnet or Haiku (Sonnet uses it faster). It resets every month and nothing carries over. How much AI each plan includes can change; we tell you before it does.',
+  'shared.cloud.creditNote': 'Your plan includes Claude each month, which bots spend on Luotsi AI with Claude Sonnet or Haiku (Sonnet uses it faster). It resets every month and nothing carries over. How much AI each plan includes can change; we tell you before it does.',
   'shared.cloud.creditSharedNote': 'One pool for the whole team, shared by everyone’s bots.',
   'shared.cloud.creditEnded': 'Included Claude has ended. Sign in with your own Claude, ChatGPT or other account to keep going.',
   'shared.cloud.credit.ended': 'Ended',
@@ -1255,12 +1256,12 @@ export const en = {
   'shared.cloud.credit.usedUpDetail': 'Sign in with your own account to keep going, or wait until {date}.',
   // the cloud computer installing Claude Code by itself
   'shared.cloud.setup.failedTitle': 'Claude couldn’t be set up',
-  'shared.cloud.setup.failedDetail': 'Its download didn’t finish. AppuBot tries again when you send a message, or try now.',
+  'shared.cloud.setup.failedDetail': 'Its download didn’t finish. Luotsi tries again when you send a message, or try now.',
   'shared.cloud.setup.title': 'Setting up Claude…',
   // {count} is seconds
   'shared.cloud.setup.retryIn': 'The first try didn’t finish; trying again in {count} s. Messages you send wait for it.',
   'shared.cloud.setup.retryNow': 'The first try didn’t finish; trying again now. Messages you send wait for it.',
-  'shared.cloud.setup.installing': 'Getting Claude ready on your AppuBot computer, about a minute. Messages you send now go out once it’s ready.',
+  'shared.cloud.setup.installing': 'Getting Claude ready on your Luotsi computer, about a minute. Messages you send now go out once it’s ready.',
 
   // Short times (format.ts): how long ago, how long until, how long something took. {count} is a number, maybe "4.2".
   // Keep them as short as the English: they sit beside names in lists.
@@ -1318,10 +1319,10 @@ export const en = {
   // Odds and ends: version checks, thread titles.
   'shared.thread.new': 'New thread',
   // an app version too old to keep working
-  'shared.version.stopped': 'This version of AppuBot has stopped working. Update to keep using it.',
-  'shared.version.phoneStoppedIos': 'This version of the AppuBot app has stopped working. Update it from the App Store to keep using it.',
-  'shared.version.phoneStoppedAndroid': 'This version of the AppuBot app has stopped working. Update it from Google Play to keep using it.',
-  'shared.version.phoneStopped': 'This version of the AppuBot app has stopped working. Update it from the App Store or Google Play to keep using it.',
+  'shared.version.stopped': 'This version of Luotsi has stopped working. Update to keep using it.',
+  'shared.version.phoneStoppedIos': 'This version of the Luotsi app has stopped working. Update it from the App Store to keep using it.',
+  'shared.version.phoneStoppedAndroid': 'This version of the Luotsi app has stopped working. Update it from Google Play to keep using it.',
+  'shared.version.phoneStopped': 'This version of the Luotsi app has stopped working. Update it from the App Store or Google Play to keep using it.',
 
   // An agent's command-line tool (Claude Code, Codex…) updating (agentUpdates.ts). {agent} is the agent's name.
   'shared.agentUpdate.offer': '{agent} has an update',
@@ -1333,10 +1334,10 @@ export const en = {
   'shared.agentUpdate.failed': 'Couldn\'t update {agent}',
   'shared.agentUpdate.failedBody': 'Try again, or update it the way you installed it.',
 
-  // Importing saved passwords from a CSV file into the Vault (passwordCsv.ts). "Vault" is AppuBot's password store and
-  // "AppuBot" a name: keep both. {count} is already formatted ("1,214").
+  // Importing saved passwords from a CSV file into the Vault (passwordCsv.ts). "Vault" is Luotsi's password store and
+  // "Luotsi" a name: keep both. {count} is already formatted ("1,214").
   'shared.passwords.notPasswords': 'This doesn’t look like a passwords file. Export your passwords as a CSV file from your browser or password manager, then choose that file.',
-  'shared.passwords.tooMany': 'This file has {rows} rows, more than AppuBot brings in at once ({max}).',
+  'shared.passwords.tooMany': 'This file has {rows} rows, more than Luotsi brings in at once ({max}).',
   'shared.passwords.logins_one': '{count} login',
   'shared.passwords.logins_other': '{count} logins',
   'shared.passwords.alreadyThere_one': '{count} already in the Vault',
@@ -1355,51 +1356,51 @@ export const en = {
   'shared.passwords.export.others.app': '1Password, Bitwarden, others',
   'shared.passwords.export.others.steps': 'Export › CSV',
 
-  // Fix your computer (cloudRepair.ts): Update, Recover and Reset for the AppuBot cloud computer. A "copy" is a saved
+  // Fix your computer (cloudRepair.ts): Update, Recover and Reset for the Luotsi cloud computer. A "copy" is a saved
   // backup of the computer. {time} is a clock time ("02:10"), {date} a short date ("4 Nov").
-  'shared.repair.computerName': 'your AppuBot computer',
+  'shared.repair.computerName': 'your Luotsi computer',
   'shared.repair.title': 'Fix your computer',
-  'shared.repair.description': 'If your AppuBot computer is slow, stuck or won’t answer. Each one pauses your bots first and brings everything back paired, so nothing needs setting up again.',
+  'shared.repair.description': 'If your Luotsi computer is slow, stuck or won’t answer. Each one pauses your bots first and brings everything back paired, so nothing needs setting up again.',
   'shared.repair.supportNote': 'If it still won’t work, write to sarthak@appubot.com.',
   'shared.repair.unreachableHint': 'Still not answering? Update it, or Recover it if that doesn’t help.',
   'shared.repair.update.title': 'Update',
   'shared.repair.update.confirm': 'Update now',
-  'shared.repair.update.summary': 'Moves your AppuBot computer to the newest version.',
+  'shared.repair.update.summary': 'Moves your Luotsi computer to the newest version.',
   'shared.repair.update.when': 'Try this first.',
   'shared.repair.update.keep1': 'Your bots, chats, files, memory and sign-ins',
   'shared.repair.update.keep2': 'Apps and tools you installed in your home folder',
   'shared.repair.update.keep3': 'Every paired phone, Mac and team member',
   'shared.repair.update.note': 'Running work restarts in about a minute.',
-  'shared.repair.update.running': 'Updating your AppuBot computer',
-  'shared.repair.update.done': 'Updated your AppuBot computer',
+  'shared.repair.update.running': 'Updating your Luotsi computer',
+  'shared.repair.update.done': 'Updated your Luotsi computer',
   'shared.repair.update.failed': 'Update didn’t finish',
   'shared.repair.recover.title': 'Recover',
   'shared.repair.recover.confirm': 'Recover now',
-  'shared.repair.recover.summary': 'Saves what it can, rebuilds your AppuBot computer on the newest version, then puts your files back.',
+  'shared.repair.recover.summary': 'Saves what it can, rebuilds your Luotsi computer on the newest version, then puts your files back.',
   'shared.repair.recover.when': 'For a computer that is stuck or won’t answer.',
   'shared.repair.recover.keep1': 'Your bots, chats, files, memory and sign-ins, as saved at the start',
   'shared.repair.recover.keep2': 'Apps and tools you installed in your home folder',
   'shared.repair.recover.keep3': 'Every paired phone, Mac and team member',
   'shared.repair.recover.note': 'Running work restarts in about a minute. If a fresh copy can’t be saved, it uses the newest saved one.',
-  'shared.repair.recover.running': 'Recovering your AppuBot computer',
-  'shared.repair.recover.done': 'Recovered your AppuBot computer',
+  'shared.repair.recover.running': 'Recovering your Luotsi computer',
+  'shared.repair.recover.done': 'Recovered your Luotsi computer',
   'shared.repair.recover.failed': 'Recover didn’t finish',
   'shared.repair.reset.title': 'Reset',
   'shared.repair.reset.confirm': 'Reset',
-  'shared.repair.reset.summary': 'Puts your AppuBot computer back to a saved copy, on the newest version.',
+  'shared.repair.reset.summary': 'Puts your Luotsi computer back to a saved copy, on the newest version.',
   'shared.repair.reset.when': 'When something went wrong you can’t undo.',
   'shared.repair.reset.keep1': 'Your bots, chats, files, memory and tools as they were in that copy',
   'shared.repair.reset.keep2': 'Every paired phone, Mac and team member',
   'shared.repair.reset.note': 'Running work stops.',
-  'shared.repair.reset.running': 'Resetting your AppuBot computer',
-  'shared.repair.reset.done': 'Reset your AppuBot computer',
+  'shared.repair.reset.running': 'Resetting your Luotsi computer',
+  'shared.repair.reset.done': 'Reset your Luotsi computer',
   'shared.repair.reset.failed': 'Reset didn’t finish',
   // the steps as a repair runs
   'shared.repair.state.queued': 'Getting ready',
   'shared.repair.state.backingUp': 'Pausing your bots and saving a copy',
   'shared.repair.state.rebuilding': 'Rebuilding on the newest version',
   'shared.repair.state.restoring': 'Putting your files back',
-  'shared.repair.state.starting': 'Starting AppuBot',
+  'shared.repair.state.starting': 'Starting Luotsi',
   'shared.repair.state.done': 'Done',
   'shared.repair.state.failed': 'Didn’t finish',
   'shared.repair.step': 'Step {step} of {count}',
@@ -1441,7 +1442,7 @@ export const en = {
   // for screen readers: {label} is the line above, {reply} the last reply ("✓")
   'shared.routine.nothingNew': '{label}, nothing new',
   'shared.routine.nothingNewReply': '{label}, nothing new ({reply})',
-  // AppuBot's names for an agent's permission modes (the pickers' rows), and the line under each
+  // Luotsi's names for an agent's permission modes (the pickers' rows), and the line under each
   'shared.mode.ask': 'Ask',
   'shared.mode.edits': 'Edits',
   'shared.mode.auto': 'Auto',
@@ -1497,7 +1498,7 @@ export const en = {
   'shared.workflow.conn.needsBranch': 'Connect from yes or no',
   'shared.workflow.conn.type': 'This step can’t take that input',
   'shared.workflow.check.invalid': 'The check doesn’t read. Try: urgency = high and count > 2',
-  'shared.workflow.newer': 'Update AppuBot to use this step',
+  'shared.workflow.newer': 'Update Luotsi to use this step',
   'shared.workflow.tooLarge': 'This workflow is too large. Remove some drawings or long texts',
   'shared.workflow.tooManySettings': 'A step has too many settings',
   'shared.workflow.approvalAlone': 'An approval runs as part of a run. Run from here instead',
@@ -1525,8 +1526,8 @@ export const en = {
   'shared.bots.visibility': 'Visibility',
   'shared.bots.visibility.personal': 'Personal',
   'shared.bots.visibility.shared': 'Shared',
-  // first-run setup: where the person heard of AppuBot (X, YouTube and GitHub are shown as their names)
-  "onboarding.heard.title": "Where did you hear about AppuBot?",
+  // first-run setup: where the person heard of Luotsi (X, YouTube and GitHub are shown as their names)
+  "onboarding.heard.title": "Where did you hear about Luotsi?",
   "onboarding.heard.friend": "A friend",
   "onboarding.heard.search": "Search",
   "onboarding.heard.other": "Other",

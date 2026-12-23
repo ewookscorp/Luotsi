@@ -1,12 +1,13 @@
+// Modified for Luotsi on 2026-12-22: product name in agent tool descriptions and connection errors.
 /**
- * Typed AppuBot gateway client. Works in browsers (Electron renderer), React Native and Node.
+ * Typed Luotsi gateway client. Works in browsers (Electron renderer), React Native and Node.
  * - Opens a WebSocket, sends the `connect` frame, receives `hello` with a snapshot.
  * - `call(method, params)` → typed Promise. `on(event, handler)` → typed subscription.
  * - Auto-reconnect with backoff; `lastSeq` resume (with the server run's `bootId`; `resumed` says whether it held);
  *   pending calls rejected on disconnect. A server that speaks another protocol isn't retried (`incompatible`).
  * - Batches (`BATCH_FEATURE`, named in the connect frame and the hello): a server's `{type: 'batch', items}` frame is
  *   handled item by item, in order, as if each had come alone; calls made in the same tick go out as one batch to a
- *   server that reads them (one frame through AppuBot Connect's relay instead of several).
+ *   server that reads them (one frame through Luotsi Connect's relay instead of several).
  */
 import type { MethodName, MethodParams, MethodResult, EventName, EventPayload, Snapshot, DeviceIdentity, FileAttachment, UpdateSide } from '@appubot/protocol';
 import { BATCH_FEATURE, BATCH_ITEMS_MAX, GATEWAY_FEATURES, MIN_PROTOCOL_VERSION, PROTOCOL_VERSION, protocolMatch, connectIdOfUrl, connectUrl, isConnectUrl, safeGatewayPath } from '@appubot/protocol';
@@ -26,7 +27,7 @@ export interface GatewayClientOptions {
   device: DeviceIdentity;
   /** custom WebSocket impl (Node: `ws`) */
   WebSocketImpl?: typeof WebSocket;
-  /** opens the gateway socket for a URL from `wsUrl()` (default `new WebSocketImpl(url)`); AppuBot Connect's `connect://` URLs go to a `RelaySession` */
+  /** opens the gateway socket for a URL from `wsUrl()` (default `new WebSocketImpl(url)`); Luotsi Connect's `connect://` URLs go to a `RelaySession` */
   openSocket?: (url: string) => WebSocketLike;
   callTimeoutMs?: number;
   /** a socket that hasn't said hello by then is dropped and retried (a dead address can hang a TCP connect for a minute) */
@@ -164,7 +165,7 @@ export class GatewayClient {
     this.ws = null;
     if (old) {
       try { old.close(); } catch { /* ignore */ }
-      this.rejectAll(new GatewayError('disconnected', 'Disconnected from AppuBot'));
+      this.rejectAll(new GatewayError('disconnected', 'Disconnected from Luotsi'));
     }
     this.open();
   }
@@ -187,7 +188,7 @@ export class GatewayClient {
   }
 
   async call<M extends MethodName>(method: M, params?: MethodParams<M>, opts: CallOptions = {}): Promise<MethodResult<M>> {
-    if (!this.ws || this.state !== 'connected') throw new GatewayError('not_connected', 'Not connected to AppuBot');
+    if (!this.ws || this.state !== 'connected') throw new GatewayError('not_connected', 'Not connected to Luotsi');
     const id = `${Date.now().toString(36)}_${(this.seqCounter++).toString(36)}`;
     const frame = JSON.stringify({ type: 'req', id, method, params: params ?? {} });
     return new Promise<MethodResult<M>>((resolve, reject) => {
@@ -271,10 +272,10 @@ export class GatewayClient {
       if (this.ws !== ws) return;
       this.ws = null;
       this.clearHelloTimer();
-      this.rejectAll(new GatewayError('disconnected', 'Disconnected from AppuBot'));
+      this.rejectAll(new GatewayError('disconnected', 'Disconnected from Luotsi'));
       if (this.closedByUser) return;
       if (this.state === 'unauthorized' || this.state === 'incompatible') return;
-      // the end-to-end channel refused: the two sides' AppuBots differ (connect.ts `RelaySocket._fail`)
+      // the end-to-end channel refused: the two sides' Luotsis differ (connect.ts `RelaySocket._fail`)
       const err = (ev as { error?: unknown }).error;
       if (err instanceof GatewayError && err.code === 'incompatible') {
         this.updateNeeded = (err.data as { update?: UpdateSide } | undefined)?.update ?? null;
@@ -339,7 +340,7 @@ export class GatewayClient {
           if (!match.ok) {
             this.updateNeeded = match.update;
             this.serverVersion = typeof f.serverVersion === 'string' ? f.serverVersion : this.serverVersion;
-            this.setState('incompatible', match.update === 'server' ? 'AppuBot on the computer is too old for this app.' : 'This app is too old for AppuBot on the computer.');
+            this.setState('incompatible', match.update === 'server' ? 'Luotsi on the computer is too old for this app.' : 'This app is too old for Luotsi on the computer.');
             this.ws?.close();
             break;
           }

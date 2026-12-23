@@ -1,3 +1,4 @@
+// Modified for Luotsi on 2026-12-22: product name in displayed translations.
 // Simplified Chinese: Hey Appu's strings (en.ts beside this is the source)
 import type { Translation } from '../../types';
 import type { en } from './en';
@@ -54,7 +55,7 @@ export default {
   'heyAppu.settings.confirm': '有风险的步骤前先问',
   'heyAppu.settings.countdown': '倒计时',
   'heyAppu.settings.seconds': '{n} 秒',
-  'heyAppu.settings.seeAppu': '让模型看到 AppuBot',
+  'heyAppu.settings.seeAppu': '让模型看到 Luotsi',
   'heyAppu.settings.memory': '记忆',
   'heyAppu.settings.screenTo': '屏幕发送至',
   'heyAppu.settings.forget': '忘记',

@@ -1,6 +1,7 @@
+// Modified for Luotsi on 2026-12-22: product name in agent tool descriptions and connection errors.
 /**
  * The floor as Claude Code's pre-tool hook (`bridge.mjs --floor-hook`): Claude Code runs it before every shell
- * command at any permission mode, Auto and Bypass included, where no approval reaches AppuBot. It reads the hook's
+ * command at any permission mode, Auto and Bypass included, where no approval reaches Luotsi. It reads the hook's
  * JSON on stdin and refuses (exit 2, the reason on stderr, which Claude reads) a command no level allows (protocol
  * `neverAllowed`); anything else goes on to the mode's own rules.
  */
@@ -14,7 +15,7 @@ export function floorVerdict(input: string, home = homedir()): string | undefine
   const command = commandOfInput(hook.tool_input);
   const reason = command ? neverAllowed(command, home) : undefined;
   if (!reason) return undefined;
-  return `AppuBot never allows this command, at any approval level: it ${FLOOR_TEXT[reason]}. Don't look for another way to do it. Tell the user what you were trying to do instead.`;
+  return `Luotsi never allows this command, at any approval level: it ${FLOOR_TEXT[reason]}. Don't look for another way to do it. Tell the user what you were trying to do instead.`;
 }
 
 export async function runFloorHook(): Promise<never> {

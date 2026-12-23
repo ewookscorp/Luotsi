@@ -1,21 +1,22 @@
+// Modified for Luotsi on 2026-12-22: product name in displayed translations.
 /**
- * The desktop’s AppuBot computer screens, Billing and Account, onboarding, the paywall, the launch gift, updates, What’s new and support.
+ * The desktop’s Luotsi computer screens, Billing and Account, onboarding, the paywall, the launch gift, updates, What’s new and support.
  * The English source: every other language in this folder translates it, and i18n.test.ts checks each has every key
  * with the same {parameters}. A key ending in _one/_other is a plural form picked by tn().
  */
 export const en = {
-  // what the desktop calls the paid computer (machine.cloud is “AppuBot computer”)
-  'cloud.names.yourComputerCap': 'Your AppuBot computer',
-  'cloud.names.teamComputer': '{team}’s AppuBot computer',
-  'cloud.names.theTeamComputer': 'The team’s AppuBot computer',
+  // what the desktop calls the paid computer (machine.cloud is “Luotsi computer”)
+  'cloud.names.yourComputerCap': 'Your Luotsi computer',
+  'cloud.names.teamComputer': '{team}’s Luotsi computer',
+  'cloud.names.theTeamComputer': 'The team’s Luotsi computer',
   // {date} is a short date; {days} a number of days in words, like “30 days”
-  'cloud.names.onHold.until': 'Your AppuBot computer is paused: the payment didn’t go through. Your bots and files are kept until {date}, then deleted; update your card in Settings › Billing to carry on.',
-  'cloud.names.onHold.for': 'Your AppuBot computer is paused: the payment didn’t go through. Your bots and files are kept for {days}, then deleted; update your card in Settings › Billing to carry on.',
+  'cloud.names.onHold.until': 'Your Luotsi computer is paused: the payment didn’t go through. Your bots and files are kept until {date}, then deleted; update your card in Settings › Billing to carry on.',
+  'cloud.names.onHold.for': 'Your Luotsi computer is paused: the payment didn’t go through. Your bots and files are kept for {days}, then deleted; update your card in Settings › Billing to carry on.',
   'cloud.names.ended.planUntil': 'Your {plan} plan has ended. Your bots and files are kept until {date}, then deleted: subscribe again in Settings › Billing to get them back.',
   'cloud.names.ended.until': 'Your plan has ended. Your bots and files are kept until {date}, then deleted: subscribe again in Settings › Billing to get them back.',
   'cloud.names.ended.planFor': 'Your {plan} plan has ended. Your bots and files are kept for {days}, then deleted: subscribe again in Settings › Billing to get them back.',
   'cloud.names.ended.for': 'Your plan has ended. Your bots and files are kept for {days}, then deleted: subscribe again in Settings › Billing to get them back.',
-  'cloud.names.soldOut': 'New AppuBot computers are sold out for now. We’re adding room: check back soon.',
+  'cloud.names.soldOut': 'New Luotsi computers are sold out for now. We’re adding room: check back soon.',
   // shared by the cloud screens
   'cloud.tryAgain': 'Try again',
   // the “remove a device to connect” dialog
@@ -48,9 +49,9 @@ export const en = {
   'cloud.devices.remove': 'Remove',
   'cloud.devices.removeFailed': 'Couldn’t remove it',
   // the cloud chat before anything is there
-  'cloud.pane.unreachable': 'Can’t reach your AppuBot computer',
+  'cloud.pane.unreachable': 'Can’t reach your Luotsi computer',
   'cloud.pane.moment': 'Your bots will be here in a moment',
-  'cloud.pane.noAnswer': 'It hasn’t answered yet. AppuBot keeps trying.',
+  'cloud.pane.noAnswer': 'It hasn’t answered yet. Luotsi keeps trying.',
   'cloud.pane.pickUp': 'Your bots there pick up where they left off.',
   // {machine} is Mac, PC or computer
   'cloud.pane.back': 'Back to This {machine}',
@@ -71,8 +72,8 @@ export const en = {
   // the card’s label for screen readers: {title} and {cta} are the card’s title and offer
   'cloud.card.aria': '{title}: {cta}',
   // the strip over a saved copy of a cloud computer that doesn’t answer
-  'cloud.strip.error': 'Can’t reach your AppuBot computer: {error}',
-  'cloud.strip.late': 'Can’t reach your AppuBot computer yet. Still trying; this is what it showed last.',
+  'cloud.strip.error': 'Can’t reach your Luotsi computer: {error}',
+  'cloud.strip.late': 'Can’t reach your Luotsi computer yet. Still trying; this is what it showed last.',
   // a message that couldn’t go
   'cloud.notSent': 'Not sent',
   'cloud.claudeSetupFailed': 'Claude couldn’t be set up',
@@ -81,10 +82,10 @@ export const en = {
   // how the terminal is named where it isn’t macOS’s Terminal app, for {terminal} below
   'cloud.agents.theTerminal': 'the terminal',
   'cloud.agents.badToken': '{name} didn’t take that token. Run the command again and paste the new one.',
-  'cloud.agents.signedInCloud': '{name} is signed in on your AppuBot computer',
+  'cloud.agents.signedInCloud': '{name} is signed in on your Luotsi computer',
   'cloud.agents.signedInHere': '{name} is signed in',
   'cloud.agents.claudeTitle': 'Sign in with your Claude account',
-  'cloud.agents.claudeDesc': 'Use the Claude account you’re signed in to on {thisMachine}. The token is saved on your AppuBot computer only, readable only by AppuBot there, and goes only to {name}.',
+  'cloud.agents.claudeDesc': 'Use the Claude account you’re signed in to on {thisMachine}. The token is saved on your Luotsi computer only, readable only by Luotsi there, and goes only to {name}.',
   'cloud.agents.saveSignIn': 'Save and sign in',
   'cloud.agents.makeToken': '1. Make a token on {thisMachine}',
   'cloud.agents.runIn': 'Run in {terminal}',
@@ -92,16 +93,16 @@ export const en = {
   'cloud.agents.pasteHere': '2. Paste it here',
   'cloud.agents.tokenSaved': 'Saved: paste a new one to replace it',
   'cloud.agents.signInTo': 'Sign in to {name}',
-  'cloud.agents.desc.browser': 'Finish signing in in your browser on {thisMachine}, with your own account. AppuBot brings it back to your AppuBot computer.',
+  'cloud.agents.desc.browser': 'Finish signing in in your browser on {thisMachine}, with your own account. Luotsi brings it back to your Luotsi computer.',
   'cloud.agents.desc.hereCode': 'Sign in with your own account in the page {name} opened in your browser, and you’re done. If no page opened, open the link, sign in, then paste the code it shows.',
   'cloud.agents.desc.code': 'Open the link, sign in with your own account, then paste the code it shows.',
   'cloud.agents.desc.address': 'Open the link and sign in. The last page won’t load: copy its address from the address bar and paste it here.',
   'cloud.agents.desc.device': 'Open the link on this computer or your phone, sign in with your own account and enter the code.',
   'cloud.agents.done': 'Done',
   'cloud.agents.doneHere': 'Signed in. Bots on {name} can work now.',
-  'cloud.agents.doneCloud': 'Signed in. Bots on {name} work on your AppuBot computer now.',
+  'cloud.agents.doneCloud': 'Signed in. Bots on {name} work on your Luotsi computer now.',
   'cloud.agents.didntStart': '{name} didn’t start its sign-in.',
-  'cloud.agents.finishing': 'Finishing the sign-in on your AppuBot computer…',
+  'cloud.agents.finishing': 'Finishing the sign-in on your Luotsi computer…',
   'cloud.agents.waitingBrowser': 'Waiting for you to sign in in your browser…',
   'cloud.agents.openAgain': 'Open the page again',
   'cloud.agents.useCode': 'Use a code instead',
@@ -129,13 +130,13 @@ export const en = {
   'cloud.agents.use': 'Use {name}',
   'cloud.agents.logIn': 'Log in',
   'cloud.agents.onDesktop': 'Sign in on its desktop',
-  'cloud.agents.onDesktopHint': 'Its own login, on your AppuBot computer’s screen',
+  'cloud.agents.onDesktopHint': 'Its own login, on your Luotsi computer’s screen',
   'cloud.agents.didntInstall': '{name} didn’t install',
   'cloud.agents.couldntInstall': 'Couldn’t install {name}',
   'cloud.agents.installing': 'Installing…',
   // Settings › Team and the invites; {team} is a team’s name
-  'cloud.teams.invite.fromBy': '{by} invited you to {team} on AppuBot',
-  'cloud.teams.invite.from': 'You’re invited to {team} on AppuBot',
+  'cloud.teams.invite.fromBy': '{by} invited you to {team} on Luotsi',
+  'cloud.teams.invite.from': 'You’re invited to {team} on Luotsi',
   // {computer} is the team computer’s long name, {date} when the invite expires
   'cloud.teams.invite.lineAdmin': 'As an admin · {computer} · expires {date}',
   'cloud.teams.invite.lineMember': 'As a member · {computer} · expires {date}',
@@ -323,7 +324,7 @@ export const en = {
   'billing.free': 'Free',
   // a badge: {machine} is Mac, PC or computer
   'billing.free.badge': 'This {machine}',
-  'billing.free.line': 'Your bots work while this {machine} is awake and AppuBot is open.',
+  'billing.free.line': 'Your bots work while this {machine} is awake and Luotsi is open.',
   // a team’s card; {people} is like “3 people”
   'billing.team.memberLine': 'You’re a member · {people} · its admins handle the plan and billing',
   'billing.team.open': 'Open Team',
@@ -347,15 +348,15 @@ export const en = {
   // a dialog title: the change to confirm, as a question
   'billing.confirmTitle': '{action}?',
   'billing.closePlans': 'Close the plans',
-  'billing.plansOffline': 'The plans show once AppuBot reaches its servers.',
+  'billing.plansOffline': 'The plans show once Luotsi reaches its servers.',
   // the Billing page
-  'billing.updateApp': 'Update AppuBot to see your plan.',
+  'billing.updateApp': 'Update Luotsi to see your plan.',
   'billing.switchYearlyAsk': 'Switch to yearly?',
   'billing.switchYearly': 'Switch to yearly',
   'billing.yourPlans': 'Your plans',
   'billing.startAgain': 'Start again',
-  'billing.getComputer': 'Get your AppuBot computer',
-  'billing.ownComputer': 'Your own AppuBot computer',
+  'billing.getComputer': 'Get your Luotsi computer',
+  'billing.ownComputer': 'Your own Luotsi computer',
   'billing.ownComputer.desc': 'Bots of your own, running 24/7 in the cloud.',
   // a sentence after a description; {price} is money, like “$9”
   'billing.fromMonthly': 'From {price} a month.',
@@ -396,7 +397,7 @@ export const en = {
   'cloud.account.sameAccount': 'The same account on this {machine}, your phone and the web.',
   'cloud.account.signOut': 'Sign out',
   'cloud.account.signOut.desc': 'Only on this {machine}. Your bots stay here.',
-  'cloud.account.updateApp': 'Update AppuBot to sign in.',
+  'cloud.account.updateApp': 'Update Luotsi to sign in.',
   // the plan cards (the paywall)
   'cloud.paywall.plansFor': 'Plans for',
   'cloud.paywall.people': 'People',
@@ -411,15 +412,15 @@ export const en = {
   'cloud.paywall.yourPlan': 'Your plan',
   // sign in (Settings › Account and Billing)
   'cloud.signIn.waiting': 'Finish signing in in your browser',
-  'cloud.signIn.title': 'Sign in to AppuBot',
-  'cloud.signIn.waiting.desc': 'Continue with Google, Apple or your email there. AppuBot comes back here by itself.',
+  'cloud.signIn.title': 'Sign in to Luotsi',
+  'cloud.signIn.waiting.desc': 'Continue with Google, Apple or your email there. Luotsi comes back here by itself.',
   'cloud.signIn.desc': 'With Google, Apple or your email, in your browser. Bots on this computer never need an account.',
   'cloud.signIn.openAgain': 'Open again',
   'cloud.signIn.button': 'Sign in',
   // the notice above the cloud chat’s composer
   'cloud.stateNotice.onHold': 'Payment on hold',
   'cloud.stateNotice.pastDue': 'The last payment didn’t go through',
-  'cloud.stateNotice.pastDue.detail': 'Your AppuBot computer keeps working for now. Update your card to keep it that way.',
+  'cloud.stateNotice.pastDue.detail': 'Your Luotsi computer keeps working for now. Update your card to keep it that way.',
   'cloud.stateNotice.ended': 'Your plan has ended',
   // toasts when an account action fails (titles) or succeeds
   'cloud.account.err.signIn': 'Couldn’t start signing in',
@@ -430,10 +431,10 @@ export const en = {
   'cloud.account.err.plan': 'Couldn’t change the plan',
   'cloud.account.err.keepPlan': 'Couldn’t keep the plan',
   'cloud.account.err.billing': 'Couldn’t open billing',
-  'cloud.account.err.start': 'Couldn’t start your AppuBot computer',
+  'cloud.account.err.start': 'Couldn’t start your Luotsi computer',
   'cloud.account.err.desktop': 'Couldn’t open its desktop',
-  'cloud.account.err.connectTeam': 'Couldn’t connect to your team’s AppuBot computer',
-  'cloud.account.err.connect': 'Couldn’t connect to your AppuBot computer',
+  'cloud.account.err.connectTeam': 'Couldn’t connect to your team’s Luotsi computer',
+  'cloud.account.err.connect': 'Couldn’t connect to your Luotsi computer',
   'cloud.account.err.backups': 'Couldn’t read the saved copies',
   'cloud.account.err.repair': 'Couldn’t start fixing your computer',
   'cloud.account.nothingToUpdate': 'Nothing to update',
@@ -467,17 +468,17 @@ export const en = {
   'promo.you': 'You',
   'promo.yourPost': 'Your post',
   'promo.onX': 'on X · ready to send',
-  'promo.onProductHunt': 'AppuBot on Product Hunt',
+  'promo.onProductHunt': 'Luotsi on Product Hunt',
   'promo.signInAgain': 'Open the sign-in again',
   // a computer’s state: the badge, then one line
   'cloud.view.checking': 'Checking…',
   'cloud.view.signedOut': 'Signed out',
-  'cloud.view.signedOut.line': 'Sign in to use your AppuBot computer.',
+  'cloud.view.signedOut.line': 'Sign in to use your Luotsi computer.',
   'cloud.view.noPlan': 'No plan',
   'cloud.view.noPlan.line': 'Your bots can keep working in the cloud 24/7, even while this computer is off.',
   'cloud.view.soldOut': 'Sold out for now',
   'cloud.view.settingUp': 'Setting up',
-  'cloud.view.settingUp.line': 'Your AppuBot computer is being set up. This takes a few minutes.',
+  'cloud.view.settingUp.line': 'Your Luotsi computer is being set up. This takes a few minutes.',
   'cloud.view.awake': 'Awake',
   'cloud.view.awake.resizing': 'Awake, and being resized to your plan. A minute, at most a few.',
   'cloud.view.awake.line': 'Awake and working. It goes back to sleep when nothing needs it.',
@@ -497,20 +498,20 @@ export const en = {
   'cloud.view.ending.line': 'Your plan ends. Your bots and files are kept for {days} after that, then deleted. Keep your plan in Manage billing.',
   'cloud.view.planEnded': 'Plan ended',
   'cloud.view.suspended': 'Suspended',
-  'cloud.view.suspended.line': 'Your AppuBot computer was stopped for a review. Write to sarthak@appubot.com and we’ll sort it out.',
+  'cloud.view.suspended.line': 'Your Luotsi computer was stopped for a review. Write to sarthak@appubot.com and we’ll sort it out.',
   'cloud.view.slow': 'Setting up is taking longer',
   'cloud.view.slow.line': 'Setting up is taking longer than usual. We’re on it and will email you when it’s ready.',
   'cloud.view.deleted': 'Deleted',
-  'cloud.view.deleted.line': 'Your AppuBot computer was deleted.',
+  'cloud.view.deleted.line': 'Your Luotsi computer was deleted.',
   // a plan card’s billing line
   'cloud.view.endsOn': 'Ends on {date}',
   'cloud.view.onHoldUntilPaid': 'On hold until the payment goes through',
   'cloud.view.renewsOn': 'Renews on {date}',
   // the line under the plan cards
-  'cloud.view.note.personal': 'Paid plans run your bots in the cloud 24/7 on an AppuBot computer of your own, even when your laptop is closed.',
+  'cloud.view.note.personal': 'Paid plans run your bots in the cloud 24/7 on an Luotsi computer of your own, even when your laptop is closed.',
   // {per} is money, like “$20”; {min} and {max} are numbers
-  'cloud.view.note.work': 'One AppuBot computer your team shares. The plan’s price includes the first member, plus {per} for each extra member each month, for {min} to {max} members.',
-  'cloud.view.note.workNoPrice': 'One AppuBot computer your team shares. The plan’s price includes the first member, plus a price per extra member, for {min} to {max} members.',
+  'cloud.view.note.work': 'One Luotsi computer your team shares. The plan’s price includes the first member, plus {per} for each extra member each month, for {min} to {max} members.',
+  'cloud.view.note.workNoPrice': 'One Luotsi computer your team shares. The plan’s price includes the first member, plus a price per extra member, for {min} to {max} members.',
   // a team’s members list
   'cloud.view.invited': 'Invited',
   // {status} is “Invited” or when the invite expires; {name} who sent it
@@ -641,29 +642,29 @@ export const en = {
   'cloud.screen.wakeToWatch': 'Wake it to watch its screen.',
   'cloud.screen.botScreenFailed': 'This bot’s screen couldn’t start.',
   // who has control, as other screens show it
-  'cloud.screen.viewerName': 'AppuBot on a Mac',
-  'cloud.screen.noLink': 'Your AppuBot computer didn’t hand out a desktop link.',
+  'cloud.screen.viewerName': 'Luotsi on a Mac',
+  'cloud.screen.noLink': 'Your Luotsi computer didn’t hand out a desktop link.',
   'cloud.screen.controlFailed': 'Couldn’t take control',
-  'cloud.screen.closed': 'Your AppuBot computer closed the connection.',
-  'cloud.screen.dropped': 'The connection to your AppuBot computer dropped.',
+  'cloud.screen.closed': 'Your Luotsi computer closed the connection.',
+  'cloud.screen.dropped': 'The connection to your Luotsi computer dropped.',
   // {reason} is the computer’s own words
-  'cloud.screen.refused': 'Your AppuBot computer refused the link: {reason}.',
-  'cloud.screen.refusedRetry': 'Your AppuBot computer refused the link: try again.',
+  'cloud.screen.refused': 'Your Luotsi computer refused the link: {reason}.',
+  'cloud.screen.refusedRetry': 'Your Luotsi computer refused the link: try again.',
   // errors while connecting to the cloud computer
-  'cloud.view.keyMissing': 'Your AppuBot computer’s key is missing. Sign out and in again in Settings › Account.',
-  'cloud.view.removeDeviceTeam': 'Remove a device from your team’s AppuBot computer to connect this {machine}.',
-  'cloud.view.removeDevice': 'Remove a device from your AppuBot computer to connect this {machine}.',
-  'cloud.view.couldntConnectTeam': 'This {machine} couldn’t connect to your team’s AppuBot computer.',
-  'cloud.view.couldntConnect': 'This {machine} couldn’t connect to your AppuBot computer.',
-  'cloud.view.notReady': 'Your AppuBot computer isn’t ready to connect yet.',
-  'cloud.view.refusedMessage': 'Your AppuBot computer refused this message.',
-  'cloud.view.openFailedTeam': 'Couldn’t open your team’s AppuBot computer',
-  'cloud.view.openFailed': 'Couldn’t open your AppuBot computer',
-  'cloud.view.wakeTimeout': 'Your AppuBot computer didn’t wake up in time. Try again in a minute.',
-  'cloud.view.refusedThis': 'Your AppuBot computer refused this {machine}. Sign out and in again.',
+  'cloud.view.keyMissing': 'Your Luotsi computer’s key is missing. Sign out and in again in Settings › Account.',
+  'cloud.view.removeDeviceTeam': 'Remove a device from your team’s Luotsi computer to connect this {machine}.',
+  'cloud.view.removeDevice': 'Remove a device from your Luotsi computer to connect this {machine}.',
+  'cloud.view.couldntConnectTeam': 'This {machine} couldn’t connect to your team’s Luotsi computer.',
+  'cloud.view.couldntConnect': 'This {machine} couldn’t connect to your Luotsi computer.',
+  'cloud.view.notReady': 'Your Luotsi computer isn’t ready to connect yet.',
+  'cloud.view.refusedMessage': 'Your Luotsi computer refused this message.',
+  'cloud.view.openFailedTeam': 'Couldn’t open your team’s Luotsi computer',
+  'cloud.view.openFailed': 'Couldn’t open your Luotsi computer',
+  'cloud.view.wakeTimeout': 'Your Luotsi computer didn’t wake up in time. Try again in a minute.',
+  'cloud.view.refusedThis': 'Your Luotsi computer refused this {machine}. Sign out and in again.',
   // {status} is an HTTP status number
   'cloud.files.downloadFailed': 'The download failed ({status}).',
-  'cloud.files.notConnected': 'Your AppuBot computer isn’t connected',
+  'cloud.files.notConnected': 'Your Luotsi computer isn’t connected',
   'cloud.files.gone': 'That file isn’t on the computer any more.',
   'cloud.files.openFailed': 'Could not open {name}',
   'cloud.files.downloadFailedName': 'Could not download {name}',
@@ -675,9 +676,9 @@ export const en = {
   'cloud.files.pageNotKept': 'The page couldn’t be kept on this computer',
   // Fix your computer
   'cloud.fix.kept': 'Kept',
-  'cloud.fix.updateAsk': 'Update your AppuBot computer?',
-  'cloud.fix.recoverAsk': 'Recover your AppuBot computer?',
-  'cloud.fix.resetAsk': 'Reset your AppuBot computer?',
+  'cloud.fix.updateAsk': 'Update your Luotsi computer?',
+  'cloud.fix.recoverAsk': 'Recover your Luotsi computer?',
+  'cloud.fix.resetAsk': 'Reset your Luotsi computer?',
   'cloud.fix.version': 'It’s on version {version} now.',
   'cloud.fix.takes': 'It takes a few minutes; your bots are paused meanwhile and you can keep using this app.',
   'cloud.fix.goBackTo': 'Go back to',
@@ -700,7 +701,7 @@ export const en = {
   // a hint to drag one of the bots on the screen
   'onboarding.welcome.pickUp': 'Go on, pick one up',
   'onboarding.step': 'Step {at} of {of}',
-  'onboarding.crew': 'AppuBot and friends',
+  'onboarding.crew': 'Luotsi and friends',
   // what is free and what is paid; {machine} is Mac, PC or computer, {price} money like “$19”
   'onboarding.offer.free': 'Free',
   'onboarding.offer.freeHere': 'Free on this {machine}',
@@ -785,7 +786,7 @@ export const en = {
   'onboarding.demo.routine.reply1': 'Set. Every day at 8:00 I’ll text you on Telegram, wherever you are.',
   'onboarding.demo.routine.reply2': 'Today: 18° and sunny. First meeting: Design review at 10:30.',
   'onboarding.demo.typed1': 'This is a demo, so I can only show the jobs below.',
-  'onboarding.demo.typed2': 'Set up AppuBot and I’ll do what you just asked for real.',
+  'onboarding.demo.typed2': 'Set up Luotsi and I’ll do what you just asked for real.',
   // the demo’s chat
   'onboarding.demo.done': 'Done',
   // a tag beside the demo bot’s name
@@ -797,7 +798,7 @@ export const en = {
   'onboarding.demo.placeholder': 'Message {name} (demo)',
   'onboarding.demo.inputAria': 'Message {name}, a demo bot',
   'onboarding.demo.send': 'Send',
-  'onboarding.demo.setUp': 'Set up AppuBot',
+  'onboarding.demo.setUp': 'Set up Luotsi',
   // setup’s cloud path, after a plan is picked; {thisMachine} is “this Mac”, “this PC” or “this computer”
   'onboarding.cloud.loading': 'Reading your account',
   'onboarding.cloud.moment': 'One moment.',
@@ -842,7 +843,7 @@ export const en = {
   'onboarding.perms.allDone': 'Everything is allowed. You’re good to go.',
   // {name} is one of the four permissions above
   'onboarding.perms.isOn': '{name} is on.',
-  // {app} is “AppuBot” in bold; {allow} is the bold name of macOS’s Allow button (onboarding.mac.allow)
+  // {app} is “Luotsi” in bold; {allow} is the bold name of macOS’s Allow button (onboarding.mac.allow)
   'onboarding.perms.howAccessibility': 'In System Settings, turn on {app}.',
   'onboarding.perms.howScreen': 'Turn on {app}. If macOS asks to reopen it, say yes: you’ll be back right here.',
   'onboarding.perms.howNotifications': 'macOS asks at the top right. Choose {allow}.',
@@ -853,7 +854,7 @@ export const en = {
   'onboarding.perms.allowMic': 'Allow microphone',
   'onboarding.perms.windows': 'Windows needs no extra permissions. Here’s what bots use.',
   'onboarding.perms.other': 'Nothing to grant here. Here’s what bots use.',
-  'onboarding.perms.notificationsLine': 'Lets AppuBot tell you when a bot is done or needs you.',
+  'onboarding.perms.notificationsLine': 'Lets Luotsi tell you when a bot is done or needs you.',
   'onboarding.perms.allowed': 'Allowed',
   'onboarding.perms.cantTell': 'Can’t tell',
   'onboarding.perms.allow': 'Allow',
@@ -873,7 +874,7 @@ export const en = {
   'onboarding.mac.shortcuts': 'Shortcuts',
   // the orange label pointing at what to press
   'onboarding.mac.turnOn': 'Turn this on',
-  'onboarding.mac.notifyTitle': '“AppuBot” Would Like to Send You Notifications',
+  'onboarding.mac.notifyTitle': '“Luotsi” Would Like to Send You Notifications',
   'onboarding.mac.notifyText': 'Notifications may include alerts, sounds and icon badges.',
   'onboarding.mac.allowed': 'Allowed',
   'onboarding.mac.options': 'Options',
@@ -881,8 +882,8 @@ export const en = {
   // {allow} is onboarding.mac.allow
   'onboarding.mac.chooseAllow': 'Choose {allow}',
   'onboarding.mac.dontAllow': 'Don’t Allow',
-  'onboarding.mac.micTitle': '“AppuBot” would like to access the microphone.',
-  'onboarding.mac.micText': 'AppuBot listens when you talk to a bot by voice.',
+  'onboarding.mac.micTitle': '“Luotsi” would like to access the microphone.',
+  'onboarding.mac.micText': 'Luotsi listens when you talk to a bot by voice.',
   'onboarding.mac.file': 'File',
   'onboarding.mac.edit': 'Edit',
   'onboarding.mac.view': 'View',
@@ -918,7 +919,7 @@ export const en = {
   'onboarding.mock.telegram': 'Appu on Telegram',
   'onboarding.mock.report': 'Monthly report',
   'onboarding.mock.longJob': 'Working for 2 h 14 min',
-  'onboarding.mock.now': 'AppuBot · now',
+  'onboarding.mock.now': 'Luotsi · now',
   'onboarding.mock.finished': 'Appu finished: the monthly report is in your inbox.',
   // pairing a phone; {machine} is Mac, PC or computer
   'onboarding.pair.reachEncrypted': 'Encrypted end to end. Works at home and away.',
@@ -937,7 +938,7 @@ export const en = {
   'onboarding.pair.make': 'Make a code',
   'onboarding.pair.dead': 'This code can’t be used anymore.',
   'onboarding.pair.making': 'Making a code…',
-  'onboarding.pair.getApp': 'Get AppuBot on your phone',
+  'onboarding.pair.getApp': 'Get Luotsi on your phone',
   'onboarding.pair.camera': 'Point your phone’s camera at one of these',
   // {pair} is the bold name of the phone app’s Pair button (onboarding.pair.pairButton)
   'onboarding.pair.tap': 'Open it and tap {pair}',
@@ -970,8 +971,8 @@ export const en = {
   'onboarding.agents.recommended': 'Recommended',
   'onboarding.skipForNow': 'Skip for now',
   // the sidebar’s update card; {version} is a version number like 1.4.2
-  'update.version': 'AppuBot {version}',
-  'update.downloadingAria': 'Downloading AppuBot {version}, {percent}%',
+  'update.version': 'Luotsi {version}',
+  'update.downloadingAria': 'Downloading Luotsi {version}, {percent}%',
   'update.downloading': 'Downloading update',
   'update.ready': 'Update ready',
   'update.restart': 'Restart',
@@ -980,8 +981,8 @@ export const en = {
   // {count} bots are working; the second sentence follows
   'update.working_one': '{count} bot is working right now and will stop.',
   'update.working_other': '{count} bots are working right now and will stop.',
-  'update.reopens': 'AppuBot opens again.',
-  'update.reopensVersion': 'AppuBot opens again with version {version}.',
+  'update.reopens': 'Luotsi opens again.',
+  'update.reopensVersion': 'Luotsi opens again with version {version}.',
   // the full-window screen when this version was stopped
   'update.checkFailed': 'Could not check for updates',
   'update.restartToUpdate': 'Restart to update',
@@ -998,7 +999,7 @@ export const en = {
   'update.required': 'Update required',
   // What’s new: the frame around the release notes (the notes themselves stay English); {title} is a release note’s title
   'whatsNew.cardAria': 'What’s new: {title}',
-  'whatsNew.newIn': 'New in AppuBot',
+  'whatsNew.newIn': 'New in Luotsi',
   'whatsNew.see': 'See what’s new',
   'whatsNew.dismiss': 'Dismiss what’s new',
   'whatsNew.count_one': '{count} update',
@@ -1018,8 +1019,8 @@ export const en = {
   // the support chat panel; Sarthak is the person who answers
   'support.chatAria': 'Chat with Sarthak',
   'support.failed': 'Couldn’t load the chat',
-  // asking once for a star on GitHub (shown only where AppuBot can star it itself)
-  'star.title': 'Enjoying AppuBot?',
+  // asking once for a star on GitHub (shown only where Luotsi can star it itself)
+  'star.title': 'Enjoying Luotsi?',
   'star.body': 'A star on GitHub helps others find it.',
   'star.star': 'Star on GitHub',
   'star.notNow': 'Not now',

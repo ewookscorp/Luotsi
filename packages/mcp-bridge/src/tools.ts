@@ -1,3 +1,4 @@
+// Modified for Luotsi on 2026-12-22: product name in agent tool descriptions and connection errors.
 /**
  * Tool definitions shared by the bridge (runtime) and docs. Keep names stable: the agent-runtime
  * maps any tool whose name starts with `computer_` to ToolKind 'computer'.
@@ -6,7 +7,7 @@ import { z } from 'zod';
 import { BOT_COLORS, BOT_COLOR_NAMES, BOT_TITLE_MAX, BUILT_IN_THEMES, BotShape, DashboardTileSchema, DataSourcesSchema, DocumentFormat, machineName, SheetSpecSchema, SlideSpecSchema, SpeechLanguage, VOICE_SPEAK_MAX_CHARS } from '@appubot/protocol';
 
 /*
- * Computer use works on app windows and leaves the user's own mouse pointer alone (AppuBot brings the window to the
+ * Computer use works on app windows and leaves the user's own mouse pointer alone (Luotsi brings the window to the
  * front so the user can watch, unless they chose background mode; a click on a web page borrows the pointer for a
  * moment, since pages only react to real clicks). In background mode the window stays behind the user's, and a step
  * that needs it in front waits until they pause; `front` asks for that when a step did nothing in the background.
@@ -23,7 +24,7 @@ const MAC = process.platform === 'darwin';
 const MACHINE = machineName(process.platform);
 /** a Mac's Cmd shortcuts are Ctrl ones on Windows and Linux */
 const CMD = MAC ? 'cmd' : 'ctrl';
-/** an AppuBot Cloud computer (the gateway sets APPUBOT_CLOUD=1): its image has Google Chrome, Files, a terminal and Mousepad */
+/** an Luotsi Cloud computer (the gateway sets APPUBOT_CLOUD=1): its image has Google Chrome, Files, a terminal and Mousepad */
 const CLOUD = process.env.APPUBOT_CLOUD === '1';
 const APP_EXAMPLES = MAC ? '"Safari", "Numbers", "Zoho Books") or bundle id'
   : process.platform === 'win32' ? '"Microsoft Edge", "Notepad", "Excel") or the path of its .exe'
@@ -41,7 +42,7 @@ const target = {
 };
 
 /** Background mode's escalation: send this one step with the window in front for a moment. */
-const front = z.boolean().optional().describe('Background mode only (AppuBot says when it is on): this same step did nothing behind the user\'s windows, so send it with the window briefly in front, once they pause');
+const front = z.boolean().optional().describe('Background mode only (Luotsi says when it is on): this same step did nothing behind the user\'s windows, so send it with the window briefly in front, once they pause');
 
 /** What comes back after a single step (the batch has its own). */
 const look = z.enum(['picture', 'changes', 'elements', 'none']).optional().describe('What comes back: picture (default) = the window\'s picture; changes = the picture plus the elements that changed since you last read them (saves a computer_window call when you need the new element numbers); elements = those changes without a picture; none = nothing');
@@ -82,7 +83,7 @@ export const computerTools = {
     input: z.object({ ...optWin, app: named, max_elements: z.number().int().min(20).max(1500).default(300).describe('Cap on listed elements'), changes: z.boolean().optional().describe('true: only the elements that changed since you last read this window (the whole list the first time), and no picture when it looks the same') }),
   },
   computer_click: {
-    description: 'Click once in an app window, aimed by label, element number or x/y pixels of its latest picture. Returns a fresh picture. For several steps in a row, or to also see which elements changed, use computer_batch. On web pages AppuBot clicks for real, so page buttons always react.',
+    description: 'Click once in an app window, aimed by label, element number or x/y pixels of its latest picture. Returns a fresh picture. For several steps in a row, or to also see which elements changed, use computer_batch. On web pages Luotsi clicks for real, so page buttons always react.',
     input: z.object({ ...win, ...target, button: z.enum(['left', 'right', 'middle']).default('left'), count: z.number().int().min(1).max(3).default(1).describe('1=click, 2=double, 3=triple'), modifiers: z.array(z.enum(['cmd', 'shift', 'alt', 'ctrl'])).default([]).describe('Modifier keys (briefly brings the window to the front)'), front, look }),
   },
   computer_type: { description: 'Type text into an app: into the element aimed at by label/element, else the window\'s focused field (pid/window_id), else the frontmost app. For typing plus Enter/Tab and more, use computer_batch.', input: z.object({ text: z.string(), ...optWin, label: target.label, element: target.element, front, look }) },
@@ -170,7 +171,7 @@ export const userTools = {
     }),
   },
   create_document: {
-    description: 'Make a real document file: a PDF, a Word file (docx), an Excel workbook (xlsx) or a PowerPoint deck (pptx). AppuBot saves it in your outbox/ folder and hands it to the user in the chat with a preview of how it looks (and on Telegram when they wrote from there): don\'t send it again with send_file. PDF and Word: write `content` as Markdown (headings, paragraphs, **bold**, lists, check lists, tables, quotes, code, pictures by absolute path ![](/Users/…/photo.png), a page break as <!-- pagebreak --> on a line of its own, and charts as a ```chart block holding a chart\'s JSON: {"type":"bar|line|area|pie|donut|scatter","title":"…","labels":["Jan","Feb"],"series":[{"name":"Sales","values":[120,140]}],"stacked":false,"horizontal":false,"format":"number|percent|USD"}). The title goes on top unless the content opens with a # heading. PowerPoint: `slides`, each a title and short Markdown content (a few bullets; a chart, table or picture goes beside the text or fills the slide), and optional speaker notes; a slide with a title and one short line is a title slide. Excel: `sheets`, each with `columns` (the header) and `rows` (numbers as numbers, text starting with = as a formula), or with `sql` over `data` files (see query_data) to put a query\'s result in it. Use it when the user asks for a report, a document, a spreadsheet, slides or a file to keep or share; for a quick look in the chat, show_page or show_dashboard.',
+    description: 'Make a real document file: a PDF, a Word file (docx), an Excel workbook (xlsx) or a PowerPoint deck (pptx). Luotsi saves it in your outbox/ folder and hands it to the user in the chat with a preview of how it looks (and on Telegram when they wrote from there): don\'t send it again with send_file. PDF and Word: write `content` as Markdown (headings, paragraphs, **bold**, lists, check lists, tables, quotes, code, pictures by absolute path ![](/Users/…/photo.png), a page break as <!-- pagebreak --> on a line of its own, and charts as a ```chart block holding a chart\'s JSON: {"type":"bar|line|area|pie|donut|scatter","title":"…","labels":["Jan","Feb"],"series":[{"name":"Sales","values":[120,140]}],"stacked":false,"horizontal":false,"format":"number|percent|USD"}). The title goes on top unless the content opens with a # heading. PowerPoint: `slides`, each a title and short Markdown content (a few bullets; a chart, table or picture goes beside the text or fills the slide), and optional speaker notes; a slide with a title and one short line is a title slide. Excel: `sheets`, each with `columns` (the header) and `rows` (numbers as numbers, text starting with = as a formula), or with `sql` over `data` files (see query_data) to put a query\'s result in it. Use it when the user asks for a report, a document, a spreadsheet, slides or a file to keep or share; for a quick look in the chat, show_page or show_dashboard.',
     input: z.object({
       format: DocumentFormat.describe('pdf, docx (Word), xlsx (Excel) or pptx (PowerPoint)'),
       title: z.string().min(1).max(200).describe('The document\'s title, e.g. "Q3 sales report"'),
@@ -200,7 +201,7 @@ export const userTools = {
   },
   send_file: { description: 'Deliver a file on this computer to the user (shows in their chat and on their phone with a download button, and in Telegram when they wrote from there). Use for PDFs, exports, screenshots, images, songs or recordings, videos you were asked to produce. On Telegram, images arrive as photos, MP3/M4A as playable audio, OGG/Opus as a voice note and MP4 as a video (Telegram takes up to 50 MB).', input: z.object({ path: z.string().describe('Absolute path'), caption: z.string().optional() }) },
   start_goal: {
-    description: 'Propose a goal to work on by yourself, step after step across many turns, without the user prompting each one: for work that takes many steps (research and write a report, clean up a folder, build and test something, go through an inbox). The user sees it on a card with the goal and how many turns you may take, may sharpen either, and taps Allow; then after each of your turns AppuBot sends you on to the next step until you call finish_goal, or the turns or time run out. Use it when you judge a task needs many steps of your own; not for quick answers or anything that needs the user at every step. One goal at a time per chat. In a group, the lead sets the group\'s goal from its group conversation: then the whole group works on it, the budget counts the bots\' messages (40 if left out), and AppuBot sends the lead on whenever the room goes quiet before it is done.',
+    description: 'Propose a goal to work on by yourself, step after step across many turns, without the user prompting each one: for work that takes many steps (research and write a report, clean up a folder, build and test something, go through an inbox). The user sees it on a card with the goal and how many turns you may take, may sharpen either, and taps Allow; then after each of your turns Luotsi sends you on to the next step until you call finish_goal, or the turns or time run out. Use it when you judge a task needs many steps of your own; not for quick answers or anything that needs the user at every step. One goal at a time per chat. In a group, the lead sets the group\'s goal from its group conversation: then the whole group works on it, the budget counts the bots\' messages (40 if left out), and Luotsi sends the lead on whenever the room goes quiet before it is done.',
     input: z.object({
       objective: z.string().min(1).max(2000).describe('What done looks like, in a sentence or two the user can check, e.g. "Every invoice in ~/Invoices is renamed by date and client, and a summary table is in invoices.md"'),
       max_turns: z.number().int().min(1).max(100).optional().describe('How many turns you think it takes, with a little room (20 if left out)'),
@@ -208,14 +209,14 @@ export const userTools = {
     }),
   },
   finish_goal: {
-    description: 'End the goal you are working on in this chat: status "done" once it is achieved (note: what you did, in a line or two), or "blocked" when you can\'t go on without the user (note: exactly what you need from them). Call it as soon as either is true; while the goal is on, AppuBot keeps sending you on after every turn.',
+    description: 'End the goal you are working on in this chat: status "done" once it is achieved (note: what you did, in a line or two), or "blocked" when you can\'t go on without the user (note: exactly what you need from them). Call it as soon as either is true; while the goal is on, Luotsi keeps sending you on after every turn.',
     input: z.object({
       status: z.enum(['done', 'blocked']),
       note: z.string().max(2000).optional().describe('Done: what you did. Blocked: what you need from the user.'),
     }),
   },
   send_message: {
-    description: 'Send the user a short chat message right now, while you are still working: a bubble of its own in their chat, and the only thing they see from you before your turn ends. When a job will take a while (more than a few steps, or anything slow), send one line before you start saying what you are about to do, then a line at each real milestone, and at once when something blocks you. When the user writes to you mid-job, answer here in a line or two and carry on. Never for a quick task, and never a running commentary of your steps. Also for separate messages when the user asks for them. Write in the user\'s language, 500 characters at most; AppuBot turns down a repeat of your last message. It is not your answer: your reply at the end must be complete on its own, as if none of these had been sent.',
+    description: 'Send the user a short chat message right now, while you are still working: a bubble of its own in their chat, and the only thing they see from you before your turn ends. When a job will take a while (more than a few steps, or anything slow), send one line before you start saying what you are about to do, then a line at each real milestone, and at once when something blocks you. When the user writes to you mid-job, answer here in a line or two and carry on. Never for a quick task, and never a running commentary of your steps. Also for separate messages when the user asks for them. Write in the user\'s language, 500 characters at most; Luotsi turns down a repeat of your last message. It is not your answer: your reply at the end must be complete on its own, as if none of these had been sent.',
     input: z.object({ text: z.string().min(1).max(4000).describe('One to three plain sentences, 500 characters at most') }),
   },
   transcribe_audio: {
@@ -234,7 +235,7 @@ export const userTools = {
     }),
   },
   set_theme: {
-    description: `Change how AppuBot looks on this ${MACHINE}: switch to a theme (${BUILT_IN_THEMES.join(', ')}, or one designed before, by name), design a new theme from what the user describes and switch to it, and/or set light, dark or system mode. ` +
+    description: `Change how Luotsi looks on this ${MACHINE}: switch to a theme (${BUILT_IN_THEMES.join(', ')}, or one designed before, by name), design a new theme from what the user describes and switch to it, and/or set light, dark or system mode. ` +
       'A design is five colours for light and five for dark: side (the sidebar, a step darker than page), page (the chat), raised (cards, the chat box and menus: white or almost white in light, a step lighter than page in dark), ink (text) and accent (buttons, links, what is chosen). ' +
       'Keep the tones calm and close together, with only a hint of colour, and put the colour in the accent; text must read clearly on page and raised, and white text on the accent. If a colour doesn\'t work, the error says what to change. The design is saved under its name, so the user can pick it again in Settings › Appearance.',
     input: z.object({
@@ -269,11 +270,11 @@ export const userTools = {
     }),
   },
   telegram_request: {
-    description: 'Ask the user to connect a Telegram bot to you, on a card in the chat: they paste the bot token from @BotFather there (on their computer; it never reaches you), AppuBot starts the Telegram bot, and you get its @handle and the pairing code the user sends it as /pair <code> to be let in. Use it when the user wants to talk to you from Telegram and you have no Telegram bot yet. Blocks up to 15 minutes.',
+    description: 'Ask the user to connect a Telegram bot to you, on a card in the chat: they paste the bot token from @BotFather there (on their computer; it never reaches you), Luotsi starts the Telegram bot, and you get its @handle and the pairing code the user sends it as /pair <code> to be let in. Use it when the user wants to talk to you from Telegram and you have no Telegram bot yet. Blocks up to 15 minutes.',
     input: z.object({ reason: z.string().max(500).optional().describe('One line on why, shown on the card') }),
   },
   apps_request: {
-    description: 'Ask the user to connect an app (Gmail, Slack, Notion… by its slug) to AppuBot, or to turn one already connected on for you, on a card in the chat with the button that does it: they sign in to the app in their browser, and the card settles once the app is yours. Use it when a task needs an app you don\'t have (apps_search says so, or you have no apps_ tools), instead of telling them to find it in settings. Blocks up to 15 minutes.',
+    description: 'Ask the user to connect an app (Gmail, Slack, Notion… by its slug) to Luotsi, or to turn one already connected on for you, on a card in the chat with the button that does it: they sign in to the app in their browser, and the card settles once the app is yours. Use it when a task needs an app you don\'t have (apps_search says so, or you have no apps_ tools), instead of telling them to find it in settings. Blocks up to 15 minutes.',
     input: z.object({
       slug: z.string().min(1).max(80).describe('The app\'s slug: gmail, googlecalendar, slack, notion, github, googledrive, linear, googlesheets, outlook, hubspot, jira, discord… (as apps_search names them)'),
       reason: z.string().max(500).optional().describe('One line on what you need it for, shown on the card'),
@@ -343,14 +344,14 @@ export const vaultTools = {
 };
 
 /**
- * Files on the user's own computer, for a bot on their AppuBot computer (the gateway sets APPUBOT_MAC_FILES to that
+ * Files on the user's own computer, for a bot on their Luotsi computer (the gateway sets APPUBOT_MAC_FILES to that
  * computer's name while one is linked): the folders the user lent there, read-only except those the user switched to
  * take changes (`mac_files_put`). What may be read or saved is decided on that computer; these only ask.
  */
 export function macFilesTools(mac: string) {
   return {
     mac_files_list: {
-      description: `Look at the files on the user's own computer, ${mac}: with no path, the folders they lent you there (and which of them take your changes: the rest are read-only); with a path, what is in that folder (name, full path, size, when it changed). Only inside those folders. It answers only while ${mac} is on with AppuBot open: if it doesn't, tell the user rather than guessing.`,
+      description: `Look at the files on the user's own computer, ${mac}: with no path, the folders they lent you there (and which of them take your changes: the rest are read-only); with a path, what is in that folder (name, full path, size, when it changed). Only inside those folders. It answers only while ${mac} is on with Luotsi open: if it doesn't, tell the user rather than guessing.`,
       input: z.object({ path: z.string().max(2048).optional().describe('A folder\'s full path, as an earlier listing showed it. Leave out to see the lent folders.') }),
     },
     mac_files_find: {
@@ -382,7 +383,7 @@ export function macFilesTools(mac: string) {
  * themselves when it says so.
  */
 export function desktopTools(mac: string) {
-  const ask = `The user decides on ${mac} whether you may (each bot has its own level there) and may be asked in the chat first; when you aren't allowed you are told how they can allow it. It works only while ${mac} is on with AppuBot open.`;
+  const ask = `The user decides on ${mac} whether you may (each bot has its own level there) and may be asked in the chat first; when you aren't allowed you are told how they can allow it. It works only while ${mac} is on with Luotsi open.`;
   return {
     desktop_run: {
       description: `Run a shell command on the user's own computer, ${mac}, as the user (zsh or bash on a Mac or Linux, PowerShell on Windows), and get its exit code and output. Use it for what they ask you to do there: build or run their project, check something, use their tools. ${ask} It runs as them with access to everything they can reach, so run only what the task needs, never anything destructive they didn't ask for, and say what you ran.`,
@@ -420,7 +421,7 @@ export function desktopTools(mac: string) {
 
 /*
  * The user's connected apps (Gmail, Slack, GitHub…, through their own Composio account), limited to the ones this
- * bot may use: AppuBot checks every call. Connecting apps happens in AppuBot → Apps, never from a chat.
+ * bot may use: Luotsi checks every call. Connecting apps happens in Luotsi → Apps, never from a chat.
  */
 export const appsTools = {
   apps_search: {
@@ -514,7 +515,7 @@ export const botTools = {
     }),
   },
   message_bot: {
-    description: 'Send a message to another bot on this ' + MACHINE + ' (by name or id from list_bots) and, by default, wait for its reply: it lands in that bot\'s own chat as a message from you (the user sees it there), it does the work with its own tools and its whole reply comes back to you. Use it to hand a bot work in its area, ask it what it knows, or get a second opinion; write the message as a clear request with everything it needs (it can\'t see your chat). wait=false sends and moves on (the reply stays in its chat for the user). Don\'t message back and forth: after a few exchanges AppuBot stops the loop and asks you to tell the user.',
+    description: 'Send a message to another bot on this ' + MACHINE + ' (by name or id from list_bots) and, by default, wait for its reply: it lands in that bot\'s own chat as a message from you (the user sees it there), it does the work with its own tools and its whole reply comes back to you. Use it to hand a bot work in its area, ask it what it knows, or get a second opinion; write the message as a clear request with everything it needs (it can\'t see your chat). wait=false sends and moves on (the reply stays in its chat for the user). Don\'t message back and forth: after a few exchanges Luotsi stops the loop and asks you to tell the user.',
     input: z.object({
       bot: z.string().min(1).describe("The bot's name or id"),
       text: z.string().min(1).max(20000),
@@ -530,7 +531,7 @@ export const botTools = {
     }),
   },
   list_groups: {
-    description: 'The groups you are in (every group, for a chief): bots that talk with each other in a room of their own to get work done together, each with its members and who leads it. The user makes groups in AppuBot; a message in a group reaches the bots it names with @Name, else the lead (the user\'s messages) or everyone (the lead\'s).',
+    description: 'The groups you are in (every group, for a chief): bots that talk with each other in a room of their own to get work done together, each with its members and who leads it. The user makes groups in Luotsi; a message in a group reaches the bots it names with @Name, else the lead (the user\'s messages) or everyone (the lead\'s).',
     input: z.object({}),
   },
   post_to_group: {

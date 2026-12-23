@@ -1,3 +1,4 @@
+// Modified for Luotsi on 2026-12-22: product name in displayed translations.
 // Bengali: Hey Appu's strings (en.ts beside this is the source)
 import type { Translation } from '../../types';
 import type { en } from './en';
@@ -54,7 +55,7 @@ export default {
   'heyAppu.settings.confirm': 'ঝুঁকির ধাপের আগে জিজ্ঞেস করুন',
   'heyAppu.settings.countdown': 'কাউন্টডাউন',
   'heyAppu.settings.seconds': '{n} সে',
-  'heyAppu.settings.seeAppu': 'মডেলকে AppuBot দেখতে দিন',
+  'heyAppu.settings.seeAppu': 'মডেলকে Luotsi দেখতে দিন',
   'heyAppu.settings.memory': 'মেমরি',
   'heyAppu.settings.screenTo': 'স্ক্রিন পাঠানো হয়',
   'heyAppu.settings.forget': 'ভুলে যান',

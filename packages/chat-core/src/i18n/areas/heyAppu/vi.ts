@@ -1,3 +1,4 @@
+// Modified for Luotsi on 2026-12-22: product name in displayed translations.
 // Vietnamese: Hey Appu's strings (en.ts beside this is the source)
 import type { Translation } from '../../types';
 import type { en } from './en';
@@ -54,7 +55,7 @@ export default {
   'heyAppu.settings.confirm': 'Hỏi trước bước rủi ro',
   'heyAppu.settings.countdown': 'Đếm ngược',
   'heyAppu.settings.seconds': '{n} giây',
-  'heyAppu.settings.seeAppu': 'Cho mô hình thấy AppuBot',
+  'heyAppu.settings.seeAppu': 'Cho mô hình thấy Luotsi',
   'heyAppu.settings.memory': 'Bộ nhớ',
   'heyAppu.settings.screenTo': 'Màn hình gửi tới',
   'heyAppu.settings.forget': 'Quên',

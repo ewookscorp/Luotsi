@@ -1,3 +1,4 @@
+// Modified for Luotsi on 2026-12-22: product name in displayed translations.
 /**
  * Hey Appu, the notch's voice and screen mode: the island's session (its steps, the confirm pill, the answer), the ask
  * box and its modes, where the voice and the screen go, and Settings › Hey Appu. The English source: every other
@@ -55,7 +56,7 @@ export const en = {
   'heyAppu.settings.confirm': 'Ask before risky steps',
   'heyAppu.settings.countdown': 'Countdown',
   'heyAppu.settings.seconds': '{n} s',
-  'heyAppu.settings.seeAppu': 'Let the model see AppuBot',
+  'heyAppu.settings.seeAppu': 'Let the model see Luotsi',
   'heyAppu.settings.memory': 'Memory',
   'heyAppu.settings.screenTo': 'Screen sent to',
   'heyAppu.settings.forget': 'Forget',

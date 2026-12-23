@@ -1,14 +1,15 @@
+// Modified for Luotsi on 2026-12-22: product name in displayed messages and bot instructions.
 /**
  * Fix your computer (plan §6.9, D34): the words both apps use for Update, Recover and Reset: what each one keeps, its
  * one note, the confirmations, the steps as they run, the result, and the saved copies to pick from. Pure functions over
- * the protocol's `CloudRepair` / `CloudBackup`. The computer is "your AppuBot computer" here, never a product name.
+ * the protocol's `CloudRepair` / `CloudBackup`. The computer is "your Luotsi computer" here, never a product name.
  */
 import type { CloudBackup, CloudComputer, CloudRepair, CloudRepairKind, CloudRepairState } from '@appubot/protocol';
 import { clockTime } from './format';
 import { shortDate } from './cloud';
 import { t } from './i18n';
 
-export const FIX_DESCRIPTION = 'If your AppuBot computer is slow, stuck or won’t answer. Each one pauses your bots first and brings everything back paired, so nothing needs setting up again.';
+export const FIX_DESCRIPTION = 'If your Luotsi computer is slow, stuck or won’t answer. Each one pauses your bots first and brings everything back paired, so nothing needs setting up again.';
 /** the word Reset's confirmation asks to be typed */
 export const RESET_CONFIRM_WORD = 'reset';
 /** the repair copy in the interface's language (Reset's typed word stays as it is) */
@@ -36,21 +37,21 @@ export interface RepairOption {
 export const REPAIR_OPTIONS: Readonly<Record<CloudRepairKind, RepairOption>> = {
   update: {
     kind: 'update', title: 'Update', confirm: 'Update now', danger: false,
-    summary: 'Moves your AppuBot computer to the newest version.',
+    summary: 'Moves your Luotsi computer to the newest version.',
     when: 'Try this first.',
     keeps: ['Your bots, chats, files, memory and sign-ins', 'Apps and tools you installed in your home folder', 'Every paired phone, Mac and team member'],
     note: 'Running work restarts in about a minute.',
   },
   recover: {
     kind: 'recover', title: 'Recover', confirm: 'Recover now', danger: false,
-    summary: 'Saves what it can, rebuilds your AppuBot computer on the newest version, then puts your files back.',
+    summary: 'Saves what it can, rebuilds your Luotsi computer on the newest version, then puts your files back.',
     when: 'For a computer that is stuck or won’t answer.',
     keeps: ['Your bots, chats, files, memory and sign-ins, as saved at the start', 'Apps and tools you installed in your home folder', 'Every paired phone, Mac and team member'],
     note: 'Running work restarts in about a minute. If a fresh copy can’t be saved, it uses the newest saved one.',
   },
   reset: {
     kind: 'reset', title: 'Reset', confirm: 'Reset', danger: true,
-    summary: 'Puts your AppuBot computer back to a saved copy, on the newest version.',
+    summary: 'Puts your Luotsi computer back to a saved copy, on the newest version.',
     when: 'When something went wrong you can’t undo.',
     keeps: ['Your bots, chats, files, memory and tools as they were in that copy', 'Every paired phone, Mac and team member'],
     note: 'Running work stops.',
@@ -97,7 +98,7 @@ export function repairFraction(r: Pick<CloudRepair, 'kind' | 'state'>): number {
   return i < 0 ? 0.05 : (i + 0.5) / steps.length;
 }
 
-/** "Recovering your AppuBot computer" / "Updated" / "Reset didn’t finish": the title of the progress card */
+/** "Recovering your Luotsi computer" / "Updated" / "Reset didn’t finish": the title of the progress card */
 export function repairHeadline(r: Pick<CloudRepair, 'kind' | 'state'>): string {
   if (r.state === 'done') return t(`shared.repair.${r.kind}.done`);
   if (r.state === 'failed') return t(`shared.repair.${r.kind}.failed`);

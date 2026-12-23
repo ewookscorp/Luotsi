@@ -1,7 +1,9 @@
-// Luotsi's bundled catalog, 2026-12-21. Descriptions/configuration only; nothing connects until the user adds it.
+// Modified for Luotsi on 2026-12-22: feature a European synced-folder option; keep every existing template.
+// Luotsi's bundled catalog. Descriptions/configuration only; nothing connects until the user adds it.
 import type { ConnectorSave } from '@appubot/protocol';
 export const GOOGLE_SETUP = 'https://developers.google.com/workspace/guides/configure-mcp-servers';
 export const STARTER_CONNECTORS = [
+  { id: 'nextcloud', name: 'Nextcloud (synced folder)', kind: 'folder', description: 'Read a folder synced by the Nextcloud desktop app. No direct Nextcloud account connection.', fi: 'Lue Nextcloudin työpöytäsovelluksen synkronoimaa kansiota. Ei suoraa Nextcloud-tiliyhteyttä.', requirement: 'Nextcloud desktop + Node.js + npx', source: 'https://docs.nextcloud.com/server/latest/user_manual/en/files/access_webdav.html' },
   { id: 'files', name: 'Files / Tiedostot', kind: 'folder', description: 'Read files in a folder you choose.', fi: 'Lue itse valitsemasi kansion tiedostoja.', requirement: 'Node.js + npx', source: 'https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem' },
   { id: 'fetch', name: 'Web / Verkkosivut', kind: 'local', description: 'Read public web pages. Requires uv and uvx.', fi: 'Lue julkisia verkkosivuja. Tarvitsee uv- ja uvx-ohjelmat.', requirement: 'Python + uvx', source: 'https://github.com/modelcontextprotocol/servers/tree/main/src/fetch' },
   { id: 'github', name: 'GitHub', kind: 'token', description: 'Read repositories and issues through GitHub’s official MCP server.', fi: 'Lue repoja ja issueita GitHubin virallisella MCP-palvelimella.', requirement: 'GitHub PAT', url: 'https://api.githubcopilot.com/mcp/readonly', source: 'https://github.com/github/github-mcp-server' },

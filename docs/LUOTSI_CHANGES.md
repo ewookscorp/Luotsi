@@ -1,5 +1,25 @@
 # Luotsi change notices
 
+## 2026-12-22 — release 0.1.8
+
+Updated the root and desktop package versions to 0.1.8 for the next Windows, Linux and macOS release. This release includes the Luotsi text and credits updates and the European connector catalog from the previous change entries. The actual platform artifacts and validation are recorded separately.
+
+Restored the first-line shebang in the MCP bridge and outside entry points. Their Luotsi modification comments had been placed above it, causing esbuild to reject both files during the release build.
+
+
+
+## 2026-12-22 — European connector choices
+
+Added a first section for European options in the bundled connector setup. Nextcloud's official desktop sync can provide a local folder that Luotsi reads with its existing read-only filesystem connector. Proton Mail and Qwant have no verified connector. Existing file, web, GitHub and Google templates remain available under Other connections. Documented the distinction and Proton Mail Bridge requirements in `docs/CONNECTORS.fi.md`.
+
+The website now has a prominent European options section with distinct availability labels, direct service documentation links, and a reminder that provider origin alone does not determine data location. Other model and connector choices remain visible.
+
+## 2026-12-22 — visible product name and Luotsi credits
+
+Replaced inherited AppuBot mentions in the bundled translation areas, bot import instructions, group and handoff messages, avatar generation prompts, selected status text and the public website. New bot imports use `luotsi-import.json`; the parser continues to accept older import documents. Settings → About → Credits now names Luotsi and ewooks first, with English and Finnish descriptions. About and the website link to the project and its credits. The original source attribution remains in the dedicated credits and licence notices, while internal package names and compatibility identifiers remain stable.
+
+Also updated agent tool descriptions, MCP bridge messages, connection errors and ACP client titles in `packages/mcp-bridge/src`, `packages/client/src` and `packages/agent-runtime/src`. Their internal protocol identifiers remain unchanged for compatibility.
+
 ## 2026-12-22 — download button stability
 
 Updated `website/site.js` to keep already-active download links in place while the release manifest loads. A tap during manifest loading can then reach the existing link instead of a removed element. Pending platform entries still become links only when the manifest marks a verified release ready.

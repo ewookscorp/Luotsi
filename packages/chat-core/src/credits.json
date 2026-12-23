@@ -275,7 +275,7 @@
     "kind": "service",
     "name": "Agent Client Protocol",
     "url": "https://agentclientprotocol.com",
-    "used": "How AppuBot talks to every agent, and the registry behind More agents."
+    "used": "How Luotsi talks to every agent, and the registry behind More agents."
   },
   {
     "kind": "service",
@@ -295,7 +295,7 @@
     "kind": "service",
     "name": "noVNC",
     "url": "https://github.com/novnc/noVNC",
-    "used": "Showing your AppuBot computer's screen in the app."
+    "used": "Showing your computer's screen in the app."
   },
   {
     "kind": "service",

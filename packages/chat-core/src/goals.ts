@@ -1,3 +1,4 @@
+// Modified for Luotsi on 2026-12-22: product name in displayed messages and bot instructions.
 /**
  * Goals (protocol `GoalSchema`): a bot works toward one on its own in a thread, turn after turn, until it says it's
  * done or stuck (`finish_goal`), or its turns or time run out. The words of its card, the prompt that sends it on
@@ -26,7 +27,7 @@ export function goalPrompt(goal: Pick<Goal, 'objective' | 'turns' | 'maxTurns'>)
   const next = goal.turns + 1;
   const left = goal.maxTurns - goal.turns;
   return [
-    `(Goal, turn ${next} of ${goal.maxTurns}: nobody wrote this, AppuBot sends it after each of your turns while the goal is on.)`,
+    `(Goal, turn ${next} of ${goal.maxTurns}: nobody wrote this, Luotsi sends it after each of your turns while the goal is on.)`,
     `Keep working toward the goal: ${goal.objective}`,
     'Do the next step yourself; say what you did in a line or two. Don\'t ask the user to confirm routine steps.',
     'When the goal is achieved, call finish_goal with status "done" and a short note of what you did.',

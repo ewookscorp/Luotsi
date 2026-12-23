@@ -1,3 +1,4 @@
+// Modified for Luotsi on 2026-12-22: product name in displayed translations.
 // Korean: Hey Appu's strings (en.ts beside this is the source)
 import type { Translation } from '../../types';
 import type { en } from './en';
@@ -54,7 +55,7 @@ export default {
   'heyAppu.settings.confirm': '위험한 단계 전에 묻기',
   'heyAppu.settings.countdown': '카운트다운',
   'heyAppu.settings.seconds': '{n}초',
-  'heyAppu.settings.seeAppu': '모델이 AppuBot을 보게 하기',
+  'heyAppu.settings.seeAppu': '모델이 Luotsi을 보게 하기',
   'heyAppu.settings.memory': '기억',
   'heyAppu.settings.screenTo': '화면 전송 대상',
   'heyAppu.settings.forget': '지우기',

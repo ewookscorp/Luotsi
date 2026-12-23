@@ -1,5 +1,6 @@
+// Modified for Luotsi on 2026-12-22: product name in displayed messages and bot instructions.
 /**
- * Which AppuBot versions still work: `version-policy.json` in the public releases repo (written by `pnpm
+ * Which Luotsi versions still work: `version-policy.json` in the public releases repo (written by `pnpm
  * version-policy`, scripts/version-policy.mjs). The top-level rules are the desktop's (core/services/appUpdate.ts: a
  * stopped computer refuses everything but updating); `phone` holds the phone app's own rules, which the phone reads
  * for itself (the phone app: a stopped phone shows only its app store) and every computer applies to
@@ -25,7 +26,7 @@ export interface VersionPolicy extends VersionRules {
 
 export const VERSION_POLICY_URL = 'https://raw.githubusercontent.com/sarthakguptadev/appubot/main/version-policy.json';
 
-export const STOPPED_MESSAGE = 'This version of AppuBot has stopped working. Update to keep using it.';
+export const STOPPED_MESSAGE = 'This version of Luotsi has stopped working. Update to keep using it.';
 /** `STOPPED_MESSAGE` in the interface's language */
 export const stoppedMessage = (): string => t('shared.version.stopped');
 

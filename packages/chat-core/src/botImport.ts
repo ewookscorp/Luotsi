@@ -1,3 +1,4 @@
+// Modified for Luotsi on 2026-12-22: import instructions and exported format use Luotsi branding.
 /**
  * Bringing bots over from another assistant (Settings › Import, 2026-11-14). None of them exports its setup, but each
  * can be asked: the person pastes `importPrompt` into the other product, it answers with its bots, memory, routines
@@ -11,9 +12,9 @@
 import { intlLocale, t } from './i18n';
 import { appendMemory, memoryTemplate } from './memory';
 
-export const IMPORT_FORMAT = 'appubot-import';
+export const IMPORT_FORMAT = 'luotsi-import';
 export const IMPORT_VERSION = 1;
-export const IMPORT_FILE_NAME = 'appubot-import.json';
+export const IMPORT_FILE_NAME = 'luotsi-import.json';
 
 export const IMPORT_BOTS_MAX = 20;
 export const IMPORT_NAME_MAX = 40;
@@ -56,7 +57,7 @@ export function importPrompt(sourceId: string): string {
   const src = importSource(sourceId);
   const from = src.name;
   return [
-    'I’m moving my setup to AppuBot. Write out everything of mine that you hold as one JSON document, so AppuBot can read it in.',
+    'I’m moving my setup to Luotsi. Write out everything of mine that you hold as one JSON document, so Luotsi can read it in.',
     '',
     src.hint,
     '',

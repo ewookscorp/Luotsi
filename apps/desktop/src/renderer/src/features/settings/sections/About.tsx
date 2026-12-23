@@ -21,9 +21,8 @@ export function AboutCredits() {
   const t = useT();
   const [open, setOpen] = useState(false);
   return <div className="space-y-3 text-center text-note text-muted">
-    <p>{copy("Luotsi is an independent derivative of AppuBot by Sarthak Gupta, licensed under Apache-2.0.", "Luotsi on itsenäinen jatkokehitysversio Sarthak Guptan AppuBotista. Alkuperäisen koodin lisenssi on Apache-2.0.")}</p>
+    <p>{copy("Luotsi is developed by ewooks. Source credits and licences are listed below.", "Luotsia kehittää ewooks. Lähdekoodin tekijätiedot ja lisenssit löytyvät alta.")}</p>
     <div className="flex flex-wrap justify-center gap-3">
-      <Button variant="ghost" onClick={() => void native().openExternal('https://github.com/sarthakguptadev/AppuBot')}>{copy("Original source", "Alkuperäinen lähdekoodi")}</Button>
       <Button variant="ghost" onClick={() => void native().openExternal(PROJECT_URL + '/blob/main/LICENSE')}>Apache-2.0</Button>
       <Button variant="ghost" onClick={() => void native().openExternal('https://rareui.com')}>Rare UI</Button>
       <Button variant="ghost" onClick={() => setOpen(true)}>{t('prefs.about.viewCredits')}</Button>

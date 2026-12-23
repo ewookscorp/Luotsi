@@ -1,3 +1,4 @@
+// Modified for Luotsi on 2026-12-22: product name in agent tool descriptions and connection errors.
 import {
   createModelCapabilities,
   readCustomModelEntries,
@@ -252,7 +253,7 @@ export function buildCheckedAcpRegistrySnapshot(input: {
       ? `Sign in in the agent's settings using "${advertisedAuthMethod.name}". The login terminal runs on this computer.`
       : advertisedAuthMethod.type === "env_var" &&
           (advertisedAuthMethod.envVarNames?.length ?? 0) > 0
-        ? `Set ${advertisedAuthMethod.envVarNames!.join(", ")} under this agent's environment variables in its settings. AppuBot will detect it on the next refresh.`
+        ? `Set ${advertisedAuthMethod.envVarNames!.join(", ")} under this agent's environment variables in its settings. Luotsi will detect it on the next refresh.`
         : `Sign in in the agent's settings using "${advertisedAuthMethod.name}".`
     : undefined;
   const auth: AcpRegistryProvider["auth"] = input.probe

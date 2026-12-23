@@ -1,4 +1,5 @@
-// Settings › About › Credits: whose work AppuBot is made with, a group at a time (chat-core `creditGroups`: the code
+// Modified for Luotsi on 2026-12-22: show the Luotsi maintainers before third-party credits.
+// Settings › About › Credits: whose work Luotsi is made with, a group at a time (chat-core `creditGroups`: the code
 // and designs ported in, what the apps run on, faces and icons, and the speech models).
 // The same list feeds the notices file every build writes, which the button at the foot opens: every package the app
 // carries with its licence's text.
@@ -10,6 +11,7 @@ import { SettingsCard, SETTINGS_ROW, SETTINGS_ROW_DESCRIPTION, SETTINGS_ROW_TITL
 import { native } from '../../lib/native';
 import { useLocale, useT } from '../../lib/i18n';
 import { CREDITS_TITLE } from './nav';
+import { luotsiText as copy } from '../../lib/luotsiText';
 
 function CreditRow({ credit }: { credit: Credit }) {
   const t = useT();
@@ -60,6 +62,18 @@ export function CreditsDialog({ open, onClose }: { open: boolean; onClose: () =>
       )}
     >
       <div className="flex flex-col gap-7 pb-1">
+        <section className="flex flex-col gap-2.5">
+          <div>
+            <h3 className="text-copy font-semibold tracking-ui text-fg">{copy('Made by', 'Tekijät')}</h3>
+            <p className="mt-0.5 text-ui text-muted">{copy('The team developing this version.', 'Tämän version kehittäjät.')}</p>
+          </div>
+          <SettingsCard>
+            <CreditRow credit={{
+              kind: 'code', name: 'Luotsi', by: 'ewooks', url: 'https://github.com/ewookscorp/Luotsi',
+              used: copy('Independent development, Finnish localization and Luotsi integrations.', 'Itsenäinen kehitys, suomenkielinen käyttöliittymä ja Luotsin liitännät.'),
+            }} />
+          </SettingsCard>
+        </section>
         {groups.map((g) => (
           <section key={g.kind} className="flex flex-col gap-2.5">
             <div>

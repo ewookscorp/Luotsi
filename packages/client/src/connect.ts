@@ -1,5 +1,6 @@
+// Modified for Luotsi on 2026-12-22: product name in agent tool descriptions and connection errors.
 /**
- * AppuBot Connect for clients: the gateway reached through the relay (connect.appubot.com) instead of over the
+ * Luotsi Connect for clients: the gateway reached through the relay (connect.appubot.com) instead of over the
  * network, end to end encrypted with the Mac (protocol `connect.ts`). The same channel runs straight to the Mac on the
  * same Wi-Fi (`directSession`: a WebSocket to the gateway's SECURE_PATH instead of the relay's join), so the local
  * network never sees the device token or anything else in the clear.
@@ -81,7 +82,7 @@ export function directUrl(host: string, port: number): string {
 }
 
 /**
- * An AppuBot Cloud computer's channel socket from its public address (`https://<slug>.agent37.app`, as the backend gives
+ * An Luotsi Cloud computer's channel socket from its public address (`https://<slug>.agent37.app`, as the backend gives
  * it): `wss://<slug>.agent37.app/secure`. A `ws(s)://` base is kept as it is; a path on it is dropped.
  */
 export function cloudDirectUrl(publicUrl: string): string {
@@ -90,7 +91,7 @@ export function cloudDirectUrl(publicUrl: string): string {
   return `${scheme}//${u.host}${SECURE_PATH}`;
 }
 
-/** An address of an AppuBot Cloud computer: its public port on agent37.app (never a LAN, Tailscale or loopback address). */
+/** An address of an Luotsi Cloud computer: its public port on agent37.app (never a LAN, Tailscale or loopback address). */
 export function isCloudUrl(url: string): boolean {
   try {
     const u = new URL(url.trim());
@@ -105,7 +106,7 @@ export interface DirectSessionOptions extends Omit<RelaySessionOptions, 'connect
   host?: string;
   port?: number;
   /**
-   * instead: the channel socket's whole URL (`wss://<slug>.agent37.app/secure`, `cloudDirectUrl`), for an AppuBot
+   * instead: the channel socket's whole URL (`wss://<slug>.agent37.app/secure`, `cloudDirectUrl`), for an Luotsi
    * Cloud computer; `cloud` is taken from it (`isCloudUrl`) unless given
    */
   url?: string;
@@ -177,14 +178,14 @@ async function bodyBytes(body: unknown, headers: Record<string, string>): Promis
     return textBytes(body.toString());
   }
   if (typeof FormData !== 'undefined' && body instanceof FormData) {
-    throw new GatewayError('unsupported', 'Form data can’t go through AppuBot Connect: send the bytes with uploadBytes');
+    throw new GatewayError('unsupported', 'Form data can’t go through Luotsi Connect: send the bytes with uploadBytes');
   }
   const blob = body as { arrayBuffer?: () => Promise<ArrayBuffer>; type?: string };
   if (typeof blob.arrayBuffer === 'function') {
     if (blob.type) headers['content-type'] ??= blob.type;
     return new Uint8Array(await blob.arrayBuffer());
   }
-  throw new GatewayError('unsupported', 'This kind of request body can’t go through AppuBot Connect');
+  throw new GatewayError('unsupported', 'This kind of request body can’t go through Luotsi Connect');
 }
 
 /** A fetch Response for a relay answer: the global Response where there is one, else a small stand-in. */
@@ -210,7 +211,7 @@ export function relayResponse(r: RelayResponse): Response {
 }
 
 /**
- * A fetch that goes through AppuBot Connect: the URL's path and query (its scheme and host are ignored; use
+ * A fetch that goes through Luotsi Connect: the URL's path and query (its scheme and host are ignored; use
  * `connect://<room>`), with string, bytes, URLSearchParams or Blob bodies (not FormData: see `uploadBytes`). `session`
  * may be a function, so each call gets the room's live session.
  */
@@ -260,7 +261,7 @@ function quoteField(s: string): string {
 }
 
 function newBoundary(): string {
-  let b = '----AppuBotFormBoundary';
+  let b = '----LuotsiFormBoundary';
   for (let i = 0; i < 24; i++) b += 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[Math.floor(Math.random() * 62)];
   return b;
 }

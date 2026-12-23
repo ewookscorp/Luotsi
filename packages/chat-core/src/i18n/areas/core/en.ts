@@ -1,3 +1,4 @@
+// Modified for Luotsi on 2026-12-22: product name in displayed translations.
 /**
  * Words shared across the app, the computer’s names, the Settings window and its General, Appearance, Instructions and About you pages, the sidebar and the composer.
  * The English source: every other language in this folder translates it, and i18n.test.ts checks each has every key
@@ -29,8 +30,8 @@ export const en = {
   'machine.yourMac': 'your Mac',
   'machine.yourPc': 'your PC',
   'machine.yourComputer': 'your computer',
-  'machine.cloud': 'AppuBot computer',
-  'machine.yourCloud': 'your AppuBot computer',
+  'machine.cloud': 'Luotsi computer',
+  'machine.yourCloud': 'your Luotsi computer',
 
   // Settings: the window
   'settings.nav.aria': 'Settings sections',
@@ -54,7 +55,7 @@ export const en = {
 
   // Settings: the pages (their tab label and the line under the title)
   'settings.page.account': 'Account',
-  'settings.page.account.desc': 'Your AppuBot account and your computers.',
+  'settings.page.account.desc': 'Your Luotsi account and your computers.',
   'settings.page.billing': 'Billing',
   'settings.page.billing.desc': 'Your plan and what you pay.',
   'settings.page.team': 'Team',
@@ -96,7 +97,7 @@ export const en = {
   'settings.page.channels': 'Channels',
   'settings.page.channels.desc': 'Reach your bots from Telegram, Slack and Discord.',
   'settings.page.transfer': 'Transfer',
-  'settings.page.transfer.desc': 'Bring your bots, your Vault and your GitHub sign-in from your {machine} to this AppuBot computer, and pick the folders its bots may read. Your {machine} keeps its own.',
+  'settings.page.transfer.desc': 'Bring your bots, your Vault and your GitHub sign-in from your {machine} to this Luotsi computer, and pick the folders its bots may read. Your {machine} keeps its own.',
   'settings.page.import': 'Import',
   'settings.page.import.desc': 'Bring your bots, their memory, routines and skills from another assistant.',
   'settings.page.general': 'General',
@@ -108,7 +109,7 @@ export const en = {
   'settings.page.computer': 'Computer use',
   'settings.page.computer.desc': 'How bots see and control {thisMachine}.',
   'settings.page.permissions': 'Permissions',
-  'settings.page.permissions.desc': 'What AppuBot needs {thisMachine} to allow, and what’s still missing.',
+  'settings.page.permissions.desc': 'What Luotsi needs {thisMachine} to allow, and what’s still missing.',
   'settings.page.devices': 'Devices',
   'settings.page.devices.desc': 'Phones and computers paired with {thisMachine}.',
   'settings.page.about': 'About',
@@ -116,7 +117,7 @@ export const en = {
   'settings.page.whats-new': 'What’s new',
   'settings.page.whats-new.desc': 'What each update brought, newest first.',
   'settings.page.storage': 'Storage',
-  'settings.page.storage.desc': 'What AppuBot keeps on {thisMachine}, and for how long.',
+  'settings.page.storage.desc': 'What Luotsi keeps on {thisMachine}, and for how long.',
   'settings.page.backups': 'Backups',
   'settings.page.backups.desc': 'Everything on {thisMachine}, sealed with a password.',
 
@@ -138,12 +139,12 @@ export const en = {
   'general.power': 'Power',
   'general.power.desc': 'Keep bots, routines, Telegram and your phone’s connection running while you’re away.',
   'general.keepAwake': 'Keep {thisMachine} awake',
-  'general.keepAwake.desc': 'No idle sleep while AppuBot runs. The display can still turn off.',
+  'general.keepAwake.desc': 'No idle sleep while Luotsi runs. The display can still turn off.',
   'general.lid': 'Stay awake with the lid closed',
   'general.lid.desc': 'Keeps running with the lid shut. Computer use needs an external display then.',
   'general.lid.how.mac': 'Asks for your password once. Pauses on low battery or heat.',
   'general.lid.how.win': 'Sets the lid to “Do nothing” and turns sleep off while on, then puts both back. Pauses on low battery.',
-  'general.lid.how.linux': 'Blocks lid sleep while AppuBot runs. Pauses on low battery.',
+  'general.lid.how.linux': 'Blocks lid sleep while Luotsi runs. Pauses on low battery.',
   'general.lid.setup': 'Set up',
   'general.lid.remove': 'Remove permission',
   'general.notifications': 'Notifications',
@@ -159,17 +160,17 @@ export const en = {
   'general.notify.routine': 'Routine results',
   'general.notify.channel': 'Channel messages',
   'general.notify.group': 'Group messages',
-  'general.notifications.blocked.mac': 'macOS is blocking them. Allow AppuBot in System Settings › Notifications.',
-  'general.notifications.blocked.win': 'Windows is blocking them. Turn AppuBot on in Settings › System › Notifications.',
-  'general.notifications.blocked.linux': 'Your desktop is blocking them. Allow AppuBot in its notification settings.',
+  'general.notifications.blocked.mac': 'macOS is blocking them. Allow Luotsi in System Settings › Notifications.',
+  'general.notifications.blocked.win': 'Windows is blocking them. Turn Luotsi on in Settings › System › Notifications.',
+  'general.notifications.blocked.linux': 'Your desktop is blocking them. Allow Luotsi in its notification settings.',
   'general.phoneNotifications': 'Phone notifications',
-  'general.phoneNotifications.desc': 'On paired phones, even with AppuBot closed there.',
+  'general.phoneNotifications.desc': 'On paired phones, even with Luotsi closed there.',
   'general.startup': 'Startup',
-  'general.openAtLogin': 'Open AppuBot at login',
+  'general.openAtLogin': 'Open Luotsi at login',
   'general.openAtLogin.menubar': 'Starts quietly in the menu bar, so routines and Telegram run without the window.',
   'general.openAtLogin.tray': 'Starts quietly in the tray, so routines and Telegram run without the window.',
-  // with an AppuBot computer on screen: the app still opens at login on this computer (its notifications, its updates)
-  'general.openAtLogin.cloud': 'Starts quietly in the background, so you hear from your bots and AppuBot stays up to date.',
+  // with an Luotsi computer on screen: the app still opens at login on this computer (its notifications, its updates)
+  'general.openAtLogin.cloud': 'Starts quietly in the background, so you hear from your bots and Luotsi stays up to date.',
 
   // Settings › Appearance
   'appearance.colorScheme': 'Color scheme',
@@ -276,7 +277,7 @@ export const en = {
   'sidebar.makeGroup': 'Make a group',
   'sidebar.openWorkspace': 'Open workspace folder',
   'sidebar.deleteBot': 'Delete bot',
-  'sidebar.deleteBot.body': 'Its threads are removed from AppuBot. The workspace folder (files, memory, skills) stays on disk.',
+  'sidebar.deleteBot.body': 'Its threads are removed from Luotsi. The workspace folder (files, memory, skills) stays on disk.',
   'sidebar.threadName': 'Thread name',
   'sidebar.newThread': 'New thread',
   'sidebar.deleteThread': 'Delete thread',

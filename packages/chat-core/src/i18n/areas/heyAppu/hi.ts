@@ -1,3 +1,4 @@
+// Modified for Luotsi on 2026-12-22: product name in displayed translations.
 // Hindi: Hey Appu's strings (en.ts beside this is the source)
 import type { Translation } from '../../types';
 import type { en } from './en';
@@ -54,7 +55,7 @@ export default {
   'heyAppu.settings.confirm': 'जोखिम वाले स्टेप से पहले पूछें',
   'heyAppu.settings.countdown': 'उलटी गिनती',
   'heyAppu.settings.seconds': '{n} से',
-  'heyAppu.settings.seeAppu': 'मॉडल को AppuBot देखने दें',
+  'heyAppu.settings.seeAppu': 'मॉडल को Luotsi देखने दें',
   'heyAppu.settings.memory': 'मेमोरी',
   'heyAppu.settings.screenTo': 'स्क्रीन यहाँ भेजी गई',
   'heyAppu.settings.forget': 'भूल जाएँ',

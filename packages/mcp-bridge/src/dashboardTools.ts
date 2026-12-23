@@ -1,3 +1,4 @@
+// Modified for Luotsi on 2026-12-22: product name in agent tool descriptions and connection errors.
 /**
  * The Dashboard's tools (`agent.dashboard.*`): the bot lists, adds, changes and removes cards on the person's Dashboard
  * page. A card's refresh (a URL or a command, run on a schedule without the bot) waits for the person's Allow on the
@@ -37,7 +38,7 @@ const GUIDANCE = [
 
 export const DASHBOARD_TOOLS = {
   dashboard_list_cards: {
-    description: `The cards on the user's Dashboard (a page of the AppuBot app any bot can add cards to, ${DASHBOARD_CARDS_MAX} at most): each card's id, kind, title, size and place, who made it, when it last changed, the user's words it answers, data (a chart's type and size only, other data cut short; give an id for one card with all its data), and its refresh and internet with whether the user allowed them. Look before adding a card (refresh or change the one that matches instead of adding a second) and before changing a card another bot made.`,
+    description: `The cards on the user's Dashboard (a page of the Luotsi app any bot can add cards to, ${DASHBOARD_CARDS_MAX} at most): each card's id, kind, title, size and place, who made it, when it last changed, the user's words it answers, data (a chart's type and size only, other data cut short; give an id for one card with all its data), and its refresh and internet with whether the user allowed them. Look before adding a card (refresh or change the one that matches instead of adding a second) and before changing a card another bot made.`,
     input: z.object({ id: z.string().max(60).optional().describe('One card, with all its data') }),
   },
   dashboard_set_card: {

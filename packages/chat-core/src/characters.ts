@@ -1,6 +1,7 @@
+// Modified for Luotsi on 2026-12-22: product name in displayed messages and bot instructions.
 /**
  * Custom characters (protocol `characters.ts`): a silhouette of the user's own that a bot wears instead of a built-in
- * shape, with AppuBot's soft body and white eyes on it (botAvatar.ts draws it; the face's place is still its "visor"). Everything a character's
+ * shape, with Luotsi's soft body and white eyes on it (botAvatar.ts draws it; the face's place is still its "visor"). Everything a character's
  * drawing goes through lives here, pure and shared by the computer, the desktop app and the phone:
  *
  * - `parsePathData`: a strict reader of SVG path data (commands and numbers only, length and segment limits), every
@@ -896,13 +897,13 @@ export function cleanCharacterPrompt(prompt: string): string {
 /** What the user's agent is asked (a hidden one-off session, no tools): JSON with `n` characters. */
 export function characterPrompt(description: string, n = CHARACTER_CANDIDATES): string {
   return [
-    'You design avatar characters for AppuBot. Reply with JSON only: no prose, no code fence. Use no tools and make no files.',
+    'You design avatar characters for Luotsi. Reply with JSON only: no prose, no code fence. Use no tools and make no files.',
     '',
     `Draw ${n} different takes on: "${cleanCharacterPrompt(description)}"`,
     '',
     'Each one is a cute, simple, bold silhouette in a 100×100 box (y grows downwards), drawn as ONE SVG path "d" filled with fill-rule nonzero:',
     '- one closed solid shape, or a few overlapping closed shapes (body, ears, horns, tail, feet…) in the same path, each closed with Z and all drawn clockwise',
-    '- no eyes, mouth, face details, holes or outlines: AppuBot puts its own two white eyes on top',
+    '- no eyes, mouth, face details, holes or outlines: Luotsi puts its own two white eyes on top',
     '- it must read at 24 px: chunky parts, no thin lines or tiny details, and one big rounded area for the face',
     '- fill most of the box (about 8 to 92), commands M L H V C S Q T A Z only, at most 1500 characters',
     '- face: where the middle of the eyes goes and their size (s 1 = a face 56 wide and 26 tall; 0.6 to 1), inside the body in its widest part',

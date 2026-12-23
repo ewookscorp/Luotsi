@@ -1,3 +1,4 @@
+// Modified for Luotsi on 2026-12-22: product name in displayed translations.
 // Indonesian: Hey Appu's strings (en.ts beside this is the source)
 import type { Translation } from '../../types';
 import type { en } from './en';
@@ -54,7 +55,7 @@ export default {
   'heyAppu.settings.confirm': 'Tanya sebelum langkah berisiko',
   'heyAppu.settings.countdown': 'Hitung mundur',
   'heyAppu.settings.seconds': '{n} dtk',
-  'heyAppu.settings.seeAppu': 'Izinkan model melihat AppuBot',
+  'heyAppu.settings.seeAppu': 'Izinkan model melihat Luotsi',
   'heyAppu.settings.memory': 'Memori',
   'heyAppu.settings.screenTo': 'Layar dikirim ke',
   'heyAppu.settings.forget': 'Lupakan',
