@@ -20,17 +20,18 @@ export function BriefPanel({id,chat=false,disabled=false}:{id:string;chat?:boole
       const n=++sequence.current;
       try {
         const next=await api(id,'status');
-        if (live && n===sequence.current) set(next);
-      } catch { if(live) fail(true); }
+        if (live && n===sequence.current) { set(next); fail(false); }
+      } catch { if(live && n===sequence.current) fail(true); }
     };
     void refresh();
     const timer=setInterval(refresh,15000);
     window.addEventListener('luotsi-brief',refresh);
     return ()=>{live=false;clearInterval(timer);window.removeEventListener('luotsi-brief',refresh);};
   },[api,id]);
-  if(!api || (chat && (disabled || !view?.pending))) return null;
+  if(!api || (chat && (disabled || !view))) return null;
   const run=async(action:BriefAction)=>{
     fail(false);
+    ++sequence.current;
     lock(true);
     try {
       const next=await api(id,action);
@@ -43,6 +44,17 @@ export function BriefPanel({id,chat=false,disabled=false}:{id:string;chat?:boole
   if(!view) return failed ? <p role="alert">{c('Overview unavailable','Kooste ei ole saatavilla')}</p> : null;
   const prefs=edit ?? view.options;
   const d=view.data;
+  if(chat && !view.pending) {
+    if(!view.options.mail) return null;
+    const state=failed ? c('Status unavailable','Tilaa ei saatu')
+      : view.error ? c('Checks paused','Tarkistukset keskeytetty')
+      : view.busy || pending ? c('Checking…','Tarkistetaan…')
+      : view.at && d?.unread!==undefined
+        ? c('Last successful check','Viimeisin onnistunut tarkistus')+' '+new Date(view.at).toLocaleString()
+        : c('Waiting for first check','Odotetaan ensimmäistä tarkistusta');
+    return <button type="button" className="mb-1 text-start text-note text-muted hover:underline"
+      onClick={()=>ui.openSettings('global','setting-autopilot')}>{c('Inbox monitoring','Sähköpostiseuranta')} · {state}</button>;
+  }
   const configured=!!(view.options.mail||view.options.calendar);
   const select=(k:'mail'|'calendar',label:string)=><label className="block">{label}
     <Select native value={prefs[k]} onChange={e=>change({...prefs,[k]:e.target.value})}>

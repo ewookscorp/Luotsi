@@ -1,4 +1,5 @@
 // Luotsi · manual SMTP and local, opt-in IMAP checks.
+import { MailMonitoring } from './MailMonitoring';
 import { useState, useEffect } from 'react';
 import { native } from '../../../lib/native';
 import { luotsiText as c } from '../../../lib/luotsiText';
@@ -23,6 +24,7 @@ export function MailPanel() {
   const [smtp,send]=useState(false);
   const [busy,lock]=useState(false);
   const [notice,show]=useState('');
+  const [prompt,offer]=useState('');
   useEffect(()=>{
     if (api) void api('list').then(set).catch(()=>set({accounts:[],error:'locked'}));
   },[api]);
@@ -42,10 +44,14 @@ export function MailPanel() {
       set(result);
       if (result.error) return;
       form?.reset();
-      if (action!=='list' && action.type==='add') { choose(''); read(false); send(false); }
+      if (action!=='list' && action.type==='add') {
+        choose(''); read(false); send(false);
+        const added=result.accounts.find(a=>a.email===action.email && a.imap);
+        offer(added?.session ?? '');
+      }
       window.dispatchEvent(new Event('luotsi-brief'));
       show(action!=='list' && action.type==='send'?c('Accepted by SMTP server.','SMTP-palvelin vastaanotti viestin.'):
-        action!=='list' && action.type==='remove'?c('Disconnected.','Yhteys poistettu.'):c('Connected. Monitoring is off.','Yhdistetty. Seuranta on pois päältä.'));
+        action!=='list' && action.type==='remove'?c('Disconnected.','Yhteys poistettu.'):c('Connected.','Yhdistetty.'));
     } catch { show(c('Operation failed. Check status before retrying.','Toiminto epäonnistui. Tarkista tilanne ennen uutta yritystä.')); }
     finally {lock(false);}
   }
@@ -56,6 +62,11 @@ export function MailPanel() {
     <fieldset disabled={busy} className="min-w-0 space-y-3">
     {view.accounts.map(a=><div key={a.session} className="space-y-2 border-t border-border pt-3">
       <strong className="break-all">{a.email}</strong>
+      {a.imap && (prompt===a.session
+        ? <MailMonitoring account={a} close={()=>offer('')}/>
+        : <button type="button" className={button+' ml-2'} onClick={()=>offer(a.session)}>
+            {c('Bot monitoring','Botin seurantalupa')}
+          </button>)}
       <p>{[a.imap && 'IMAP · '+a.imap+':'+a.imapPort,a.smtp && 'SMTP · '+a.smtp+':'+a.port].filter(Boolean).join(' / ')}</p>
       {a.smtp && <details><summary className="cursor-pointer">{c('Write email','Kirjoita sähköposti')}</summary>
         <form className="space-y-2" onSubmit={e=>{

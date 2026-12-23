@@ -1,6 +1,6 @@
 {
   "name": "@appubot/desktop",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "private": true,
   "description": "Luotsi: independent desktop AI assistant for Windows and macOS.",
   "main": "./out/main/index.js",

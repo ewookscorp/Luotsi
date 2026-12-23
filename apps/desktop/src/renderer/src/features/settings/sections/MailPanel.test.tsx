@@ -3,14 +3,38 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { expect,it,vi } from 'vitest';
 import { MailPanel } from './MailPanel';
+import { BriefPanel } from '../../bots/BriefPanel';
+vi.mock('../../../components/ui',()=>({Button:'button',Select:'select'}));
 
 const mailbox=vi.hoisted(()=>vi.fn());
-vi.mock('../../../lib/native',()=>({native:()=>({mailbox})}));
+const brief=vi.hoisted(()=>vi.fn());
+const autopilot=vi.hoisted(()=>vi.fn());
+vi.mock('../../../lib/native',()=>({native:()=>({mailbox,brief,autopilot})}));
+vi.mock('../../../lib/store',()=>({useStore:()=>[{id:'one',name:'Ada'},{id:'two',name:'Otto'}],ui:{openSettings:vi.fn()}}));
 vi.mock('../../../lib/luotsiText',()=>({luotsiText:(_:string,fi:string)=>fi}));
+
+it('keeps the successful check visible after dismissal and clears it on revocation',async()=>{
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT',true);
+  const el=document.createElement('div');
+  const root=createRoot(el);
+  brief.mockResolvedValueOnce({options:{mail:'imap:a'},pending:false,at:Date.now(),data:{unread:0}})
+    .mockResolvedValueOnce({options:{mail:''},pending:false});
+  try {
+    await act(async()=>root.render(<BriefPanel id="one" chat/>));
+    expect(el.textContent).toContain('Viimeisin onnistunut tarkistus');
+    await act(async()=>{window.dispatchEvent(new Event('luotsi-brief'));});
+    expect(el.textContent).toBe('');
+  } finally {await act(async()=>root.unmount());}
+});
 
 it('starts blank and submits only the selected protocol with user-entered settings',async()=>{
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT',true);
-  mailbox.mockResolvedValue({accounts:[]});
+  mailbox.mockResolvedValueOnce({accounts:[]}).mockResolvedValue({accounts:[
+    {session:'imap:a',email:'me@example.org',imap:'imap.example.org',imapPort:1993,smtp:'',port:null},
+  ]});
+  const options={mail:'',calendar:'cal',model:'',limit:0};
+  brief.mockImplementation(async (_id,action)=>({options:{...options,mail:action.allowImap??''}}));
+  autopilot.mockResolvedValue({mode:'suggest',paused:false});
   const el=document.createElement('div');
   const root=createRoot(el);
   try {
@@ -40,7 +64,19 @@ it('starts blank and submits only the selected protocol with user-entered settin
       imap:'imap.example.org',imapPort:1993,smtp:'',port:null}]]);
     expect(provider.value).toBe('');
     expect(password.value).toBe('');
-    expect(el.textContent).toContain('Seuranta on pois päältä');
+    expect(el.textContent).toContain('Saako botti seurata');
+    const click=async(label:string)=>act(async()=>{
+      [...el.querySelectorAll('button')].find(b=>b.textContent===label)!.click();
+    });
+    await click('Ei nyt');
+    expect(el.querySelector('section')).toBeNull();
+    await click('Botin seurantalupa');
+    const bot=el.querySelector<HTMLSelectElement>('section select')!;
+    await act(async()=>{bot.value='two';bot.dispatchEvent(new Event('change',{bubbles:true}));});
+    expect(brief.mock.calls.every(([,action])=>action==='status')).toBe(true);
+    await click('Salli ja tarkista');
+    expect(brief).toHaveBeenLastCalledWith('two',{allowImap:'imap:a',model:'',limit:0});
+    expect(el.textContent).toContain('Seurantalupa annettu botille Otto');
   } finally {await act(async()=>root.unmount());vi.unstubAllGlobals();}
 });
 
@@ -76,5 +112,6 @@ it('fills only requested services and clears credentials and server fields on sw
     await act(async()=>{form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));});
     expect(mailbox).toHaveBeenLastCalledWith({type:'add',email:'me@example.org',password:'new',
       imap:'',imapPort:null,smtp:'smtp.mail.ovh.net',port:587});
+    expect(el.querySelector('section')).toBeNull();
   } finally {await act(async()=>root.unmount());vi.unstubAllGlobals();}
 });

@@ -10,7 +10,7 @@ export type BriefView = {
   sources:BriefSource[]; options:BriefOptions; used:number; at:number; busy:boolean; error:string;
   data?:BriefData | undefined; summary?:string | undefined; pending:boolean; modelError:boolean;
 };
-export type BriefAction = 'status'|'check'|'dismiss'|'clear'|'stop'|BriefOptions;
+export type BriefAction = 'status'|'check'|'dismiss'|'clear'|'stop'|BriefOptions|{allowImap:string;model:string;limit:number};
 export type PilotMode = 'off' | 'suggest' | 'digest' | 'work';
 export type PilotReport = { copies: string[][]; repeated: string[]; empty: string[]; total: number };
 export type PilotEvent = { at: number; mode: PilotMode; report?: PilotReport | undefined; done?: boolean | undefined; until?: number | undefined; changes: { name: string; kind: 'added' | 'edited' | 'removed' }[] };

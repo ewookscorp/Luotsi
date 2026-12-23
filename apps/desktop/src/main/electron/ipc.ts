@@ -156,7 +156,11 @@ export function registerIpc(core: Core): void {
     const win=mainWindow();
     if (!win || e.sender !== win.webContents || e.senderFrame !== e.sender.mainFrame ||
         !core.ctx.s.bots.list().some(b => b.id === id)) throw Error('Unavailable');
-    if (typeof action === 'object') { briefs.configure(id,action); await briefs.check(id,true); }
+    if (typeof action === 'object') {
+      if ('allowImap' in action) briefs.allowImap(id,action.allowImap,action.model,action.limit);
+      else briefs.configure(id,action);
+      await briefs.check(id,true);
+    }
     else if (action === 'check') await briefs.check(id,true);
     else if (action === 'clear') briefs.clear(id);
     else if (action === 'dismiss') briefs.dismiss(id);

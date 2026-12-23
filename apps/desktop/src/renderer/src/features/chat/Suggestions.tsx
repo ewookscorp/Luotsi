@@ -9,7 +9,9 @@
  * a pill sends it and does the same (the owner's "if kross one dont show else", 2026-11-27); either way that pill
  * isn't offered again in this run. A short reply ("Sent!", chat-core `shortReply`) gets no suggestions at all.
  */
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { native } from '../../lib/native';
+import { activeComputer } from '../../lib/gateway';
 import type { Bot } from '@appubot/protocol';
 import { cleanFollowUps, followUpKey, pickPills, shortReply, type SuggestionFacts, type SuggestionId } from '@appubot/chat-core';
 import {
@@ -109,6 +111,22 @@ function useFacts(bot: Bot): SuggestionFacts {
 export function SuggestionPills({ bot, threadId, seed, room, followUps, from = 0 }: { bot: Bot; threadId: string; seed: string; room: number; followUps?: readonly string[]; from?: number }) {
   const t = useT();
   const facts = useFacts(bot);
+  const [monitored,setMonitored]=useState('');
+  const local=activeComputer()==='local';
+  useEffect(()=>{
+    const brief=native().brief;
+    if (!local || !brief) return;
+    let revision=0;
+    const refresh=()=>{
+      const current=++revision;
+      void brief(bot.id,'status').then(v=>{
+        if(current===revision) setMonitored(v.options.mail?bot.id:'');
+      }).catch(()=>{if(current===revision)setMonitored('');});
+    };
+    refresh();
+    window.addEventListener('luotsi-brief',refresh);
+    return ()=>{revision++;window.removeEventListener('luotsi-brief',refresh);};
+  },[bot.id,local]);
   const [, redraw] = useState(0);
   // what the person wrote in this chat: nothing they already asked is offered again
   const conv = useStore((s) => s.convo[threadId]);
@@ -117,7 +135,9 @@ export function SuggestionPills({ bot, threadId, seed, room, followUps, from = 0
     return m?.role === 'user' ? [m.parts.flatMap((p) => (p.type === 'text' ? [p.text] : [])).join(' ')] : [];
   }) : []), [conv]);
   const offered = useMemo(() => cleanFollowUps(followUps ?? []).filter((line) => !hiddenFollowUps.has(`${seed}\n${followUpKey(line)}`)), [followUps, seed, hiddenFollowUps.size]);
-  const picked = useMemo(() => pickPills({ facts, seed: `${bot.id}:${seed}`, room, hide: hidden, followUps: offered, sent }), [facts, seed, room, bot.id, hidden.size, offered, sent]);
+  const picked = useMemo(() => pickPills({ facts, seed: `${bot.id}:${seed}`, room,
+    hide: local && monitored===bot.id ? new Set(hidden).add('inbox-bot').add('apps') : hidden,
+    followUps: offered, sent }), [facts, seed, room, bot.id, hidden.size, offered, sent, local, monitored]);
   const row = `${threadId}\n${seed}`;
   const away = (id: SuggestionId) => { hidden.add(id); hiddenRows.add(row); redraw((n) => n + 1); };
   const followUpAway = (line: string) => { hiddenFollowUps.add(`${seed}\n${followUpKey(line)}`); hiddenRows.add(row); redraw((n) => n + 1); };

@@ -2,6 +2,10 @@
 
 Release source archives contain the application code and notices for each published version. Website sources and internal development documentation are excluded.
 
+## 2026-12-23 — release 0.1.11
+
+Luotsi offers optional per-bot monitoring after IMAP setup, shows local check status after a summary is dismissed and distinguishes monitoring from scheduled routines. Finnish chat suggestions have been translated.
+
 ## 2026-12-23 — release 0.1.10
 
 The mailbox form offers optional server templates for OVHcloud MX Plan Europe, IONOS Mail (.com), Gmail, Yahoo Mail and Fastmail alongside manual configuration. No provider or protocol is selected initially. Changing provider clears the password and replaces server details.

@@ -126,6 +126,13 @@ export class Briefs {
     const e = this.state.entries[id];
     if (e) { e.pending=false; this.save(); }
   }
+  // The connection prompt can add one mailbox, never replace another grant or change model settings.
+  allowImap(id:string,session:string,model:string,limit:number) {
+    const prefs=this.state.entries[id]?.prefs ?? blank;
+    if (!this.active(id) || this.running.has(id) || prefs.mail || prefs.model!==model ||
+        prefs.limit!==limit || !this.boxes?.sources().some(s=>s.session===session)) throw Error('Check settings');
+    this.configure(id,{...prefs,mail:session});
+  }
   configure(id:string, raw:unknown) {
     const prefs=options.parse(raw);
     if (!this.valid(id,prefs) || (!prefs.mail && !prefs.calendar) || (prefs.limit && !prefs.model)) throw Error('Check settings');

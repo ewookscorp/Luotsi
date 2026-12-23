@@ -1,6 +1,6 @@
 ![Luotsi](docs/images/luotsi-banner.svg)
 
-# Luotsi v0.1.10
+# Luotsi v0.1.11
 
 Luotsi is an independent desktop AI assistant developed by ewooks. Tasks run on your computer. Choose your own model service or a local model. Mistral is featured as a European option.
 
@@ -8,7 +8,7 @@ Luotsi is an independent desktop AI assistant developed by ewooks. Tasks run on 
 
 ## Downloads
 
-[Download this release and verify its checksums](https://github.com/ewookscorp/Luotsi/releases/tag/v0.1.10). See the release notes for available platforms and limitations.
+[Download this release and verify its checksums](https://github.com/ewookscorp/Luotsi/releases/tag/v0.1.11). See the release notes for available platforms and limitations.
 
 [Website](https://luotsi.org/) · [Setup guides](https://luotsi.org/guides/) · [All releases](https://github.com/ewookscorp/Luotsi/releases)
 

@@ -206,7 +206,7 @@ describe('the app card', () => {
     expect(q.form?.fields).toEqual([]);
     expect(q.form?.app).toMatchObject({ slug: 'gmail', name: 'Gmail', reason: 'To send the invoice.', state: 'sign-in' });
     expect(q.form?.app?.logo).toBeTruthy();
-    await expect(core.services.agentBridge.answerForm({ questionId: q.questionId, values: {} }, 'owner')).rejects.toMatchObject({ code: 'invalid_params', message: expect.stringContaining('AppuBot → Apps') });
+    await expect(core.services.agentBridge.answerForm({ questionId: q.questionId, values: {} }, 'owner')).rejects.toMatchObject({ code: 'invalid_params', message: expect.stringContaining('Luotsi → Apps') });
     await core.services.agentBridge.answerForm({ questionId: q.questionId, values: {}, decline: true }, 'owner');
     expect(await done).toMatchObject({ slug: 'gmail', name: 'Gmail', connected: false, on: false, declined: true });
   });

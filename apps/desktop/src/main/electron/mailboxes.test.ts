@@ -60,6 +60,24 @@ it('requires confirmation of one exact message even for SMTP-only mailboxes',asy
   await mail.run(draft,async detail=>detail.includes('user@example.org\n\nHello\n\nHi'),vi.fn());
   expect(fake.sendMail).toHaveBeenCalledOnce();
 });
+it('adds only IMAP and protects existing grants, pause and summary settings',async()=>{
+  const session=(await run(add)).accounts[0]!.session;
+  const sources={briefSources:()=>[{id:'c',kind:'calendar' as const,session:'cal',label:'Calendar'}],briefToken:vi.fn()};
+  let active=false;
+  const briefs=new Briefs(join(dir,'briefs.json'),sources,()=>active,()=>false,mail);
+  const options={calendar:'cal',mail:'',model:'local',limit:2};
+  briefs.configure('one',options);
+  const grant=()=>briefs.allowImap('one',session,'local',2);
+  expect(grant).toThrow();
+  active=true;
+  expect(()=>briefs.allowImap('one',session,'',0)).toThrow();
+  expect(()=>briefs.allowImap('one','imap:missing','local',2)).toThrow();
+  grant();
+  expect(briefs.view('one').options).toEqual({...options,mail:session});
+  const other=(await run({...add,email:'other@example.org'})).accounts[1]!.session;
+  expect(()=>briefs.allowImap('one',other,'local',2)).toThrow();
+  expect(briefs.view('one').options.mail).toBe(session);
+});
 it('monitors only after grant, respects pause and interval, and invalidates old grants on removal',async()=>{
   vi.useFakeTimers();
   const a={...add,smtp:'',port:null};
