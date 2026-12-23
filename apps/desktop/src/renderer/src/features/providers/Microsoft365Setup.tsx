@@ -42,7 +42,7 @@ export function Microsoft365Setup({ provider }: { provider?: Provider }) {
       <Button variant="primary" loading={busy} disabled={!provider?.installed || !provider.enabled} onClick={() => void open()}>{copy('Open Copilot CLI', 'Avaa Copilot CLI')}</Button>
       <Button variant="secondary" onClick={() => void refreshProviders(provider ? [provider.id] : undefined)}>{copy('Check again', 'Tarkista uudelleen')}</Button>
       <Button variant="ghost" onClick={() => void native().openExternal('https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/authenticate-copilot-cli')}>{copy('Sign-in guide', 'Kirjautumisohje')}</Button>
-      <Button variant="ghost" onClick={() => void native().openExternal('https://luotsi.ewooks.fi/ohjeet/microsoft-365-copilot/')}>{copy('Luotsi step-by-step guide', 'Luotsin vaiheittainen ohje')}</Button>
+      <Button variant="ghost" onClick={() => void native().openExternal('https://luotsi.org/ohjeet/microsoft-365-copilot/')}>{copy('Luotsi step-by-step guide', 'Luotsin vaiheittainen ohje')}</Button>
     </div>
   </div>;
 }

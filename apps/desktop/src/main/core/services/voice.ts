@@ -1,4 +1,5 @@
-/* Modified for Luotsi on 2026-12-21: independent branding and local desktop operation; original notices retained. */
+/* Modified for Luotsi on 2026-12-21: independent branding and local desktop operation; original notices retained.
+ * 2026-12-22: pass through build-specific voice feature notices. */
 /**
  * Voice: speech on this computer, for every client (this window, a phone app, Telegram). Speech-to-text (the model
  * Settings › Voice picks: Parakeet, Cohere Transcribe, Whisper…) and text-to-speech (Supertonic 3 or Kokoro) run on
@@ -79,6 +80,8 @@ export interface VoiceEngine {
 export type VoiceRuntime =
   | {
     addonPath: string;
+    /** non-blocking feature limitation, shown in Settings › Voice */
+    notice?: string;
     /** the Node that runs the hosts (unsent: this process's own; an Luotsi computer's gateway runs on one its children can't start) */
     nodePath?: string;
     /**
@@ -196,9 +199,12 @@ export class VoiceService {
   status(): VoiceStatus {
     const { supported, speaks, reason } = this.runtime();
     const speakOnly = speaks && !supported;
+    const runtime = this.ctx.deps.voiceRuntime;
+    const notice = runtime && 'addonPath' in runtime ? runtime.notice : undefined;
     return {
       supported,
       ...(reason ? { reason } : {}),
+      ...(notice ? { notice } : {}),
       ...(speakOnly ? { speaks: true } : {}),
       // a computer that only speaks lists its voices alone
       models: VOICE_MODELS.filter((m) => (!speakOnly || m.kind === 'tts') && (!m.appleSilicon || this.caramelHere())).map((m) => ({ id: m.id, kind: m.kind, name: m.name, bytes: m.bytes, ...this.store.state(m.id) })),

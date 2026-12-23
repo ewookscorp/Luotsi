@@ -83,6 +83,15 @@ beforeEach(() => { root = mkdtempSync(join(tmpdir(), 'appubot-voice-')); events.
 afterEach(async () => { await core?.stop(); rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); });
 
 describe('VoiceService', () => {
+  it('explains when this build omits Caramel-2 and keeps other voice models available', async () => {
+    const notice = 'Caramel-2 is unavailable in this Mac build; other voice models remain available.';
+    const voice = await boot({ deps: { voiceRuntime: { addonPath: __filename, notice } } });
+    const st = voice.status();
+    expect(st.notice).toBe(notice);
+    expect(st.models.some((m) => m.id === 'caramel-2')).toBe(false);
+    expect(st.models.some((m) => m.id === 'supertonic-3')).toBe(true);
+  });
+
   it('says why it is unavailable without a runtime, and that models are missing', async () => {
     const voice = await boot({ deps: { voiceRuntime: { error: 'Voice needs a 64-bit Mac, Windows or Linux computer.' } } });
     const st = voice.status();

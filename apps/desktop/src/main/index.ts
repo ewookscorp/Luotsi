@@ -1,4 +1,5 @@
-/* Modified for Luotsi on 2026-12-21: independent branding and local desktop operation; original notices retained. */
+/* Modified for Luotsi on 2026-12-21: independent branding and local desktop operation; original notices retained.
+ * 2026-12-22: explain when Apple-silicon packaging omits the optional Caramel-2 runtime. */
 /**
  * Electron bootstrap: single-instance lock → core (gateway + services + ACP runtime) → window, tray,
  * menu, IPC, deep links. The window hides on close; Cmd+Q, the menus' Quit and Dock › Quit quit, asking first only
@@ -156,7 +157,11 @@ function voiceRuntime(): VoiceRuntime {
     const caramelPath = app.isPackaged
       ? join(process.resourcesPath, 'caramel', 'caramel.node')
       : join(app.getAppPath(), '..', '..', 'native', 'caramel', '.build', 'out', 'caramel.node');
-    return { addonPath, ...(existsSync(caramelPath) ? { caramelPath } : {}) };
+    return {
+      addonPath,
+      ...(existsSync(caramelPath) ? { caramelPath } : {}),
+      ...(!existsSync(caramelPath) && os === 'darwin' && arch === 'arm64' ? { notice: t('main.voiceRuntime.caramelUnavailable') } : {}),
+    };
   } catch {
     return { get error() { return t('main.voiceRuntime.runtimeMissing'); } };
   }

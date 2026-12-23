@@ -57,7 +57,9 @@ export const en = {
   'main.desktop.notifyUnsupported': 'Notifications aren’t supported here.',
   'main.voiceRuntime.needs64bit': 'Voice needs a 64-bit Mac, Windows or Linux computer.',
   'main.voiceRuntime.windowsArm': 'Voice isn’t available on Windows on Arm yet.',
+  // Modified for Luotsi on 2026-12-22: disclose the optional Caramel-2 omission in reduced macOS builds.
   'main.voiceRuntime.runtimeMissing': 'The speech runtime is missing from this build.',
+  'main.voiceRuntime.caramelUnavailable': 'Caramel-2 voice is unavailable in this Mac build because its required Metal toolchain was not available. Other voice models remain available.',
   'main.voiceBar.title': 'AppuBot call',
   'main.dashboardWindow.title': 'Dashboard',
   'main.audioDecode.empty': 'the recording is empty',

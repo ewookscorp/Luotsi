@@ -1,3 +1,4 @@
+/* Modified for Luotsi on 2026-12-22: voice status supports non-blocking build feature notices. */
 import { z } from 'zod';
 import { ProviderOptionSelection } from './model/contracts';
 import { HEY_APPU_SETTINGS_DEFAULTS, HeyAppuSettingsSchema } from './heyAppu';
@@ -1676,6 +1677,8 @@ export const VoiceStatusSchema = z.object({
   supported: z.boolean(),
   /** why not, when it can't */
   reason: z.string().optional(),
+  /** a non-blocking feature limitation for this build, shown in Settings › Voice */
+  notice: z.string().optional(),
   /**
    * It reads aloud (`voice.speak`) though it doesn't hear (`supported` false): an AppuBot computer, whose phone hears
    * you itself. Absent elsewhere (a computer that is `supported` speaks too) and from computers before this.

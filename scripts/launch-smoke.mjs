@@ -1,5 +1,6 @@
 #!/usr/bin/env -S npx tsx
-/* Modified for Luotsi on 2026-12-21: verify independent branding in generated agent instructions. */
+/* Modified for Luotsi on 2026-12-21: verify independent branding in generated agent instructions.
+ * 2026-12-22: resolve desktop-owned dependencies from its workspace for filtered installs. */
 /**
  * Launch smoke for CI on macOS, Windows and Linux: starts the built desktop app (`npx electron .` in apps/desktop, an
  * isolated dev-harness instance), then through its gateway checks the platform it reports, makes a bot and its
@@ -15,11 +16,11 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import WebSocket from 'ws';
-import { GatewayClient, checkHealth } from '@appubot/client';
+import { GatewayClient, checkHealth } from '../apps/desktop/node_modules/@appubot/client/src/index.ts';
 
 const root = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
 const desktop = join(root, 'apps', 'desktop');
+const WebSocket = createRequire(join(desktop, 'package.json'))('ws');
 const fakeAgent = join(root, 'packages', 'agent-runtime', 'test', 'fake-agent.mjs');
 const args = Object.fromEntries(process.argv.slice(2).map((a, i, arr) => (a.startsWith('--') ? [a.slice(2), arr[i + 1]] : [])).filter((x) => x.length));
 const timeoutMs = Number(args.timeout ?? 120) * 1000;

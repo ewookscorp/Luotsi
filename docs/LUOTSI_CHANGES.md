@@ -1,5 +1,52 @@
 # Luotsi change notices
 
+## 2026-12-22 — download button stability
+
+Updated `website/site.js` to keep already-active download links in place while the release manifest loads. A tap during manifest loading can then reach the existing link instead of a removed element. Pending platform entries still become links only when the manifest marks a verified release ready.
+## 2026-12-22 — Caramel-2 optional in macOS packaging
+
+For Apple-silicon Mac builds without Apple's Metal compiler, the desktop can package without the optional Caramel-2 native voice module. The app already omits unavailable Apple-silicon voice models and falls back to another local speech model; `voice.status` now explains the reduced feature in Settings → Voice. Speech recognition and other voice models remain available. Documented the reduced-feature packaging path in `docs/BUILDING.md`.
+## 2026-12-22 — distinct desktop bot avatars and local computer label
+
+Restored the shape, colour, accessory and animated face renderer in `apps/desktop/src/renderer/src/components/ui/botSolid.ts`. The earlier Luotsi compass override drew the same static icon for every bot and left the existing face animation without nodes. The Luotsi app and bot avatars now use the available character geometry and motion again. In `apps/desktop/src/renderer/src/components/layout/RightPanel.tsx`, the local computer card uses the operating-system-aware label so Windows shows a PC label instead of "This Mac". `packages/chat-core/src/i18n/languages/fi.ts` supplies the Finnish labels on every platform. The avatar markup tests and desktop typecheck passed.
+## 2026-12-22 — launch smoke dependency resolution
+
+Updated `scripts/launch-smoke.mjs` to resolve its WebSocket implementation and client package from the desktop workspace. A filtered frozen install installs these for the desktop but not at the repository root, so the previous root-relative imports stopped the smoke test before it launched Electron. This keeps the test working without adding duplicate root dependencies.
+## 2026-12-22 — mixed-provider bot team guide
+
+Updated the homepage bot-group section to explain that members can use Mistral, OpenAI and Claude separately when the group uses each bot's own model. Added an English step-by-step guide, linked it from the homepage and guide index, and included it in the sitemap and website documentation renderer. Clarified that group turns run sequentially and providers bill users under their own terms.
+
+## 2026-12-22 — bot groups on the homepage
+
+Added an English homepage section that introduces group chats with a lead and role-based bots. The original CSS illustration shows bots handing work to each other in one conversation, with a responsive phone layout and a link to the downloads.
+
+## 2026-12-22 — upright compass eyes
+
+Aligned both eyes vertically at the same height in website/index.html and removed rotation from the floating motion in website/styles.css.
+
+## 2026-12-22 — simplified compass eyes
+
+In website/index.html, replaced the outlined eyes and pupils with two slanted white strokes with rounded ends. The compass still blinks and waves.
+
+## 2026-12-21 — compass mascot face refinement
+
+Removed the smile and cheek marks from the homepage mascot. Reworked the eyes into slightly larger, softly outlined shapes with clear pupils and highlights, keeping the compass silhouette and needle as the main identity.
+
+## 2026-12-21 — primary website domain
+
+
+## 2026-12-21 — compass mascot face
+
+Moved the mascot's eyes and smile onto the compass dial. Replaced the diagonal needle behind the face with separate north and south pointers, so the character reads clearly at desktop and phone sizes.
+
+## 2026-12-21 — animated website mascot
+
+Added a compass character to the English homepage with a gentle float, blink and wave. It uses inline SVG and CSS, needs no external assets, and stops moving when reduced motion is requested. Desktop and phone layouts were visually checked.
+
+## 2026-12-21 — website colour and downloads
+
+Brightened the English website with the compass teal, warm orange accents, stronger section contrast and clearer cards. Updated Windows and Linux x64 links to the verified public 0.1.6 release.
+
 ## 2026-12-21 — Linux x64 preview packaging
 
 Updated the Linux desktop description, Debian synopsis and AppImage launch arguments. The first DEB was repacked with updated metadata and checksums. Excluded the local bridge dependency inventory from distribution builds. Updated the download table and added release notes.

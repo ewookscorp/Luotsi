@@ -1,4 +1,4 @@
-// Finnish for Luotsi, 2026-12-21. Untranslated inherited features explicitly use the English fallback.
+// Modified for Luotsi on 2026-12-22: Finnish local-computer names on each desktop platform. Untranslated inherited features explicitly use the English fallback.
 import type { Dictionary } from '../types';
 
 const fi: Dictionary = {
@@ -14,6 +14,7 @@ const fi: Dictionary = {
   'common.reconnecting': 'Yhdistetään uudelleen…',
   'machine.mac': 'Mac', 'machine.pc': 'PC', 'machine.computer': 'tietokone', 'machine.phone': 'puhelin',
   'machine.thisMac': 'tämä Mac', 'machine.thisPc': 'tämä PC', 'machine.thisComputer': 'tämä tietokone',
+  'app.thisMac': 'Tämä Mac', 'app.thisPc': 'Tämä PC', 'app.thisComputer': 'Tämä tietokone',
   'machine.yourMac': 'oma Macisi', 'machine.yourPc': 'oma PC:si', 'machine.yourComputer': 'oma tietokoneesi',
   'settings.nav.aria': 'Asetusryhmät',
   'settings.search.aria': 'Hae asetuksista',

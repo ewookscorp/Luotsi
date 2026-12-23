@@ -1,4 +1,5 @@
-/* Modified for Luotsi on 2026-12-21: independent branding and local desktop operation; original notices retained. */
+/* Modified for Luotsi on 2026-12-21: independent branding and local desktop operation; original notices retained.
+ * 2026-12-22: show build-specific voice feature notices. */
 // Settings › Voice, for people. One card holds what a person picks: the voice replies are read in (with a sample), how
 // calls talk (Automatic, a live call through Codex, or on this device; a live call's voice where one can be had) and
 // Telegram voice replies. A call's state shows only while it is in the way of what was picked: why a live call can't
@@ -563,6 +564,7 @@ function VoicePage({ v, status, speaksOnly }: { v: VoiceSettings; status: VoiceS
 
   return (
     <div className="space-y-6">
+      {status.notice ? <p role="status" className="text-sm text-muted">{status.notice}</p> : null}
       {voiceRow || !speaksOnly ? (
         <SettingsGroup>
           {voiceRow}

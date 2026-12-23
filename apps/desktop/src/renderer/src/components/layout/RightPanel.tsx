@@ -22,6 +22,7 @@ import { FOLDED_WIDTH, useSidebarFold } from './sidebarFold';
 import { isRailPage } from './railPages';
 import { commandLabel } from '../../lib/keys';
 import { useT } from '../../lib/i18n';
+import { useThisMacLabel } from '../../lib/macName';
 
 /** dev: `?screen=<state>` shows the Computer tab in the browser mock (no remote computer there) */
 const MOCK_SCREEN = import.meta.env.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).has('screen');
@@ -155,6 +156,7 @@ function PanelBox({ section, icon, tone, label, sub, open, onToggle, action, chi
  */
 export function RightPanel() {
   const t = useT();
+  const thisComputer = useThisMacLabel();
   const wantOpen = useStore((s) => s.rightOpen);
   const remote = useCloudLink((s) => s.computer === 'cloud') || MOCK_SCREEN;
   const chosen = useStore((s) => s.rightTab);
@@ -204,7 +206,7 @@ export function RightPanel() {
                 // on an Luotsi computer the screen opens full screen at once; on This Mac, Billing
                 <PanelBox
                   section={t('nav.panel.computer')} icon={Monitor} tone="#4f8cff"
-                  label={remote ? t('nav.panel.box.computer', { name: bot.name }) : t('app.thisMac')}
+                  label={remote ? t('nav.panel.box.computer', { name: bot.name }) : thisComputer}
                   sub={remote ? t(connected ? 'shared.server.online' : 'shared.server.offline') : undefined}
                   open={false}
                   action={remote ? Maximize2 : ChevronRight}
