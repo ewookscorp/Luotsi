@@ -115,7 +115,7 @@ export async function deviceLoginCommand(ctx: CoreCtx, id: string, methodId?: st
     if (!cmd) return null;
     const claude = cmd.env.CLAUDE_CODE_EXECUTABLE;
     if (!claude) return null;
-    if (methodId === 'setup-token') return { command: claude, args: ['setup-token'], env: cmd.env, pty: true, token: true };
+    if (methodId === 'setup-token') return null;
     return { command: claude, args: ['auth', 'login', methodId === 'console-login' ? '--console' : '--claudeai'], env: cmd.env };
   }
   const cmd = await ctx.runtime.authCommand(id, methodId, login);

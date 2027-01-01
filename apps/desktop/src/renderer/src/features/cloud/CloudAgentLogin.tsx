@@ -333,7 +333,6 @@ export function CloudLoginButton({ provider: p, variant, onKeys }: { provider: P
   const keyLogins = p.authMethods.filter((m) => m.vars?.length && !m.vars.some((v) => v.name === CLAUDE_TOKEN_VAR));
   const device = base === 'codex' ? p.authMethods.find((m) => /device/i.test(`${m.id} ${m.name}`)) : undefined;
   const others = [
-    ...(base === 'claude-code' ? [{ label: t('cloud.agents.pasteToken'), onSelect: () => setDialog('claude') }] : []),
     ...keyLogins.map((m) => ({ label: t('cloud.agents.use', { name: m.name }), onSelect: () => onKeys(m) })),
   ];
   const dialogs = (

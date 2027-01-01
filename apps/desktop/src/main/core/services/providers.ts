@@ -342,7 +342,11 @@ export class ProvidersService {
     // Luotsi AI (§6.13): the pass-through's address and the credit token, nothing of the user's keys
     const credit = this.ctx.s.credit?.env(id);
     if (credit) return credit;
-    const keys = this.readKeys(scope)[id];
+    const saved = this.readKeys(scope)[id];
+    // Do not pass previously stored Claude subscription tokens to agents.
+    const keys = saved && providerBase(id) === 'claude-code'
+      ? Object.fromEntries(Object.entries(saved).filter(([name]) => name !== 'CLAUDE_CODE_OAUTH_TOKEN'))
+      : saved;
     // OpenCode also gets its inline config (ModelEndpointsService): Code Mode off, the custom model endpoints, keys included
     const endpoints = providerBase(id) === 'opencode' ? this.ctx.s.endpoints?.openCodeEnv(this.statuses.get(id)?.version) : undefined;
     return endpoints ? { ...keys, ...endpoints } : keys;
@@ -353,6 +357,8 @@ export class ProvidersService {
    * selected with `authenticate`, an `env_var` one is tried in a short session. Values only ever go to the agent.
    */
   async setKeys(id: string, methodId: string, values: Record<string, string>, scope = ''): Promise<{ ok: boolean; message?: string }> {
+    if (providerBase(id) === 'claude-code' && (methodId === 'claude-token' || 'CLAUDE_CODE_OAUTH_TOKEN' in values))
+      throw new RpcError('invalid_params', 'Claude subscription tokens cannot be stored in Luotsi. Sign in through Claude Code or use an API key.');
     const spec = this.ctx.runtime.getProviders().find((s) => s.id === id);
     if (!spec) throw notFound('Provider', id);
     if (!this.statuses.get(id)?.authMethods.length) await this.probe(id);

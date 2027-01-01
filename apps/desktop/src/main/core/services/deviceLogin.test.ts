@@ -119,7 +119,7 @@ describe('DeviceLoginService', () => {
 
   const providerId = () => core.services.providers.list()[0]!.id;
 
-  it('runs the login, shows the link and code, takes the pasted code and finishes', async () => {
+  it('rejects attempts to store a Claude subscription token', async () => {
     const id = providerId();
     const svc = core.services.deviceLogin;
     expect(svc.status(id)).toBeNull();
@@ -132,10 +132,9 @@ describe('DeviceLoginService', () => {
     const after = await svc.code(id, 'good');
     expect(after.prompt).toBeUndefined();
     await until(() => svc.status(id)?.state === 'done' || svc.status(id)?.state === 'failed');
-    expect(svc.status(id)).toMatchObject({ state: 'done', message: expect.stringMatching(/signed in/) });
-    // Claude Code's `setup-token` saves nothing itself: the token it printed is now its key login
-    expect(core.services.providers.list().find((p) => p.id === id)?.keysSaved).toContain('CLAUDE_CODE_OAUTH_TOKEN');
-    expect(events.map((e) => e.state)).toEqual(expect.arrayContaining(['waiting', 'done']));
+    expect(svc.status(id)).toMatchObject({ state: 'failed', message: expect.stringContaining('cannot be stored') });
+    expect(core.services.providers.list().find((p) => p.id === id)?.keysSaved).not.toContain('CLAUDE_CODE_OAUTH_TOKEN');
+    expect(events.map((e) => e.state)).toEqual(expect.arrayContaining(['waiting', 'failed']));
     await expect(svc.code(id, 'late')).rejects.toMatchObject({ code: 'invalid_state' });
   });
 

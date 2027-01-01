@@ -206,14 +206,14 @@ describe('logins every built-in agent offers', () => {
   it('always lists Claude Code’s subscription login first, whatever its handshake advertised', () => {
     // what the user saw: no handshake logins, only the key logins
     expect(withBuiltinLogins('claude-code', []).map((m) => [m.id, m.name])).toEqual([
-      ['claude-ai-login', 'Claude subscription'], ['claude-token', 'Paste a token'], ['anthropic-api-key', 'API key'],
+      ['claude-ai-login', 'Claude subscription'], ['anthropic-api-key', 'API key'],
     ]);
     // advertised by the adapter (with its own name): one entry, ours, first; the adapter's others kept after it
     const advertised = [
       { id: 'console-login', name: 'Anthropic Console', kind: 'terminal' as const },
       { id: 'claude-ai-login', name: 'Claude Subscription', kind: 'terminal' as const },
     ];
-    expect(ids(withBuiltinLogins('claude-code', advertised))).toEqual(['claude-ai-login', 'console-login', 'claude-token', 'anthropic-api-key']);
+    expect(ids(withBuiltinLogins('claude-code', advertised))).toEqual(['claude-ai-login', 'console-login', 'anthropic-api-key']);
     expect(ids(withBuiltinLogins('claude-code@work', []))[0]).toBe('claude-ai-login');
     expect(ids(emptyStatus(BUILTIN_PROVIDERS[0]!).authMethods)[0]).toBe('claude-ai-login');
   });

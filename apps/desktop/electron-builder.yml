@@ -38,6 +38,8 @@ extraResources:
     to: legal/NOTICE
   - from: ../../THIRD_PARTY_NOTICES.md
     to: legal/THIRD_PARTY_NOTICES.md
+  - from: ../../docs/MPL_SOURCES.md
+    to: legal/MPL_SOURCES.md
   - from: ../../docs/LUOTSI_CHANGES.md
     to: legal/LUOTSI_CHANGES.md
   - from: ../../packages/mcp-bridge/dist/bridge.mjs

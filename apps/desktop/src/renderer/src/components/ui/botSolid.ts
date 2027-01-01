@@ -20,8 +20,8 @@
  * instead, with no face.
  */
 import {
-  BOT_DOTS, BOT_FACE_REST, botBoxPath, botFace, botFaceGeo, botRingAttrs, botSkinDefs, botSkinSvg, botSmilePath, botWearSvg,
-  type BotAvatarLook, type BotFaceNodes, type BotFacePose, type BotFaceView, type BotFinish,
+  BOT_DOTS, botSkinDefs, botSkinSvg, botWearSvg,
+  type BotAvatarLook, type BotFaceNodes, type BotFacePose, type BotFinish,
 } from '@appubot/chat-core';
 
 const n = (v: number) => String(+v.toFixed(3));
@@ -30,16 +30,6 @@ const attr = (v: string) => v.replace(/[&"<>']/g, (c) => '&#' + c.charCodeAt(0) 
 /** A round dot, its middle at (x, y). */
 const disc = (cls: string, x: number, y: number, r: number, fill: string, extra = '') =>
   '<span class="' + cls + '" style="left:' + n(x - r) + 'px;top:' + n(y - r) + 'px;width:' + n(2 * r) + 'px;height:' + n(2 * r) + 'px;background:' + attr(fill) + extra + '"></span>';
-
-/** The face's drawing: each eye and each happy eye's arc (on a light body, ringed in a deeper tone of it), as botFace puts them. */
-function faceSvg(look: BotAvatarLook, view: BotFaceView): string {
-  const ring = look.ring;
-  const eyes = view.eyes.map((e) => '<path class="ab-bot-eye" d="' + botBoxPath(e) + '" fill="' + attr(look.eye) + '"' + botRingAttrs(look) + ' opacity="' + n(view.open) + '"/>').join('');
-  const arc = (cls: string, s: BotFaceView['smiles'][number], paint: string, w: number) => '<path class="' + cls + '" d="' + botSmilePath(s) + '" fill="none" ' + paint + ' stroke-width="' + n(w) + '" stroke-linecap="round" opacity="' + n(s.o) + '"/>';
-  const rings = ring ? view.smiles.map((s) => arc('ab-bot-ring', s, 'stroke="' + attr(ring.color) + '" stroke-opacity="' + ring.opacity + '"', s.w + ring.width)).join('') : '';
-  const smiles = view.smiles.map((s) => arc('ab-bot-smile', s, 'stroke="' + attr(look.eye) + '"', s.w)).join('');
-  return '<g class="ab-bot-look"' + (ring ? ' data-ring="' + n(ring.width) + '"' : '') + '>' + eyes + rings + smiles + '</g>';
-}
 
 const svg = (cls: string, inner: string) => '<svg class="ab-bot-svg ' + cls + '" viewBox="0 0 100 100" width="100" height="100" overflow="visible" aria-hidden="true">' + inner + '</svg>';
 
@@ -58,14 +48,13 @@ export function botSolidHtml(o: { look: BotAvatarLook; middle: number; id: strin
   if (o.photo) {
     shape = '<span class="ab-bot-shape"><span class="ab-bot-photo"><img src="' + attr(o.photo) + '" alt="" draggable="false"></span></span>';
   } else {
-    const view = botFace(botFaceGeo(look), o.pose ?? BOT_FACE_REST);
     const cut = (cid: string, d: string) => '<clipPath id="' + cid + '"><path d="' + attr(d) + '"/></clipPath>';
     const parts = (look.parts?.parts ?? []).map((p, i) => '<span class="ab-bot-part ab-bot-part-' + p.name + '" style="transform-origin:' + n(p.x) + 'px ' + n(p.y) + 'px">'
       + svg('ab-bot-skin', '<defs>' + cut(id + '-p' + i, p.d) + '</defs>' + botSkinSvg(look, id, finish, { d: p.d, clip: id + '-p' + i })) + '</span>').join('');
     const hull = look.parts ? look.parts.hull : look.body;
     const wear = look.wear;
     const front = wear?.front.length ? svg('ab-bot-front', botWearSvg(wear.front, id + '-f', finish)) : '';
-    const face = svg('ab-bot-face', '<g clip-path="url(#' + id + ')">' + faceSvg(look, view) + '</g>');
+    const face = svg('ab-bot-face', '<g clip-path="url(#' + id + ')"><circle cx="50" cy="50" r="22" fill="none" stroke="white" stroke-width="2.5" opacity=".8"/><path d="M66 31 55 55 33 68 45 45Z" fill="white"/><path d="M66 31 55 55 45 45Z" fill="#163a4a"/><circle cx="50" cy="50" r="3" fill="#163a4a"/></g>');
     shape = '<span class="ab-bot-shape" data-finish="' + finish + '">'
       + (wear?.back.length ? svg('ab-bot-back', botWearSvg(wear.back, id + '-k', finish)) : '')
       + parts

@@ -31,7 +31,6 @@ import { useApprovalsOnScreen } from '../chat/approvalsOnScreen';
 import { HEADER_GROUND, HEADER_H, HEADER_INK, HEADER_W, drawFallbackHeader, headerPicture } from './headerArt';
 import { RELEASES } from './releases';
 import { tn, useT } from '../../lib/i18n';
-import rebrandFilm from './media/rebrand.mp4';
 
 const SEEN_KEY = 'appubot.whatsNewSeen';
 export const ALL_RELEASES_URL = siteUrl('/releases');
@@ -191,7 +190,7 @@ const ICONS: Record<ReleaseIcon, IconComponent> = {
  * shown only once that version is installed: notes are written ahead of their release, and an app before it shows
  * that release's stand-in (dev builds and the mocks show it).
  */
-const FILMS: Readonly<Record<string, string>> = { '2026.1218.2': rebrandFilm };
+const FILMS: Readonly<Record<string, string>> = {};
 export const releaseFilm = (version: string): string | undefined => {
   const film = FILMS[version];
   return film && (PREVIEW || import.meta.env.DEV || compareVersions(installed(), version) >= 0) ? film : undefined;

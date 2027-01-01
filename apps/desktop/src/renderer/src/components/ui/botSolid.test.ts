@@ -4,20 +4,18 @@
  * it wears behind and in front, the smile for AppuBot itself, a picture drawn round with no face.
  */
 import { describe, expect, it } from 'vitest';
-import { BOT_FACE_REST, botAvatarLook, botBoxPath, botFace, botFaceGeo } from '@appubot/chat-core';
+import { botAvatarLook } from '@appubot/chat-core';
 import { botSolidHtml, faceNodes } from './botSolid';
 
 describe('the avatar markup', () => {
-  it('wears one face on every figure: an eye on each side and its smile, cut to the body', () => {
+  it('draws a compass inside every bot shape', () => {
     for (const shape of ['circle', 'drop', 'hex', 'triangle'] as const) {
       const look = botAvatarLook(shape, '#FF7A1F');
       const html = botSolidHtml({ look, middle: 50, id: 'c1' });
-      expect(html.match(/class="ab-bot-eye"/g), shape).toHaveLength(2);
-      expect(html.match(/class="ab-bot-smile"/g), shape).toHaveLength(2);
+      expect(html).toContain('M66 31 55 55 33 68 45 45Z');
+      expect(html).not.toContain('ab-bot-eye');
       expect(html).toContain('<clipPath id="c1">');
       expect(html).toContain('clip-path="url(#c1)"');
-      // facing you, the flat drawing
-      expect(html).toContain('d="' + botBoxPath(botFace(botFaceGeo(look), BOT_FACE_REST).eyes[0]) + '"');
       expect(html).not.toContain('<img');
       expect(html).not.toContain('filter=');
       expect(html).not.toMatch(/preserve-3d|perspective|rotateY/);
@@ -29,13 +27,6 @@ describe('the avatar markup', () => {
     expect(botSolidHtml({ look, middle: 50, id: 'c', finish: 'plain' })).not.toContain('filter=');
     expect(botSolidHtml({ look, middle: 50, id: 'c', finish: 'soft' })).toContain('filter="url(#ab-bot-soft)"');
     expect(botSolidHtml({ look, middle: 50, id: 'c', finish: 'fuzz' })).toContain('filter="url(#ab-bot-fuzz)"');
-  });
-
-  it('rings the eyes and the happy eyes on a light body', () => {
-    const html = botSolidHtml({ look: botAvatarLook('circle', '#F4DFC8'), middle: 50, id: 'c' });
-    expect(html.match(/class="ab-bot-eye"[^>]*paint-order="stroke"/g)).toHaveLength(2);
-    expect(html.match(/class="ab-bot-ring"/g)).toHaveLength(2);
-    expect(botSolidHtml({ look: botAvatarLook('circle', '#2E8EFF'), middle: 50, id: 'c' })).not.toContain('ab-bot-ring');
   });
 
   it('draws what it wears behind the body and in front, glasses over the eyes', () => {
@@ -55,22 +46,12 @@ describe('the avatar markup', () => {
     expect(html.indexOf('ab-bot-part')).toBeLessThan(html.indexOf('ab-bot-hull'));
   });
 
-  it('finds the face to move, and none on a picture', () => {
-    const doc = new DOMParser().parseFromString('<div>' + botSolidHtml({ look: botAvatarLook('circle', '#F4DFC8'), middle: 50, id: 'c' }) + '</div>', 'text/html');
-    const nodes = faceNodes(doc.body)!;
-    expect(nodes.eyes).toHaveLength(2);
-    expect(nodes.smiles).toHaveLength(2);
-    expect(nodes.rings).toHaveLength(2);
-    expect(nodes.ring).toBeGreaterThan(0);
-    const photo = new DOMParser().parseFromString('<div>' + botSolidHtml({ look: botAvatarLook('circle', '#F4DFC8'), middle: 50, id: 'c', photo: 'data:image/jpeg;base64,AAAA' }) + '</div>', 'text/html');
+  it('keeps animated face nodes absent for the compass and photos', () => {
+    const look = botAvatarLook('circle', '#F4DFC8');
+    const doc = new DOMParser().parseFromString('<div>' + botSolidHtml({ look, middle: 50, id: 'c' }) + '</div>', 'text/html');
+    expect(faceNodes(doc.body)).toBeNull();
+    const photo = new DOMParser().parseFromString('<div>' + botSolidHtml({ look, middle: 50, id: 'c', photo: 'data:image/jpeg;base64,AAAA' }) + '</div>', 'text/html');
     expect(faceNodes(photo.body)).toBeNull();
-  });
-
-  it('closes the eyes in a smile for AppuBot itself', () => {
-    const look = botAvatarLook('circle', '#FF7A1F');
-    const html = botSolidHtml({ look, middle: 50, id: 'c', pose: { ...BOT_FACE_REST, happy: 1 } });
-    expect(html.match(/class="ab-bot-eye"[^>]*opacity="0"/g)).toHaveLength(2);
-    expect(html.match(/class="ab-bot-smile"[^>]*opacity="1"/g)).toHaveLength(2);
   });
 
   it('draws a picture round, with no face over it', () => {

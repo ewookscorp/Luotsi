@@ -385,7 +385,6 @@ export function withLogin(st: ProviderStatus, login: Login | undefined, canLogOu
 export function builtinKeyLogins(providerId: string): ProviderStatus['authMethods'] {
   if (providerBase(providerId) !== 'claude-code') return [];
   return [
-    { id: 'claude-token', name: 'Paste a token', description: 'Run `claude setup-token` on any computer and paste what it prints (a Claude subscription).', kind: 'env_var', vars: [{ name: 'CLAUDE_CODE_OAUTH_TOKEN', label: 'Claude Code token', secret: true, optional: false }], link: 'https://docs.claude.com/en/docs/claude-code/setup' },
     { id: 'anthropic-api-key', name: 'API key', description: 'An Anthropic Console key (API usage billing).', kind: 'env_var', vars: [{ name: 'ANTHROPIC_API_KEY', label: 'Anthropic API key', secret: true, optional: false }], link: 'https://console.anthropic.com/settings/keys' },
   ];
 }
@@ -429,7 +428,10 @@ export function builtinLogins(providerId: string): ProviderStatus['authMethods']
  */
 export function withBuiltinLogins(providerId: string, methods: ProviderStatus['authMethods']): ProviderStatus['authMethods'] {
   const account = builtinAccountLogin(providerId);
-  const own = account ? methods.filter((m) => m.id !== account.id) : methods;
+  const available = providerBase(providerId) === 'claude-code'
+    ? methods.filter((m) => m.id !== 'claude-token' && m.id !== 'setup-token' && !m.vars?.some((v) => v.name === 'CLAUDE_CODE_OAUTH_TOKEN'))
+    : methods;
+  const own = account ? available.filter((m) => m.id !== account.id) : available;
   const keys = builtinLogins(providerId).filter((k) => k.id !== account?.id && !own.some((m) => m.id === k.id));
   return [...(account ? [account] : []), ...own, ...keys];
 }
