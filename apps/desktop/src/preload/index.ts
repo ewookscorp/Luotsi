@@ -3,6 +3,8 @@ import type { AppuBotDesktopApi, GlanceShape } from './api';
 
 const api: AppuBotDesktopApi = {
   // Modified for Luotsi: local Autopilot controls.
+  // Modified for Luotsi: check public release metadata without downloading installers.
+  checkLuotsi: previews => ipcRenderer.invoke('luotsi:checkRelease', previews),
   mailbox: action => ipcRenderer.invoke('luotsi:mailbox',action),
   brief: (id,action) => ipcRenderer.invoke('luotsi:brief',id,action),
   autopilot: (id, action, at, task) => ipcRenderer.invoke('luotsi:autopilot', id, action, at, task),

@@ -16,7 +16,7 @@ import { reloadEndpoints, useEndpoints } from './endpoints';
 import { AddMark } from './providerLogos';
 import { buildAddCatalog, isAdded, isUnavailable, searchAdd, type AddItem, type AgentWay, type Way } from './addCatalog';
 import type { Registry } from './RegistryCatalog';
-import { machineParams, t, tn, useT } from '../../lib/i18n';
+import { machineParams, t, tn, useLocale, useT } from '../../lib/i18n';
 
 /*
  * Settings › Agents › Add: one searchable list of every agent and model provider (`addCatalog.ts`), each row a brand
@@ -159,6 +159,7 @@ const API_LABEL: Record<EndpointApi, string> = { chat: 'OpenAI', responses: 'Ope
  */
 function EndpointForm({ type, preset, edit, onDone, actions }: { type: EndpointKind; preset?: ProviderPreset; edit?: ModelEndpoint; onDone: () => void; actions: Actions }) {
   const tr = useT();
+  const locale = useLocale();
   const local = !preset && type !== 'openai';
   const own = !preset && type === 'openai';
   const start = ENDPOINT_PRESETS[type];
@@ -262,6 +263,9 @@ function EndpointForm({ type, preset, edit, onDone, actions }: { type: EndpointK
   return (
     <form id={actions.formId} className="flex flex-col gap-3.5" onSubmit={(e) => { e.preventDefault(); void (found && (!noList || checked || edit) ? save() : probe()); }}>
       {preset?.note ? <p className="text-ui text-warning">{tr(NOTE_KEY[preset.note])}</p> : null}
+      {preset?.id === 'foundry-claude' ? <p className="text-ui text-fg-2">{locale === 'fi'
+        ? 'Anna Foundry-resurssin nimi ja sen API-avain. Kirjoita kohtaan Lisää malli nimellä käyttöönoton nimi Foundryn näkymästä View deployments. Nimi voi poiketa mallin nimestä. Yhteys käyttää Clauden Messages-rajapintaa.'
+        : 'Enter the Foundry resource name and its API key. Under Add a model by its name, enter the deployment name from Foundry → View deployments. It can differ from the model name. This connection uses the Claude Messages API.'}</p> : null}
       {own ? (
         <Field label={tr('agents.custom.name')} hint={tr('agents.custom.nameHint')}>
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={tr('agents.custom.namePlaceholder')} maxLength={40} autoFocus />
@@ -271,7 +275,7 @@ function EndpointForm({ type, preset, edit, onDone, actions }: { type: EndpointK
         <SettingsSegmented label={tr('agents.add.api')} value={api} onChange={(v) => { setApi(v); setFound(edit ? found : null); }} options={apis.map((a) => ({ value: a, label: API_LABEL[a] }))} />
       ) : null}
       {preset ? (preset.fields ?? []).map((f) => (
-        <Field key={f.id} label={FIELD_KEY[f.id] ? tr(FIELD_KEY[f.id]!) : f.label}>
+        <Field key={f.id} label={f.id === 'resource' && locale === 'fi' ? 'Foundry-resurssin nimi' : FIELD_KEY[f.id] ? tr(FIELD_KEY[f.id]!) : f.label}>
           <Input value={fields[f.id] ?? ''} onChange={(e) => setFields((v) => ({ ...v, [f.id]: e.target.value }))} placeholder={f.placeholder ?? f.default ?? ''} spellCheck={false} className="font-mono text-copy" />
         </Field>
       )) : (

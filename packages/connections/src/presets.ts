@@ -49,6 +49,12 @@ export interface ProviderPreset {
 export const PROVIDER_PRESETS: readonly ProviderPreset[] = [
   { id: 'mistral', name: 'Mistral', kind: 'key', apis: { chat: 'https://api.mistral.ai/v1' }, defaultApi: 'chat', models: 'list', keyUrl: 'https://console.mistral.ai' },
   { id: 'anthropic', name: 'Anthropic', kind: 'key', apis: { anthropic: 'https://api.anthropic.com/v1' }, defaultApi: 'anthropic', auth: 'x-api-key', models: 'list', keyUrl: 'https://console.anthropic.com/settings/keys' },
+  {
+    id: 'foundry-claude', name: 'Microsoft Foundry · Claude', kind: 'key',
+    apis: { anthropic: 'https://{resource}.services.ai.azure.com/anthropic/v1' }, defaultApi: 'anthropic', auth: 'x-api-key',
+    fields: [{ id: 'resource', label: 'Foundry resource name', placeholder: 'my-foundry-resource' }],
+    models: 'none', keyUrl: 'https://ai.azure.com',
+  },
   { id: 'openai', name: 'OpenAI', kind: 'key', apis: { responses: 'https://api.openai.com/v1', chat: 'https://api.openai.com/v1' }, defaultApi: 'responses', models: 'list', keyUrl: 'https://platform.openai.com/api-keys' },
   { id: 'openrouter', name: 'OpenRouter', kind: 'key', apis: { chat: 'https://openrouter.ai/api/v1' }, defaultApi: 'chat', models: 'list', keyUrl: 'https://openrouter.ai/settings/keys' },
   { id: 'google', name: 'Google Gemini', kind: 'key', apis: { chat: 'https://generativelanguage.googleapis.com/v1beta/openai' }, defaultApi: 'chat', models: 'list', modelPrefix: 'models/', keyUrl: 'https://aistudio.google.com/apikey' },

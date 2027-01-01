@@ -1,4 +1,4 @@
-// Modified for Luotsi on 2026-12-22: Finnish local-computer names on each desktop platform. Untranslated inherited features explicitly use the English fallback.
+// Modified for Luotsi on 2026-12-22: Finnish local-computer names on each desktop platform. Untranslated inherited features explicitly use the English fallback. The bot settings page names models and providers for discoverability.
 import type { Dictionary } from '../types';
 
 const fi: Dictionary = {
@@ -87,7 +87,7 @@ const fi: Dictionary = {
   'settings.search.results': 'Asetushaun tulokset',
   'settings.needsAttention': 'vaatii huomiota',
   'settings.page.connections': 'Yhteydet',
-  'settings.page.bots': 'Botit',
+  'settings.page.bots': 'Mallit ja palveluntarjoajat',
   'settings.page.data': 'Tiedot',
   'settings.page.notifications': 'Ilmoitukset',
   'settings.page.notifications.desc': 'Työpöytäilmoitukset ja hälytykset.',

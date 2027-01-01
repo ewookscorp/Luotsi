@@ -2,6 +2,18 @@
 
 Release source archives contain the application code and notices for each published version. Website sources and internal development documentation are excluded.
 
+## Unreleased — Microsoft Foundry Claude connection
+
+Added a dedicated Claude on Microsoft Foundry model provider. It builds the Anthropic Messages URL from the user's Foundry resource name, accepts the user's deployment name, and checks the deployment with the Foundry API key. The connection uses `x-api-key` without an extra bearer header. The add dialog explains the difference between the deployment name, the Azure OpenAI endpoint and the Foundry project endpoint. No resource name, key or model is preconfigured. Focused protocol and desktop tests cover URL, authentication, deployment selection and OpenCode configuration. Live use requires a user's deployed model and key and has not been verified by this change.
+
+## Luotsi 0.1.14 - release notifications
+
+The desktop IPC and preload bridge expose a read-only check of public Luotsi releases on GitHub. App.tsx and About.tsx show optional startup and daily notices, manual checks and local release channel preferences. Installation remains manual. Version metadata updated in both package manifests.
+
+## Luotsi 0.1.14 - Finnish model settings navigation
+
+The Finnish settings page for adding model services is named Mallit ja palveluntarjoajat. Its sidebar label wraps to remain readable at the existing width. Bot-specific settings remain in their own section below.
+
 ## 2027-01-01 — approval server label
 
 Approval details now display the built-in MCP server as Luotsi instead of exposing its inherited internal `appubot` identifier. Tool routing, saved approvals and external server names are unchanged. A regression covers the built-in and an external server.

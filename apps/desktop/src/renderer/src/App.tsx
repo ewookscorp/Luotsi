@@ -1,3 +1,5 @@
+// Modified for Luotsi: optional release notifications.
+import { UpdateNotice } from './features/settings/LuotsiUpdates';
 /* Modified for Luotsi on 2026-12-21: local desktop bootstrap without vendor cloud or account gates. */
 import { lazy, Suspense, useEffect } from 'react';
 import { MotionConfig } from 'motion/react';
@@ -47,6 +49,7 @@ export default function App() {
   return <MotionConfig reducedMotion="user">
     {!hydrated ? <Splash error={error} /> : onboarded ? <MainLayout /> : <Suspense fallback={<Splash error={error} />}><Onboarding /></Suspense>}
     {hydrated ? <ModalHost /> : null}
+    {hydrated && onboarded && !isSideView() && native().checkLuotsi && <UpdateNotice />}
     <Toaster /><ContextMenuHost /><ConnectionOverlay />
   </MotionConfig>;
 }

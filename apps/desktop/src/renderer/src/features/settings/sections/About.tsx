@@ -1,3 +1,5 @@
+// Modified for Luotsi: optional release notifications.
+import { UpdateSettings } from '../LuotsiUpdates';
 import { luotsiText as copy } from '../../../lib/luotsiText';
 /* Modified for Luotsi on 2026-12-21: independent branding and local desktop operation; original notices retained. */
 import { useState } from 'react';
@@ -15,7 +17,7 @@ export function AboutSection() {
     <div className="flex items-center gap-4 p-5"><Logo size={48} /><div><h3 className="text-lg font-semibold">Luotsi</h3><p className="selectable text-note text-muted">{version}</p></div></div>
     <SettingRow title={copy("Independent desktop assistant", "Itsenäinen työpöytäavustaja")} description={copy("Your models and files, on your computer. Updates are installed manually from Luotsi releases.", "Omat mallit ja tiedostot omalla koneellasi. Luotsin päivitykset asennetaan käsin.")} />
     <SettingRow title={copy("Project", "Projekti")}><Button variant="outline" onClick={() => void native().openExternal(PROJECT_URL)}>GitHub</Button></SettingRow>
-  </SettingsCard></div>;
+  </SettingsCard><UpdateSettings /></div>;
 }
 export function AboutCredits() {
   const t = useT();

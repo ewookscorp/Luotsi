@@ -1,5 +1,7 @@
 /* Modified for Luotsi on 2026-12-21: independent branding and local desktop operation; original notices retained. */
 import { isRetiredServiceUrl } from '@appubot/protocol';
+// Modified for Luotsi: read-only desktop release checks.
+import { checkLuotsi } from './luotsiUpdates';
 import { Autopilot } from './autopilot';
 import { Mailboxes } from './mailboxes';
 import { Briefs } from './briefs';
@@ -143,6 +145,10 @@ export function registerIpc(core: Core): void {
     const state = pilot.view(id);
     return !!core.ctx.s.bots.get(id) && !state.paused && state.mode !== 'off';
   }, () => getLocale() === 'fi', mailboxes);
+  ipcMain.handle('luotsi:checkRelease', (e, previews: boolean) => {
+    if (e.sender !== mainWindow()?.webContents || e.senderFrame !== e.sender.mainFrame || typeof previews !== 'boolean') throw Error('Unavailable');
+    return checkLuotsi(app.getVersion(), previews);
+  });
   ipcMain.handle('luotsi:mailbox', (e,action:unknown) => {
     const win=mainWindow();
     if (!win || e.sender!==win.webContents || e.senderFrame!==e.sender.mainFrame) throw Error('Unavailable');

@@ -1,4 +1,6 @@
 // Modified for Luotsi: local Autopilot controls.
+// Modified for Luotsi: manual downloads and release notifications.
+export type LuotsiRelease = { version: string; file: string; preview: boolean; pending?: false } | { pending: true };
 export type MailAccount = { session:string; email:string; imap:string; smtp:string; imapPort:number|null; port:465|587|null };
 export type MailAction = 'list' | ({type:'add';password:string} & Omit<MailAccount,'session'>)
   | {type:'verifySmtp';session:string}
@@ -89,6 +91,7 @@ export interface AppuBotDesktopApi {
    * `load` reads that back (null when there is none); `clear` forgets it. Absent from an older main process.
    */
   chatPicture?(req: { op: 'pick' | 'load' } | { op: 'save'; bytes: Uint8Array } | { op: 'clear' }): Promise<Uint8Array | boolean | null>;
+  checkLuotsi?(previews: boolean): Promise<LuotsiRelease | null>;
   mailbox?(action:MailAction):Promise<MailView>;
   brief?(id:string,action:BriefAction):Promise<BriefView>;
   autopilot?(id: string, action: PilotAction | 'forgetTask', at?: number, task?: string): Promise<PilotView>;

@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { createCore, type Core } from '../app';
 import { FakeRuntime } from '../testing/fakeRuntime';
 import { silentLogger } from '../util';
-import { cleanBaseUrl, modelIds, openCodeConfig, providerKeyFor } from './modelEndpoints';
+import { cleanBaseUrl, connectionOf, modelIds, openCodeConfig, providerKeyFor } from './modelEndpoints';
 
 let root: string;
 const cores: Core[] = [];
@@ -82,12 +82,16 @@ describe('model endpoint helpers', () => {
       { ...base, id: 'b', name: 'OpenAI', baseUrl: 'https://api.openai.com/v1', providerKey: 'openai-custom', preset: 'openai', api: 'responses' },
       { ...base, id: 'ep_go', name: 'OpenCode Go', baseUrl: 'https://opencode.ai/zen/go/v1', providerKey: 'opencode-go', preset: 'opencode-go' },
       { ...base, id: 'd', name: 'Anthropic', baseUrl: 'https://api.anthropic.com/v1', providerKey: 'anthropic-custom', preset: 'anthropic', api: 'anthropic' },
+      { ...base, id: 'f', name: 'Foundry Claude', baseUrl: 'https://resource.services.ai.azure.com/anthropic/v1', providerKey: 'foundry-claude', preset: 'foundry-claude', api: 'anthropic' },
     ]));
     expect(config.provider.zai).toMatchObject({ npm: '@ai-sdk/anthropic', options: { baseURL: 'https://api.z.ai/api/anthropic/v1', apiKey: 'k', headers: { authorization: 'Bearer k' } } });
     expect(config.provider['openai-custom']).toMatchObject({ npm: '@ai-sdk/openai', options: { baseURL: 'https://api.openai.com/v1', apiKey: 'k' } });
     expect(config.provider['openai-custom'].options.headers).toBeUndefined();
     expect(config.provider['opencode-go']).toMatchObject({ npm: '@ai-sdk/openai-compatible', options: { headers: { 'x-opencode-session': 'ep_go' } } });
     expect(config.provider['anthropic-custom'].options.headers).toBeUndefined();
+    expect(config.provider['foundry-claude']).toMatchObject({ npm: '@ai-sdk/anthropic', options: { baseURL: 'https://resource.services.ai.azure.com/anthropic/v1', apiKey: 'k' } });
+    expect(config.provider['foundry-claude'].options.headers).toBeUndefined();
+    expect(connectionOf({ id: 'f', baseUrl: 'https://resource.services.ai.azure.com/anthropic/v1', apiKey: 'k', api: 'anthropic', preset: 'foundry-claude' }).auth).toBe('x-api-key');
     expect(providerKeyFor({ kind: 'openai', name: 'Anything', preset: 'zai' }, new Set())).toBe('zai-custom');
     expect(providerKeyFor({ kind: 'openai', name: 'Anything', preset: 'ramp' }, new Set())).toBe('ramp');
   });

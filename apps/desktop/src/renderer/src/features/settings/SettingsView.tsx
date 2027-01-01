@@ -120,11 +120,11 @@ function SettingsNav({ query, setQuery, input, onSearchKey }: {
                 <button
                   type="button"
                   aria-current={on ? 'page' : undefined}
-                  className={cn(NAV_ROW, on ? NAV_ROW_ACTIVE : NAV_ROW_IDLE)}
+                  className={cn(NAV_ROW, p.id === 'bots' && 'h-auto min-h-8 py-1', on ? NAV_ROW_ACTIVE : NAV_ROW_IDLE)}
                   onClick={() => { setQuery(''); ui.openSettings(p.id); }}
                 >
                   <Icon icon={p.icon} size={16} className="shrink-0" />
-                  <span className="truncate">{p.label}</span>
+                  <span className={cn(p.id === 'bots' ? 'min-w-0 whitespace-normal break-words' : 'truncate')}>{p.label}</span>
                   {dot ? <span aria-label={t('settings.needsAttention')} className="ms-auto size-1.5 shrink-0 rounded-full bg-attention" /> : null}
                 </button>
               </li>

@@ -183,6 +183,23 @@ describe('model lists', () => {
     expect(res).toEqual({ ok: true, models: ['openai.gpt-oss-120b-1:0'] });
     expect(seen[0]!.body).toMatchObject({ model: 'openai.gpt-oss-120b-1:0', max_tokens: 16 });
   });
+
+  it('checks a Foundry Claude deployment through Messages with its deployment name', async () => {
+    const preset = providerPreset('foundry-claude')!;
+    const address = presetBaseUrl(preset, 'anthropic', { resource: 'my-foundry' });
+    expect(address).toEqual({ ok: true, baseUrl: 'https://my-foundry.services.ai.azure.com/anthropic/v1' });
+    const { fetch, seen } = fakeFetch(() => sse([
+      { type: 'message_start', message: { usage: { input_tokens: 1 } } },
+      { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'OK' } },
+      { type: 'message_stop' },
+    ], true));
+    const res = await checkConnection(preset, { api: 'anthropic', baseUrl: (address as { baseUrl: string }).baseUrl, apiKey: 'key', auth: preset.auth }, { fetch, model: 'my-claude-deployment' });
+    expect(res).toEqual({ ok: true, models: ['my-claude-deployment'] });
+    expect(seen[0]).toMatchObject({ url: 'https://my-foundry.services.ai.azure.com/anthropic/v1/messages', method: 'POST' });
+    expect(seen[0]!.headers).toMatchObject({ 'x-api-key': 'key', 'anthropic-version': '2023-06-01' });
+    expect(seen[0]!.headers.authorization).toBeUndefined();
+    expect(seen[0]!.body).toMatchObject({ model: 'my-claude-deployment' });
+  });
 });
 
 describe('presets', () => {

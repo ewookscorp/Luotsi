@@ -97,8 +97,9 @@ const OPENCODE_SDK: Record<ApiStyle, string> = { chat: '@ai-sdk/openai-compatibl
 
 /** A saved endpoint as a connection: its shape, address, key, and the session header its provider asks for. */
 export function connectionOf(e: Pick<StoredEndpoint, 'id' | 'baseUrl' | 'apiKey' | 'api' | 'preset'>): Connection {
-  const session = providerPreset(e.preset)?.sessionHeader;
-  return { api: e.api ?? 'chat', baseUrl: e.baseUrl, ...(e.apiKey ? { apiKey: e.apiKey } : {}), ...(session ? { headers: { [session]: e.id } } : {}) };
+  const preset = providerPreset(e.preset);
+  const session = preset?.sessionHeader;
+  return { api: e.api ?? 'chat', baseUrl: e.baseUrl, ...(e.apiKey ? { apiKey: e.apiKey } : {}), ...(preset?.auth ? { auth: preset.auth } : {}), ...(session ? { headers: { [session]: e.id } } : {}) };
 }
 
 /** The address to use: a provider's own (from its fields) when it is one, else the one typed in, cleaned. */
