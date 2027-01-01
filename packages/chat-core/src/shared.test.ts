@@ -1,3 +1,4 @@
+/* Modified for Luotsi: changes from the original version. */
 import { describe, expect, it } from 'vitest';
 import type { Bot, Message, PermissionRequest, Thread } from '@appubot/protocol';
 import { hasPlaceholderName, newBotName, openQuestion } from './threads';

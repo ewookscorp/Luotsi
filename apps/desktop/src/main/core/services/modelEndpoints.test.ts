@@ -1,3 +1,4 @@
+/* Modified for Luotsi: changes from the original version. */
 /**
  * Custom models: model servers handed to OpenCode as providers of its own. The server is asked for its models, the
  * endpoint (and its key) is kept in a file only this user reads, and OpenCode gets them in its inline config.

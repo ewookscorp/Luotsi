@@ -1,3 +1,4 @@
+/* Modified for Luotsi: changes from the original version. */
 /**
  * The request cards a bot raises in its chat beyond ask_form and the Vault: `telegram_request` (a token typed in on
  * the computer, never on a phone or in the chat, into the bot's own Telegram channel), `create_routine`'s card (the

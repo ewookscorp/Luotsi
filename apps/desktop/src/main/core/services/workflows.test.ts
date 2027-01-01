@@ -1,3 +1,4 @@
+/* Modified for Luotsi: changes from the original version. */
 /**
  * Workflows: a board's steps run once what feeds them is done (a bot's turn in a thread of its own, approvals, notices,
  * waits), a step tries again on its own and the run stops or carries on when it fails for good, a run can start from

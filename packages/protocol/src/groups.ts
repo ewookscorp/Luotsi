@@ -1,3 +1,4 @@
+/* Modified for Luotsi: changes from the original version. */
 /**
  * Groups: a few bots that talk with each other in a room of their own to get work done together. The room keeps its
  * own messages (`GroupMessage`: the user's, each bot's, AppuBot's notes), not a thread. Who answers a message:

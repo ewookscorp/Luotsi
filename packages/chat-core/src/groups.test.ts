@@ -1,3 +1,4 @@
+/* Modified for Luotsi: changes from the original version. */
 import { describe, expect, it } from 'vitest';
 import { GROUP_HOPS_MAX } from '@appubot/protocol';
 import { groupLead, groupPaused, groupPreview, groupRecipients, isNoReply, joinGroupMessages, linkMentions, MENTION_HREF, groupTileLayout, mentionedBots, renderBotMessagePreface, renderGroupPrompt, replyTextOf } from './groups';

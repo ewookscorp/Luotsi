@@ -1,3 +1,4 @@
+/* Modified for Luotsi: changes from the original version. */
 import { useT } from '../../lib/i18n';
 import { Fragment, useEffect, useRef, useState, type ComponentType, type KeyboardEvent, type RefObject } from 'react';
 import { CreditCard, Search, X } from '../../components/ui/icons';

@@ -1,3 +1,4 @@
+/* Modified for Luotsi: changes from the original version. */
 /**
  * Bots talking to each other: `message_bot` (one bot's message lands in another's chat as its own, the reply comes
  * back), `message_bots` (a chief's broadcast), and groups (a room where the user's message goes to the lead, who

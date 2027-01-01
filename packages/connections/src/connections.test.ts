@@ -1,3 +1,4 @@
+/* Modified for Luotsi: changes from the original version. */
 /**
  * The three request shapes against a fake server: what each sends, how each stream (split at awkward places) reads
  * back as the same events, model lists in every shape the providers answer with, and the presets.
