@@ -1,3 +1,4 @@
+// Modified for Luotsi on 2027-01-01: project brief on group creation.
 // Groups of bots (protocol groups.ts): reading a room, posting to it (shown at once as a copy until the computer's
 // message arrives: lib/events.ts swaps it by clientId), making and changing groups. The computer tells who is working
 // (`Group.working`) and what the bots say (`group.message`).
@@ -126,7 +127,7 @@ export async function stopGroup(id: string): Promise<void> {
   try { await rpc('groups.stop', { id }); } catch (e) { toastCallError(e); }
 }
 
-export async function createGroup(p: { name: string; botIds: string[]; leadId?: string }): Promise<Group | undefined> {
+export async function createGroup(p: MethodParams<'groups.create'>): Promise<Group | undefined> {
   try {
     const g = await rpc('groups.create', p);
     featureUsed('groups');

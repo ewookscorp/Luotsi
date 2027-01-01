@@ -87,6 +87,21 @@ export class GroupsService {
 
   list(): Group[] { return this.ctx.store.groups.get(); }
 
+  knowledge(id: string): Record<string,string> { return { ...this.require(id).knowledge }; }
+
+  knowledgePut(id: string, key: string, value: string): Record<string,string> {
+    const g = this.require(id);
+    const name = key.trim();
+    if (!name || name.length > 80 || value.length > 8000 || ['__proto__','prototype','constructor'].includes(name) ||
+        (!Object.hasOwn(g.knowledge ?? {},name) && Object.keys(g.knowledge ?? {}).length >= 100))
+      throw new RpcError('invalid_params', 'Group knowledge limit reached');
+    const knowledge = { ...g.knowledge };
+    if (value) knowledge[name] = value;
+    else delete knowledge[name];
+    this.save({ ...g, knowledge, updatedAt: Date.now() });
+    return { ...knowledge };
+  }
+
   require(id: string): Group {
     const g = this.list().find((x) => x.id === id);
     if (!g) throw notFound('Group', id);
@@ -118,7 +133,7 @@ export class GroupsService {
     const botIds = this.checkMembers(p.botIds);
     if (p.leadId && !botIds.includes(p.leadId)) throw new RpcError('invalid_params', t('main.groups.leadNotMember'));
     const now = Date.now();
-    return this.save({ id: newId('grp'), name, botIds, ...(p.leadId ? { leadId: p.leadId } : {}), lastMessagePreview: '', working: [], workingIn: {}, chats: [], createdAt: now, updatedAt: now });
+    return this.save({ id: newId('grp'), name, botIds, knowledge: {}, ...(p.project ? { project: p.project } : {}), ...(p.leadId ? { leadId: p.leadId } : {}), lastMessagePreview: '', working: [], workingIn: {}, chats: [], createdAt: now, updatedAt: now });
   }
 
   update(id: string, patch: MethodParams<'groups.update'>['patch']): Group {
@@ -129,6 +144,7 @@ export class GroupsService {
     const name = patch.name === undefined ? g.name : patch.name.trim();
     if (!name) throw new RpcError('invalid_params', t('main.groups.needsName'));
     const next: Group = { ...g, name, botIds, leadId, updatedAt: Date.now() };
+    if (patch.project !== undefined) next.project = patch.project;
     if (!leadId) delete next.leadId;
     if (patch.pinned !== undefined) { if (patch.pinned) next.pinned = true; else delete next.pinned; }
     if (patch.folder !== undefined) { const folder = cleanFolderName(patch.folder); if (folder) next.folder = folder; else delete next.folder; }

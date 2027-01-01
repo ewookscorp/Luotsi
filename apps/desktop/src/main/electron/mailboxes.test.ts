@@ -26,6 +26,39 @@ beforeEach(()=>{
 });
 afterEach(()=>{vi.useRealTimers();rmSync(dir,{recursive:true,force:true});});
 const run=(a:unknown)=>mail.run(a,cancel,vi.fn());
+it('adds and retests SMTP without sending, exposing secrets or replacing IMAP',async()=>{
+  const {session}=(await run({...add,smtp:'',port:null})).accounts[0]!;
+  const test={type:'verifySmtp',session};
+  expect((await run(test)).error).toBe('invalid');
+  const edit={type:'setSmtp',session,smtp:add.smtp,port:465,password:'smtp-secret'};
+  const result=await run(edit);
+  expect(result.error).toBeUndefined();
+  expect(result.accounts[0]).toMatchObject({imap:add.imap,session,smtp:add.smtp,port:465});
+  expect(JSON.stringify(result)).not.toContain('secret');
+  expect(mail.sources()[0]?.session).toBe(session);
+  mail=new Mailboxes(file,box);
+  const confirm=vi.fn(), revoke=vi.fn();
+  expect(await mail.run(test,confirm,revoke)).toEqual(result);
+  expect(fake.options).toHaveBeenLastCalledWith(expect.objectContaining({secure:true,port:465,auth:{user:add.email,pass:edit.password}}));
+  expect(fake.verify).toHaveBeenCalledTimes(2);
+  expect(confirm).not.toHaveBeenCalled();
+  expect(revoke).not.toHaveBeenCalled();
+  expect(fake.sendMail).not.toHaveBeenCalled();
+  expect((await run({...test,smtp:'other.example.org'})).error).toBe('invalid');
+  expect((await run({...test,session:'imap:missing'})).error).toBe('invalid');
+  expect(fake.verify).toHaveBeenCalledTimes(2);
+});
+it('reports SMTP failure categories without changing working settings or returning server text',async()=>{
+  const result=await run(add);
+  const session=result.accounts[0]!.session;
+  for(const [code,error] of [['EAUTH','smtpAuth'],['ETLS','smtpTls'],['ETIMEDOUT','smtpNetwork']]){
+    fake.verify.mockRejectedValueOnce(Object.assign(Error(add.password),{code}));
+    expect(await run({type:'setSmtp',session,smtp:'new.example.org',port:465,password:'new'})).toEqual({...result,error});
+  }
+  expect(await run({type:'verifySmtp',session})).toEqual(result);
+  expect(fake.options).toHaveBeenLastCalledWith(expect.objectContaining({host:add.smtp,port:587,auth:{user:add.email,pass:add.password}}));
+  expect(fake.sendMail).not.toHaveBeenCalled();
+});
 it('checks only counters, verifies TLS SMTP without sending and restores sealed settings',async()=>{
   const result=await run(add);
   expect(result.error).toBeUndefined();

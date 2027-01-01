@@ -4,6 +4,7 @@ import type { Translation } from '../../types';
 import type { en } from './en';
 
 export default {
+  'main.voiceRuntime.caramelUnavailable': "De Caramel-2-stem is niet beschikbaar in deze Mac-versie omdat de benodigde Metal-hulpmiddelen ontbraken. Andere stemmodellen blijven beschikbaar.",
   // tray (menu bar icon)
   'tray.lid.on': 'Klep dicht: blijft wakker',
   'tray.lid.off': 'Klep dicht: slaapt',

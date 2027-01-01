@@ -498,7 +498,7 @@ export const en = {
   'cloud.view.ending.line': 'Your plan ends. Your bots and files are kept for {days} after that, then deleted. Keep your plan in Manage billing.',
   'cloud.view.planEnded': 'Plan ended',
   'cloud.view.suspended': 'Suspended',
-  'cloud.view.suspended.line': 'Your Luotsi computer was stopped for a review. Write to sarthak@appubot.com and we’ll sort it out.',
+  'cloud.view.suspended.line': 'This computer is unavailable. Check its status with your service provider.',
   'cloud.view.slow': 'Setting up is taking longer',
   'cloud.view.slow.line': 'Setting up is taking longer than usual. We’re on it and will email you when it’s ready.',
   'cloud.view.deleted': 'Deleted',
@@ -995,7 +995,7 @@ export const en = {
   'update.noneYet': 'No newer version is out yet. Check again in a little while.',
   'update.checkAgain': 'Check again',
   'update.now': 'Update now',
-  'update.fromSite': 'Or download it from appu.bot',
+  'update.fromSite': 'Or download it from luotsi.org',
   'update.required': 'Update required',
   // What’s new: the frame around the release notes (the notes themselves stay English); {title} is a release note’s title
   'whatsNew.cardAria': 'What’s new: {title}',

@@ -514,6 +514,14 @@ server.registerTool('list_groups', { description: B.list_groups.description, inp
     return text(list.length ? list.map((g) => `${g.name} (${g.id}): ${g.members.map((m) => m.name + (g.lead === m.name ? ' (lead)' : '')).join(', ')}${g.lastMessagePreview ? ` · last: ${g.lastMessagePreview}` : ''}`).join('\n') : 'No groups yet. The user makes them in Luotsi, or ask with create_group.');
   } catch (e) { return err(e); }
 });
+server.registerTool('group_knowledge', { description: B.group_knowledge.description, inputSchema: B.group_knowledge.input.shape }, async ({ group }) => {
+  try { await waitConnected(); const notes = await client.call('agent.groups.knowledge', { group }); return text(JSON.stringify(notes)); }
+  catch (e) { return err(e); }
+});
+server.registerTool('save_group_knowledge', { description: B.save_group_knowledge.description, inputSchema: B.save_group_knowledge.input.shape }, async ({ group, key, value }) => {
+  try { await waitConnected(); await client.call('agent.groups.knowledgePut', { group, key, value }); return text(value ? 'Shared note saved.' : 'Shared note removed.'); }
+  catch (e) { return err(e); }
+});
 server.registerTool('post_to_group', { description: B.post_to_group.description, inputSchema: B.post_to_group.input.shape }, async ({ group, text: t }) => {
   try {
     await waitConnected();

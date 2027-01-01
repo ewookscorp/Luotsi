@@ -2,6 +2,37 @@
 
 Release source archives contain the application code and notices for each published version. Website sources and internal development documentation are excluded.
 
+## 2027-01-01 — approval server label
+
+Approval details now display the built-in MCP server as Luotsi instead of exposing its inherited internal `appubot` identifier. Tool routing, saved approvals and external server names are unchanged. A regression covers the built-in and an external server.
+
+## 2027-01-01 — group project brief
+
+Groups can store a project purpose and goal alongside their members and shared knowledge. The brief is editable when creating or editing a group, visible in the group room, and included in each member's group prompt. Existing groups work without a brief. No separate project storage or background execution is introduced.
+
+## 2027-01-01 — shared knowledge permission fix
+
+Allowed authenticated member agents to call the group shared-knowledge read and write RPC methods. The methods existed but were missing from the agent role allowlist, so the real MCP bridge returned a permission error. Group membership checks remain in the service. A focused regression checks agent access and phone denial.
+The bot's generated instructions and group prompt now name the shared-note tools explicitly, so the model can find them in a new conversation.
+
+## 2027-01-01 — shared group knowledge
+
+Each group can now keep up to 100 shared notes. Members can read and update them through agent tools, and the owner can edit them in group settings. Notes persist with the group and remain separate from individual bot memories.
+
+## 2027-01-01 — interface links
+
+Updated English interface text to use Luotsi download and support guidance.
+
+## 2026-12-23 — project credits
+
+The Finnish and English project descriptions now describe model choices without attributing development to a country.
+
+## 2026-12-23 — SMTP checks and Finnish screen controls
+
+Luotsi can verify a saved SMTP connection without sending a message. Adding or editing SMTP on a saved mailbox verifies the new credentials before saving and preserves IMAP monitoring.
+
+Luotsi now translates the screen control bar, handoff timer, waiting states and desktop connection messages into Finnish.
+
 ## 2026-12-23 — release 0.1.11
 
 Luotsi offers optional per-bot monitoring after IMAP setup, shows local check status after a summary is dismissed and distinguishes monitoring from scheduled routines. Finnish chat suggestions have been translated.

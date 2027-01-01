@@ -1,3 +1,4 @@
+// Modified for Luotsi on 2027-01-01: project brief and shared knowledge in group settings.
 // New / edit group (features/groups): its name, which bots are in it (a checklist with their avatars; chiefs marked)
 // and who leads it: a chief member (the user's messages go to the lead, who hands work out with @Name), or nobody
 // (every member answers the user). Settings' cards: the name, a switch per bot, the lead as a row with its menu.
@@ -8,6 +9,36 @@ import { BotAvatar, Button, CardRow, CardSection, Dialog, FIELD_HINT, Icon, Menu
 import { useStore } from '../../lib/store';
 import { createGroup, updateGroup } from './groups';
 import { useT } from '../../lib/i18n';
+import { rpc } from '../../lib/gateway';
+import { luotsiText as c } from '../../lib/luotsiText';
+
+function GroupKnowledge({ id }: { id: string }) {
+  const [notes,setNotes] = useState<Record<string,string>>({});
+  const [key,setKey] = useState('');
+  const [value,setValue] = useState('');
+  const [error,setError] = useState('');
+  useEffect(() => {
+    let active = true;
+    void rpc('groups.knowledge',{id}).then((data) => { if (active) setNotes(data); }).catch(() => { if (active) setError(c('Could not load notes.','Muistiinpanoja ei voitu ladata.')); });
+    return () => { active = false; };
+  },[id]);
+  const save = async (name:string,content:string) => {
+    try { setNotes(await rpc('groups.knowledgePut',{id,key:name,value:content})); setKey(''); setValue(''); setError(''); }
+    catch { setError(c('Could not save note.','Tallennus epäonnistui.')); }
+  };
+  return <section className="space-y-2 border-t border-border pt-3">
+    <h3 className="font-semibold">{c('Shared group knowledge','Ryhmän yhteinen muisti')}</h3>
+    <p className="text-note text-muted">{c('Every member bot can read and update these notes.','Kaikki ryhmän botit voivat lukea ja päivittää näitä tietoja.')}</p>
+    {Object.entries(notes).map(([name,content])=><div key={name} className="rounded-lg border border-border p-2">
+      <strong>{name}</strong><p className="whitespace-pre-wrap">{content}</p>
+      <Button size="sm" variant="ghost" onClick={()=>void save(name,'')}>{c('Remove','Poista')}</Button>
+    </div>)}
+    <label className="block">{c('Topic','Aihe')}<input className="w-full rounded-lg border border-border bg-surface p-2" value={key} maxLength={80} onChange={e=>setKey(e.target.value)}/></label>
+    <label className="block">{c('Note','Tieto')}<textarea className="w-full rounded-lg border border-border bg-surface p-2" value={value} maxLength={8000} onChange={e=>setValue(e.target.value)}/></label>
+    <Button size="sm" disabled={!key.trim()||!value} onClick={()=>void save(key.trim(),value)}>{c('Save note','Tallenna tieto')}</Button>
+    {error && <p role="alert">{error}</p>}
+  </section>;
+}
 
 export function GroupEditorDialog({ open, onClose, groupId, withBotId }: { open: boolean; onClose: () => void; groupId?: string; withBotId?: string }) {
   const t = useT();
@@ -16,6 +47,8 @@ export function GroupEditorDialog({ open, onClose, groupId, withBotId }: { open:
   const [name, setName] = useState('');
   const [botIds, setBotIds] = useState<string[]>([]);
   const [leadId, setLeadId] = useState('');
+  const [purpose, setPurpose] = useState('');
+  const [goal, setGoal] = useState('');
   const [saving, setSaving] = useState(false);
   useEffect(() => {
     if (!open) return;
@@ -23,6 +56,8 @@ export function GroupEditorDialog({ open, onClose, groupId, withBotId }: { open:
     // made from a bot's menu: that bot to start with, the others picked here
     setBotIds(group?.botIds ?? (withBotId && bots.some((b) => b.id === withBotId) ? [withBotId] : bots.slice(0, Math.min(3, bots.length)).map((b) => b.id)));
     setLeadId(group?.leadId ?? '');
+    setPurpose(group?.project?.purpose ?? '');
+    setGoal(group?.project?.goal ?? '');
   }, [open, group?.id, withBotId]); // eslint-disable-line react-hooks/exhaustive-deps
   const toggle = (id: string) => setBotIds((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));
   const members = botIds.map((id) => bots.find((b) => b.id === id)).filter((b): b is NonNullable<typeof b> => !!b);
@@ -32,7 +67,8 @@ export function GroupEditorDialog({ open, onClose, groupId, withBotId }: { open:
     if (!name.trim() || !botIds.length) return;
     setSaving(true);
     const lead = leadId && botIds.includes(leadId) ? leadId : '';
-    const r = group ? await updateGroup(group.id, { name: name.trim(), botIds, leadId: lead }) : await createGroup({ name: name.trim(), botIds, ...(lead ? { leadId: lead } : {}) });
+    const project = { purpose: purpose.trim(), goal: goal.trim() };
+    const r = group ? await updateGroup(group.id, { name: name.trim(), botIds, leadId: lead, project }) : await createGroup({ name: name.trim(), botIds, project, ...(lead ? { leadId: lead } : {}) });
     setSaving(false);
     if (r) onClose();
   };
@@ -64,6 +100,17 @@ export function GroupEditorDialog({ open, onClose, groupId, withBotId }: { open:
             maxLength={80}
             className="block w-full bg-transparent px-4 py-3 text-copy text-fg outline-none placeholder:text-muted/60"
           />
+        </CardSection>
+        <CardSection title={c('Project brief', 'Projektin kuvaus')}>
+          <div className="space-y-3 px-4 py-3">
+            <p className={FIELD_HINT}>{c('Give this team a shared purpose and goal. All members see them when they work in the group.', 'Anna tiimille yhteinen tarkoitus ja tavoite. Kaikki jäsenet näkevät ne työskennellessään ryhmässä.')}</p>
+            <label className="block text-copy font-medium">{c('Purpose', 'Tarkoitus')}
+              <textarea value={purpose} onChange={(e) => setPurpose(e.target.value)} maxLength={4000} rows={3} className="mt-1 block w-full rounded-lg border border-border bg-surface p-2 text-copy text-fg" placeholder={c('What is this project for?', 'Mitä varten projekti on?')} />
+            </label>
+            <label className="block text-copy font-medium">{c('Goal', 'Tavoite')}
+              <textarea value={goal} onChange={(e) => setGoal(e.target.value)} maxLength={2000} rows={2} className="mt-1 block w-full rounded-lg border border-border bg-surface p-2 text-copy text-fg" placeholder={c('What outcome should the team pursue?', 'Mitä tulosta tiimi tavoittelee?')} />
+            </label>
+          </div>
         </CardSection>
         <CardSection title={t('groups.editor.bots')} action={bots.length ? <span className="text-note text-muted tabular-nums">{t('groups.editor.count', { picked: botIds.length, total: bots.length })}</span> : null}>
           {bots.length ? bots.map((b) => {
@@ -102,6 +149,7 @@ export function GroupEditorDialog({ open, onClose, groupId, withBotId }: { open:
           </CardRow>
         </SettingsCard>
       </form>
+      {group && <GroupKnowledge id={group.id}/>}
     </Dialog>
   );
 }

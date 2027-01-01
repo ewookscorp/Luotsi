@@ -4,6 +4,7 @@ import type { Translation } from '../../types';
 import type { en } from './en';
 
 export default {
+  'main.voiceRuntime.caramelUnavailable': "必要なMetalツールがなかったため、このMac版ではCaramel-2音声を利用できません。他の音声モデルは利用できます。",
   // tray (menu bar icon)
   'tray.lid.on': '蓋を閉じたとき: スリープしない',
   'tray.lid.off': '蓋を閉じたとき: スリープする',

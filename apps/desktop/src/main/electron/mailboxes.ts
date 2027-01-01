@@ -14,12 +14,14 @@ const account=z.object({
   port:z.union([z.literal(465),z.literal(587)]).nullable(),
   password:z.string().min(1).max(2048).regex(/^[^\r\n\0]+$/),
 });
-const record=account.extend({session:z.string().startsWith('imap:')});
+const record=account.extend({session:z.string().startsWith('imap:'),smtpPassword:account.shape.password.optional()});
 type Account=z.infer<typeof account>;
 const send=z.object({type:z.literal('send'),session:z.string(),to:address,
   subject:z.string().trim().min(1).max(200).regex(/^[^\r\n\0]+$/),
   text:z.string().trim().min(1).max(4000).regex(/^[^\0]+$/)}).strict();
 const action=z.discriminatedUnion('type',[send,account.extend({type:z.literal('add')}).strict(),
+  z.object({type:z.literal('verifySmtp'),session:z.string()}).strict(),
+  z.object({type:z.literal('setSmtp'),session:z.string(),smtp:host.min(1),port:account.shape.port.unwrap(),password:account.shape.password}).strict(),
   z.object({type:z.literal('remove'),session:z.string()}).strict()]);
 type Box={encrypt(s:string):string;decrypt(s:string):string};
 const tls={rejectUnauthorized:true,minVersion:'TLSv1.2' as const};
@@ -41,11 +43,22 @@ async function status(a:Account,signal:AbortSignal) {
     return {unread:s.unseen,revision:String(s.uidValidity)+'/'+String(s.uidNext)};
   } finally { signal.removeEventListener('abort',close); close(); }
 }
-function transport(a:Account) {
+function transport(a:Account & {smtpPassword?:string|undefined}) {
   if (!a.port) throw Error('Missing SMTP port');
   return createTransport({host:a.smtp,port:a.port,secure:a.port===465,requireTLS:a.port===587,tls,
-    auth:{user:a.email,pass:a.password},connectionTimeout:12000,greetingTimeout:12000,socketTimeout:20000,
+    auth:{user:a.email,pass:a.smtpPassword??a.password},connectionTimeout:12000,greetingTimeout:12000,socketTimeout:20000,
     disableFileAccess:true,disableUrlAccess:true});
+}
+
+// Keep server responses, addresses and credentials out of the renderer.
+function mailError(err:unknown,stage:NonNullable<MailView['error']>) {
+  if ((stage!=='smtp' && stage!=='send') || !err || typeof err!=='object') return stage;
+  const {code,responseCode}=err as {code?:string;responseCode?:number};
+  if (code==='EAUTH' || responseCode===535) return 'smtpAuth';
+  if (code==='ETLS' || /CERT|SELF_SIGNED|UNABLE_TO_VERIFY|ERR_SSL/.test(code??'')) return 'smtpTls';
+  if (stage==='smtp' && ['EDNS','ENOTFOUND','ECONNECTION','ETIMEDOUT','ECONNREFUSED','ESOCKET'].includes(code??'')) return 'smtpNetwork';
+  if (stage==='send' && responseCode && responseCode>=400 && responseCode<600) return 'smtpRejected';
+  return stage;
 }
 
 export class Mailboxes {
@@ -94,7 +107,18 @@ export class Mailboxes {
       } else {
         const a=this.rows.find(r=>r.session===p.session);
         if (!a) return {...view(),error};
-        if (p.type==='remove') {
+        if (p.type==='verifySmtp') {
+          if (!a.smtp || !a.port) return {...view(),error};
+          error='smtp';
+          await transport(a).verify();
+        } else if (p.type==='setSmtp') {
+          // A new server only receives credentials entered for this change.
+          const next={...a,smtp:p.smtp,port:p.port,smtpPassword:p.password};
+          error='smtp';
+          await transport(next).verify();
+          error='locked';
+          this.save(this.rows.map(row=>row===a?next:row));
+        } else if (p.type==='remove') {
           this.save(this.rows.filter(r=>r!==a));
           revoke(a.session);
         } else {
@@ -105,7 +129,7 @@ export class Mailboxes {
         }
       }
       return view();
-    } catch { return {...view(),error}; }
+    } catch (err) { return {...view(),error:mailError(err,error)}; }
     finally { this.busy=false; }
   }
 }

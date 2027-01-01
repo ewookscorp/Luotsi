@@ -83,6 +83,10 @@ describe('approvals', () => {
     expect(argumentRows({ file_name: 'a.txt', tags: ['x', 'y'], n: { a: 1 } })).toEqual([
       { name: 'file name', value: 'a.txt' }, { name: 'tags', value: 'x, y' }, { name: 'n', value: '{"a":1}' },
     ]);
+    expect(argumentRows({ server: 'appubot', tool: 'computer_open_app', arguments: { name: 'Google Chrome' } })).toEqual([
+      { name: 'server', value: 'Luotsi' }, { name: 'tool', value: 'computer_open_app' }, { name: 'arguments', value: '{"name":"Google Chrome"}' },
+    ]);
+    expect(argumentRows({ server: 'another-service' })).toEqual([{ name: 'server', value: 'another-service' }]);
   });
 });
 

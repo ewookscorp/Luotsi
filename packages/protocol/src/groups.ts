@@ -33,6 +33,13 @@ export type GroupChat = z.infer<typeof GroupChatSchema>;
 
 export const GroupSchema = z.object({
   id: Id,
+  /** Optional project brief shared by this team's members. */
+  project: z.object({
+    purpose: z.string().max(4000),
+    goal: z.string().max(2000),
+  }).optional(),
+  /** Shared, user-visible notes for this group. Only members may use the agent tools. */
+  knowledge: z.record(z.string().min(1).max(80), z.string().max(8000)).optional(),
   name: z.string(),
   /** its members, in the order they were added */
   botIds: z.array(Id).default([]),

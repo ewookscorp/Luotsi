@@ -4,6 +4,7 @@ import type { Translation } from '../../types';
 import type { en } from './en';
 
 export default {
+  'main.voiceRuntime.caramelUnavailable': "इस Mac संस्करण में आवश्यक Metal टूल उपलब्ध न होने के कारण Caramel-2 आवाज़ उपलब्ध नहीं है। अन्य आवाज़ मॉडल उपलब्ध हैं।",
   // tray (menu bar icon)
   'tray.lid.on': 'ढक्कन बंद: जागता रहता है',
   'tray.lid.off': 'ढक्कन बंद: सो जाता है',

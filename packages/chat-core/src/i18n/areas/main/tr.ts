@@ -4,6 +4,7 @@ import type { Translation } from '../../types';
 import type { en } from './en';
 
 export default {
+  'main.voiceRuntime.caramelUnavailable': "Gerekli Metal araçları bulunmadığından Caramel-2 sesi bu Mac sürümünde kullanılamıyor. Diğer ses modelleri kullanılabilir.",
   // tray (menu bar icon)
   'tray.lid.on': 'Kapak kapalı: uyanık kalır',
   'tray.lid.off': 'Kapak kapalı: uyur',

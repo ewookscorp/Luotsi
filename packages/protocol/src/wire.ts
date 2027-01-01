@@ -1,3 +1,4 @@
+// Modified for Luotsi on 2027-01-01: optional project brief in group RPC methods.
 import { z } from 'zod';
 import {
   BackupModelSchema, BotSchema, BotShape, FOLDER_NAME_MAX, ThreadSchema, GoalSchema, GOAL_TURNS_MAX, GOAL_HOURS_MAX, MessageSchema, PermissionRequestSchema, ProviderSchema, FoundProfileSchema, DeviceSchema, PairingInfoSchema, ConnectStatusSchema,
@@ -844,13 +845,15 @@ export const Methods = {
 
   /* groups: bots that talk with each other in a room of their own (protocol groups.ts) */
   'groups.list': { params: Empty, result: z.array(GroupSchema) },
-  'groups.create': { params: z.object({ name: z.string().min(1).max(80), botIds: z.array(Id).min(1).max(20), leadId: Id.optional() }), result: GroupSchema },
+  'groups.knowledge': { params: z.object({ id: Id }), result: z.record(z.string(), z.string()) },
+  'groups.knowledgePut': { params: z.object({ id: Id, key: z.string().trim().min(1).max(80), value: z.string().max(8000) }), result: z.record(z.string(), z.string()) },
+  'groups.create': { params: z.object({ name: z.string().min(1).max(80), botIds: z.array(Id).min(1).max(20), leadId: Id.optional(), project: z.object({ purpose: z.string().max(4000), goal: z.string().max(2000) }).optional() }), result: GroupSchema },
   /**
    * `leadId: ''` clears the lead (the first chief among the members leads, else nobody). `providerId`/`modelId`/`effort`:
    * the agent, model and effort every member answers the group on; `providerId: ''` goes back to each bot's own (and
    * clears the other two), `modelId: ''` is the agent's default.
    */
-  'groups.update': { params: z.object({ id: Id, patch: patchOf(z.object({ name: z.string().min(1).max(80), botIds: z.array(Id).min(1).max(20), leadId: z.string(), providerId: z.string(), modelId: z.string(), effort: z.string(), pinned: z.boolean(), folder: z.string().max(FOLDER_NAME_MAX) })) }), result: GroupSchema },
+  'groups.update': { params: z.object({ id: Id, patch: patchOf(z.object({ name: z.string().min(1).max(80), botIds: z.array(Id).min(1).max(20), leadId: z.string(), providerId: z.string(), modelId: z.string(), effort: z.string(), pinned: z.boolean(), folder: z.string().max(FOLDER_NAME_MAX), project: z.object({ purpose: z.string().max(4000), goal: z.string().max(2000) }) })) }), result: GroupSchema },
   'groups.delete': { params: z.object({ id: Id }), result: z.object({ ok: z.literal(true) }) },
   /**
    * One message out of a group's room, on every device (`group.messageDeleted`). Members no longer get it with the
@@ -1128,6 +1131,8 @@ export const Methods = {
   },
   /** the caller's groups (every group for a chief), each with its members' names and who leads */
   'agent.groups.list': { params: Empty, result: z.array(GroupSchema.extend({ members: z.array(z.object({ id: Id, name: z.string(), chief: z.boolean() })), lead: z.string().optional() })) },
+  'agent.groups.knowledge': { params: z.object({ group: z.string().min(1) }), result: z.record(z.string(), z.string()) },
+  'agent.groups.knowledgePut': { params: z.object({ group: z.string().min(1), key: z.string().trim().min(1).max(80), value: z.string().max(8000) }), result: z.record(z.string(), z.string()) },
   /** post to a group the caller is in (from its own chat; in a group turn its reply is posted by itself) */
   'agent.groups.post': { params: z.object({ group: z.string().min(1), text: z.string().min(1).max(20000) }), result: GroupMessageSchema },
   /** make a group, once the user allows it */

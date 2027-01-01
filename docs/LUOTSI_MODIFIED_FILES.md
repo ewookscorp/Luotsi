@@ -322,6 +322,7 @@ Modified on 2026-12-21. Original notices and licences remain in place. See LUOTS
 - `native/appubot-helper/Sources/appubot-notify/Info.plist`
 - `native/appubot-helper/Sources/appubot-notify/main.swift`
 - `package.json`
+- `packages/chat-core/src/approval.ts`
 - `packages/chat-core/src/botAvatar.ts`
 - `packages/chat-core/src/credits.json`
 - `packages/chat-core/src/i18n/i18n.test.ts`

@@ -24,6 +24,7 @@ export function MailPanel() {
   const [smtp,send]=useState(false);
   const [busy,lock]=useState(false);
   const [notice,show]=useState('');
+  const [feedback,report]=useState('');
   const [prompt,offer]=useState('');
   useEffect(()=>{
     if (api) void api('list').then(set).catch(()=>set({accounts:[],error:'locked'}));
@@ -34,15 +35,26 @@ export function MailPanel() {
     invalid:c('Check the fields and make sure this address is new.','Tarkista tiedot ja varmista, ettei osoitetta ole jo lisätty.'),
     imap:c('IMAP failed. Check the mailbox password and server.','IMAP-yhteys epäonnistui. Tarkista postilaatikon salasana ja palvelin.'),
     smtp:c('SMTP failed. Check the password, server and port.','SMTP-yhteys epäonnistui. Tarkista salasana, palvelin ja portti.'),
+    smtpAuth:c('SMTP sign-in failed. Check the mailbox or app password and SMTP access.','SMTP-kirjautuminen epäonnistui. Tarkista posti- tai sovellussalasana ja tilin SMTP-käyttöoikeus.'),
+    smtpTls:c('SMTP encryption failed. Check the server name, certificate and port.','SMTP-yhteyden salaus epäonnistui. Tarkista palvelimen nimi, varmenne ja portti.'),
+    smtpNetwork:c('Cannot reach the SMTP server. Check the network, server and port.','SMTP-palvelimeen ei saada yhteyttä. Tarkista verkko, palvelin ja portti.'),
+    smtpRejected:c('The SMTP server rejected the message. Check the recipient and sending limits.','SMTP-palvelin hylkäsi viestin. Tarkista vastaanottaja ja lähetysrajat.'),
     cancel:c('Cancelled. Nothing sent.','Peruutettu. Viestiä ei lähetetty.'),
     send:c('Delivery uncertain. Check before retrying.','Lähetyksen tila on epäselvä. Tarkista ennen uutta yritystä.'),
   };
   async function run(action:MailAction,form?:HTMLFormElement) {
     lock(true); show('');
+    report(action!=='list' && 'session' in action && action.type!=='remove'?action.session:'');
+    set({accounts:view!.accounts});
     try {
       const result=await api!(action);
       set(result);
       if (result.error) return;
+      if(action!=='list' && (action.type==='verifySmtp' || action.type==='setSmtp')){
+        show((action.type==='setSmtp'?c('Settings saved. ','Asetukset tallennettu. '):'')+
+          c('SMTP connection and sign-in succeeded. No email was sent.','SMTP-yhteys ja kirjautuminen onnistuivat. Viestiä ei lähetetty.'));
+        return;
+      }
       form?.reset();
       if (action!=='list' && action.type==='add') {
         choose(''); read(false); send(false);
@@ -55,6 +67,7 @@ export function MailPanel() {
     } catch { show(c('Operation failed. Check status before retrying.','Toiminto epäonnistui. Tarkista tilanne ennen uutta yritystä.')); }
     finally {lock(false);}
   }
+  const status=<p role="status" className="mt-2">{busy?c('Please wait…','Odota hetki…'):view.error?errors[view.error]:notice}</p>;
   return <details className="my-3 rounded-xl border border-border p-3 text-note">
     <summary className="cursor-pointer font-semibold">{c('Email','Sähköposti')} (IMAP / SMTP) · {view.accounts.length}</summary>
     <p className="my-3 text-muted">{c('For automatic checks, go to Bots → Autopilot, select a bot and mailbox, then Allow and check. Revoke there at any time.',
@@ -68,6 +81,32 @@ export function MailPanel() {
             {c('Bot monitoring','Botin seurantalupa')}
           </button>)}
       <p>{[a.imap && 'IMAP · '+a.imap+':'+a.imapPort,a.smtp && 'SMTP · '+a.smtp+':'+a.port].filter(Boolean).join(' / ')}</p>
+      {a.smtp && <button className={button} type="button" onClick={()=>void run({type:'verifySmtp',session:a.session})}>
+        {c('Check SMTP connection','Tarkista SMTP-yhteys')}
+      </button>}
+      <details>
+        <summary className="cursor-pointer">{a.smtp?c('Edit SMTP settings','Muokkaa SMTP-asetuksia'):c('Add SMTP sending','Lisää SMTP-lähetys')}</summary>
+        <form className="space-y-2" autoComplete="off" onSubmit={e=>{
+          e.preventDefault();
+          const form=e.currentTarget;
+          const f=new FormData(form);
+          const port=Number(f.get('port'));
+          if(port!==465 && port!==587) return;
+          const password=form.querySelector<HTMLInputElement>('input[type=password]')!;
+          void run({type:'setSmtp',session:a.session,smtp:String(f.get('smtp')).trim(),port,password:password.value});
+          password.value='';
+        }}>
+          <p>{c('Use the password for this SMTP server. IMAP and monitoring stay unchanged.',
+            'Käytä tämän SMTP-palvelimen salasanaa. IMAP-asetukset ja seurantaluvat säilyvät.')}</p>
+          <label className="block">{c('SMTP server','SMTP-palvelin')}<input className={input} name="smtp" defaultValue={a.smtp} required/></label>
+          <label className="block">{c('Port and encryption','Portti ja salaus')}
+            <select className={input} name="port" defaultValue={a.port??''} required>
+              <option value="" disabled>{c('Choose','Valitse')}</option><option value="587">587 STARTTLS</option><option value="465">465 TLS</option>
+            </select></label>
+          <label className="block">{c('SMTP password','SMTP-salasana')}<input className={input} type="password" autoComplete="off" required/></label>
+          <button className={button}>{c('Test and save','Testaa ja tallenna')}</button>
+        </form>
+      </details>
       {a.smtp && <details><summary className="cursor-pointer">{c('Write email','Kirjoita sähköposti')}</summary>
         <form className="space-y-2" onSubmit={e=>{
           e.preventDefault();
@@ -79,6 +118,7 @@ export function MailPanel() {
           <textarea className={input} aria-label={c('Message','Viesti')} name="text" rows={5} maxLength={4000} required/>
           <button className={button}>{c('Review before sending','Tarkista ennen lähetystä')}</button>
         </form></details>}
+      {feedback===a.session && status}
       <button className={button} type="button" onClick={()=>void run({type:'remove',session:a.session})}>{c('Disconnect and stop checks','Poista yhteys ja lopeta seuranta')}</button>
     </div>)}
     {view.error!=='locked' && <form className="space-y-2 border-t border-border pt-3" autoComplete="off" onSubmit={e=>{
@@ -125,6 +165,6 @@ export function MailPanel() {
       <button disabled={!provider||(!imap&&!smtp)} className={button}>{c('Test and connect','Testaa ja yhdistä')}</button>
     </form>}
     </fieldset>
-    <p role="status" className="mt-2">{busy?c('Please wait…','Odota hetki…'):view.error?errors[view.error]:notice}</p>
+    {!feedback && status}
   </details>;
 }

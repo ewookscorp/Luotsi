@@ -4,6 +4,7 @@ import type { Translation } from '../../types';
 import type { en } from './en';
 
 export default {
+  'main.voiceRuntime.caramelUnavailable': "此 Mac 版本缺少所需的 Metal 工具，因此无法使用 Caramel-2 语音。其他语音模型仍可使用。",
   // tray (menu bar icon)
   'tray.lid.on': '合盖时：保持唤醒',
   'tray.lid.off': '合盖时：睡眠',

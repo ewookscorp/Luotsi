@@ -4,6 +4,7 @@ import type { Translation } from '../../types';
 import type { en } from './en';
 
 export default {
+  'main.voiceRuntime.caramelUnavailable': "La voix Caramel-2 n’est pas disponible dans cette version Mac, car les outils Metal nécessaires étaient absents. Les autres modèles vocaux restent disponibles.",
   // tray (menu bar icon)
   'tray.lid.on': 'Écran rabattu : reste éveillé',
   'tray.lid.off': 'Écran rabattu : se met en veille',

@@ -4,6 +4,7 @@ import type { Translation } from '../../types';
 import type { en } from './en';
 
 export default {
+  'main.voiceRuntime.caramelUnavailable': "필요한 Metal 도구가 없어 이 Mac 버전에서는 Caramel-2 음성을 사용할 수 없습니다. 다른 음성 모델은 계속 사용할 수 있습니다.",
   // tray (menu bar icon)
   'tray.lid.on': '덮개를 닫으면: 깨어 있음',
   'tray.lid.off': '덮개를 닫으면: 잠자기',

@@ -534,6 +534,14 @@ export const botTools = {
     description: 'The groups you are in (every group, for a chief): bots that talk with each other in a room of their own to get work done together, each with its members and who leads it. The user makes groups in Luotsi; a message in a group reaches the bots it names with @Name, else the lead (the user\'s messages) or everyone (the lead\'s).',
     input: z.object({}),
   },
+  group_knowledge: {
+    description: 'Read the shared notes for a group you belong to. These notes persist across conversations and are visible to every member.',
+    input: z.object({ group: z.string().min(1) }),
+  },
+  save_group_knowledge: {
+    description: 'Save a shared note for your group. Members can read it in later conversations. An empty value deletes the note.',
+    input: z.object({ group: z.string().min(1), key: z.string().min(1).max(80), value: z.string().max(8000) }),
+  },
   post_to_group: {
     description: 'Post a message to a group you are in (by name or id from list_groups), from your own chat: to hand the group work, ask a member something (@Name) or tell everyone (a lead\'s message with no @Name reaches every member). In a group conversation you don\'t need this: your reply is posted to the room by itself.',
     input: z.object({ group: z.string().min(1).describe("The group's name or id"), text: z.string().min(1).max(20000) }),

@@ -1361,7 +1361,7 @@ export const en = {
   'shared.repair.computerName': 'your Luotsi computer',
   'shared.repair.title': 'Fix your computer',
   'shared.repair.description': 'If your Luotsi computer is slow, stuck or won’t answer. Each one pauses your bots first and brings everything back paired, so nothing needs setting up again.',
-  'shared.repair.supportNote': 'If it still won’t work, write to sarthak@appubot.com.',
+  'shared.repair.supportNote': 'If it still won’t work, check the Luotsi documentation.',
   'shared.repair.unreachableHint': 'Still not answering? Update it, or Recover it if that doesn’t help.',
   'shared.repair.update.title': 'Update',
   'shared.repair.update.confirm': 'Update now',

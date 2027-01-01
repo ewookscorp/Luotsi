@@ -4,6 +4,7 @@ import type { Translation } from '../../types';
 import type { en } from './en';
 
 export default {
+  'main.voiceRuntime.caramelUnavailable': "প্রয়োজনীয় Metal টুল না থাকায় এই Mac সংস্করণে Caramel-2 ভয়েস উপলব্ধ নয়। অন্যান্য ভয়েস মডেল উপলব্ধ আছে।",
   // tray (menu bar icon)
   'tray.lid.on': 'ঢাকনা বন্ধ: জেগে থাকে',
   'tray.lid.off': 'ঢাকনা বন্ধ: ঘুমিয়ে পড়ে',

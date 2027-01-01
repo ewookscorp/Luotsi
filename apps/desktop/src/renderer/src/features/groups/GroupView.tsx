@@ -42,6 +42,7 @@ import { FindBar, openFind } from '../chat/ThreadSearch';
 import { useDockHeight } from '../chat/dockHeight';
 import { canDeleteMessages, deleteRoomMessage } from '../chat/deleteMessage';
 import { Trans } from '../../lib/Trans';
+import { luotsiText as c } from '../../lib/luotsiText';
 
 
 function timeOf(t: number): string { return new Date(t).toLocaleTimeString(intlLocale(), { hour: 'numeric', minute: '2-digit' }); }
@@ -481,6 +482,14 @@ export function GroupView() {
     <div className={cn('page-panel chat-wallpaper room-accent relative isolate flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden', overPicture && 'chat-over-picture')}>
       <ChatBackground />
       <div className="relative flex min-h-0 flex-1 flex-col">
+        {(group.project?.purpose || group.project?.goal) ? <details className="mx-auto mt-3 w-full max-w-3xl shrink-0 rounded-xl border border-border bg-surface px-4 py-3 text-copy" aria-label={c('Project brief', 'Projektin kuvaus')}>
+          <summary className="cursor-pointer font-semibold">{c('Project brief', 'Projektin kuvaus')}</summary>
+          <div className="mt-2 space-y-2">
+            {group.project.purpose ? <p className="whitespace-pre-wrap"><strong>{c('Purpose', 'Tarkoitus')}:</strong> {group.project.purpose}</p> : null}
+            {group.project.goal ? <p className="whitespace-pre-wrap"><strong>{c('Goal', 'Tavoite')}:</strong> {group.project.goal}</p> : null}
+            <Button size="sm" variant="ghost" onClick={() => ui.openModal({ kind: 'group', groupId: group.id })}>{c('Edit', 'Muokkaa')}</Button>
+          </div>
+        </details> : null}
         {/* the chat's landing: the dithered field fills an empty thread, continuous under the composer */}
         {empty && animatedBackground && chatBackground === 'none' ? <DitherBackground colours={memberColours} /> : null}
         {empty ? (

@@ -4,6 +4,7 @@ import type { Translation } from '../../types';
 import type { en } from './en';
 
 export default {
+  'main.voiceRuntime.caramelUnavailable': "Giọng Caramel-2 không có trong bản Mac này vì thiếu công cụ Metal cần thiết. Các mẫu giọng khác vẫn khả dụng.",
   // tray (menu bar icon)
   'tray.lid.on': 'Gập nắp: vẫn thức',
   'tray.lid.off': 'Gập nắp: ngủ',

@@ -39,10 +39,14 @@ describe('groups', () => {
   it('words the prompts and reads replies back', () => {
     const p = renderGroupPrompt({ group: { name: 'Launch' }, you: ada, members, lead: ada, message: { from: { kind: 'user' }, text: 'Plan it', hop: 0 }, recent: [{ from: { kind: 'bot', botId: 'b', name: 'Bo' }, text: 'Hi' }] });
     expect(p).toContain('Group "Launch"');
+    expect(p).toContain('group_knowledge using group "Launch"');
     expect(p).toContain('You lead this group');
     expect(p).toContain('Bo, Lead Scout');
     expect(p).toContain('- Bo: Hi');
     expect(p).toContain('The user wrote:\nPlan it');
+    const withProject = renderGroupPrompt({ group: { name: 'Launch', project: { purpose: 'Coordinate the team', goal: 'Ship the result' } }, you: ada, members, lead: ada, message: { from: { kind: 'user' }, text: 'Start', hop: 0 } });
+    expect(withProject).toContain('Purpose: Coordinate the team');
+    expect(withProject).toContain('Goal: Ship the result');
     expect(renderGroupPrompt({ group: { name: 'Launch' }, you: bo, members, lead: ada, message: { from: { kind: 'bot', botId: 'a', name: 'Ada' }, text: '@Bo go', hop: 1 } })).toContain('Ada leads this group');
     const two = renderGroupPrompt({ group: { name: 'Launch' }, you: ada, members, lead: ada, message: { from: { kind: 'bot', botId: 'b', name: 'Bo' }, text: 'Done A', hop: 2 }, also: [{ from: { kind: 'bot', botId: 's', name: 'Lead Scout' }, text: 'Done B', hop: 2 }] });
     expect(two).toContain('2 messages came for you');

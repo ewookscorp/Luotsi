@@ -61,8 +61,8 @@ export function ProjectCredit({ version }: { version:string }) {
       </div>
     </div>
     <p className="text-ui text-muted">{copy(
-      'Luotsi is a desktop AI assistant developed in Finland. Choose a European service, another model provider or a model on your own computer.',
-      'Luotsi on Suomessa kehitetty tekoälyavustaja tietokoneelle. Voit valita eurooppalaisen mallipalvelun, muun palveluntarjoajan tai omalla koneellasi toimivan mallin.')}</p>
+      'Luotsi is a desktop AI assistant. You can use a European AI service, choose another provider or run a model on your own computer.',
+      'Luotsi on tekoälyavustaja tietokoneelle. Voit käyttää eurooppalaista tekoälypalvelua, valita muun palveluntarjoajan tai ajaa mallia omalla koneellasi.')}</p>
     <div className="flex flex-wrap gap-2">{links.map(([label,url]) =>
       <Button key={url} size="sm" variant="outline" iconRight={ExternalLink} onClick={() => void native().openExternal(url)}>{label}</Button>)}</div>
   </section>;

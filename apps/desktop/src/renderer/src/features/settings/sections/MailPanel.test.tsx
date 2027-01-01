@@ -80,6 +80,27 @@ it('starts blank and submits only the selected protocol with user-entered settin
   } finally {await act(async()=>root.unmount());vi.unstubAllGlobals();}
 });
 
+it('tests a saved SMTP account without submitting the draft and reports errors inline',async()=>{
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT',true);
+  const accounts=[{session:'imap:test',email:'me@example.org',imap:'',imapPort:null,smtp:'smtp.example.org',port:587}];
+  mailbox.mockReset().mockResolvedValueOnce({accounts}).mockResolvedValueOnce({accounts,error:'smtpAuth'}).mockResolvedValue({accounts});
+  const el=document.createElement('div');
+  const root=createRoot(el);
+  try {
+    await act(async()=>root.render(<MailPanel/>));
+    const check=Array.from(el.querySelectorAll('button')).find(b=>b.textContent==='Tarkista SMTP-yhteys')!;
+    const draft=el.querySelector('textarea')!;
+    draft.value='draft';
+    await act(async()=>check.click());
+    expect(el.textContent).toContain('SMTP-kirjautuminen epäonnistui');
+    await act(async()=>check.click());
+    expect(el.textContent).toContain('Viestiä ei lähetetty');
+    expect(el.textContent).not.toContain('SMTP-kirjautuminen epäonnistui');
+    expect(draft.value).toBe('draft');
+    expect(mailbox).toHaveBeenLastCalledWith({type:'verifySmtp',session:'imap:test'});
+  } finally {await act(async()=>root.unmount());vi.unstubAllGlobals();}
+});
+
 it('fills only requested services and clears credentials and server fields on switching',async()=>{
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT',true);
   mailbox.mockReset().mockResolvedValue({accounts:[]});

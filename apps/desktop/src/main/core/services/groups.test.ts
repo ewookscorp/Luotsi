@@ -10,6 +10,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Bot, GroupMessage } from '@appubot/protocol';
 import { createCore, type Core } from '../app';
+import { checkRole } from '../handlers';
+import { Store } from '../store';
 import { FakeRuntime } from '../testing/fakeRuntime';
 import { silentLogger } from '../util';
 
@@ -20,6 +22,35 @@ let ada: Bot, bo: Bot, cy: Bot;
 const ctxOf = (b: Bot) => ({ botId: b.id, threadId: core.services.threads.chatFor(b.id).id });
 /** what each bot says in a group turn, by its name (the prompt names it "you (Name)") */
 const script = new Map<string, (text: string) => string>();
+
+it('shares persistent group notes with members and blocks outsiders', () => {
+  const g = core.services.groups.create({ name: 'Shared notes', botIds: [ada.id, bo.id] });
+  const memberContext = { role: 'agent' as const, deviceId: 'agent', agent: ctxOf(bo) };
+  expect(() => checkRole('agent.groups.knowledge', { group: g.id }, memberContext)).not.toThrow();
+  expect(() => checkRole('agent.groups.knowledgePut', { group: g.id, key: 'Goal', value: 'Reach the target' }, memberContext)).not.toThrow();
+  expect(() => checkRole('agent.groups.knowledge', { group: g.id }, { role: 'full', deviceId: 'phone' })).toThrow();
+  expect(core.services.agentBridge.groupKnowledge(ctxOf(bo),g.id)).toEqual({});
+  core.services.agentBridge.groupKnowledgePut(ctxOf(ada),g.id,'Goal','Reach the target');
+  expect(core.services.agentBridge.groupKnowledge(ctxOf(bo),'Shared notes')).toEqual({Goal:'Reach the target'});
+  expect(() => core.services.agentBridge.groupKnowledge(ctxOf(cy),g.id)).toThrow();
+  expect(() => core.services.agentBridge.groupKnowledgePut(ctxOf(cy),g.id,'Goal','wrong')).toThrow();
+  expect(core.services.groups.knowledge(g.id)).toEqual({Goal:'Reach the target'});
+  core.services.agentBridge.groupKnowledgePut(ctxOf(bo),g.id,'Goal','');
+  expect(core.services.groups.knowledge(g.id)).toEqual({});
+  core.services.groups.delete(g.id);
+});
+
+it('stores and updates a group project brief', () => {
+  const project = { purpose: 'Help the team plan work', goal: 'Deliver a useful result' };
+  const g = core.services.groups.create({ name: 'Project team', botIds: [ada.id, bo.id], project });
+  expect(core.services.groups.list().find((item) => item.id === g.id)?.project).toEqual(project);
+  const changed = core.services.groups.update(g.id, { project: { ...project, goal: 'Review the result' } });
+  expect(changed.project?.goal).toBe('Review the result');
+  expect(core.services.groups.list().find((item) => item.id === g.id)?.project).toEqual(changed.project);
+  core.ctx.store.groups.flush();
+  expect(new Store(join(root, 'data')).groups.get().find((item) => item.id === g.id)?.project).toEqual(changed.project);
+  void core.services.groups.delete(g.id);
+});
 
 const until = async (ok: () => boolean, ms = 15_000) => { const t0 = Date.now(); while (!ok()) { if (Date.now() - t0 > ms) throw new Error('timed out'); await new Promise((r) => setTimeout(r, 20)); } };
 const room = (id: string): GroupMessage[] => core.services.groups.history(id).messages;

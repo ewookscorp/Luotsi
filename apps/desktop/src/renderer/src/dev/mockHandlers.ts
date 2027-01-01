@@ -755,6 +755,15 @@ export function createHandlers(g: MockGateway): Handlers {
 
     // groups of bots (?groups=1 seeds one): a sent message gets a canned reply from the lead a moment later
     'groups.list': () => g.db.groups ?? [],
+    'groups.knowledge': (p) => ({ ...(g.db.groups ?? []).find((x) => x.id === p.id)?.knowledge }),
+    'groups.knowledgePut': (p) => {
+      const group = (g.db.groups ?? []).find((x) => x.id === p.id);
+      if (!group) throw Error('Group not found');
+      const knowledge = { ...group.knowledge };
+      if (p.value) knowledge[p.key] = p.value; else delete knowledge[p.key];
+      group.knowledge = knowledge;
+      return knowledge;
+    },
     'groups.history': (p) => { const grp = (g.db.groups ?? []).find((x) => x.id === p.id); const key = p.chatId ?? (grp ? currentGroupChat(grp).id : p.id); return { messages: groupMessages[key] ?? [], hasMore: false }; },
     'groups.goal': (p) => {
       const grp = (g.db.groups ?? []).find((x) => x.id === p.id);
@@ -1106,6 +1115,15 @@ export function createHandlers(g: MockGateway): Handlers {
     'agent.bots.message': (p) => { const b = g.db.bots.find((x) => x.id === p.bot || x.name === p.bot) ?? bot(IDS.ledger); return { bot: { id: b.id, name: b.name }, threadId: IDS.main, reply: 'Sure.', timedOut: false }; },
     'agent.bots.broadcast': (p) => ({ replies: g.db.bots.filter((b) => b.id !== IDS.appu).map((b) => ({ bot: { id: b.id, name: b.name }, reply: `Heard: ${p.text}`, timedOut: false })) }),
     'agent.groups.list': () => (g.db.groups ?? []).map((grp) => ({ ...grp, members: grp.botIds.map((id) => g.db.bots.find((b) => b.id === id)).filter((b): b is Bot => !!b).map((b) => ({ id: b.id, name: b.name, chief: b.chief })) })),
+    'agent.groups.knowledge': (p) => ({ ...(g.db.groups ?? []).find((x) => x.id === p.group || x.name === p.group)?.knowledge }),
+    'agent.groups.knowledgePut': (p) => {
+      const group = (g.db.groups ?? []).find((x) => x.id === p.group || x.name === p.group);
+      if (!group) throw Error('Group not found');
+      const knowledge = { ...group.knowledge };
+      if (p.value) knowledge[p.key] = p.value; else delete knowledge[p.key];
+      group.knowledge = knowledge;
+      return knowledge;
+    },
     'agent.groups.post': (p) => { const grp = (g.db.groups ?? []).find((x) => x.id === p.group || x.name === p.group); if (!grp) throw notFound('Group'); const msg: GroupMessage = { id: newId('gm'), groupId: grp.id, from: { kind: 'bot', botId: IDS.appu, name: 'Appu' }, text: p.text, mentions: [], hop: 1, createdAt: Date.now() }; groupMessages[grp.id] = [...(groupMessages[grp.id] ?? []), msg]; g.emit('group.message', msg); return msg; },
     'agent.goal.start': (p) => { const now = Date.now(); return { goal: { objective: p.objective, status: 'active' as const, turns: 0, maxTurns: p.maxTurns ?? 20, startedAt: now, updatedAt: now } }; },
     'agent.goal.finish': (p) => { const now = Date.now(); return { goal: { objective: 'Mock goal', status: p.status, turns: 3, maxTurns: 20, note: p.note, startedAt: now - 300_000, updatedAt: now } }; },

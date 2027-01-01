@@ -4,6 +4,7 @@ import type { Translation } from '../../types';
 import type { en } from './en';
 
 export default {
+  'main.voiceRuntime.caramelUnavailable': "เสียง Caramel-2 ไม่พร้อมใช้งานในเวอร์ชัน Mac นี้ เนื่องจากไม่มีเครื่องมือ Metal ที่จำเป็น รุ่นเสียงอื่นยังใช้งานได้",
   // tray (menu bar icon)
   'tray.lid.on': 'ปิดฝา: ไม่พักเครื่อง',
   'tray.lid.off': 'ปิดฝา: พักเครื่อง',

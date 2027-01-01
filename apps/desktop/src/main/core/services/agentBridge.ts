@@ -458,6 +458,18 @@ export class AgentBridgeService {
     return this.ctx.s.groups.list().filter((g) => (me.chief || g.botIds.includes(me.id)) && this.reachesGroup(a, g)).map((g) => this.groupView(g));
   }
 
+  groupKnowledge(a: AgentContext, ref: string): MethodResult<'agent.groups.knowledge'> {
+    const g = this.ctx.s.groups.find(ref);
+    if (!g || !g.botIds.includes(a.botId)) throw new RpcError('forbidden', 'Not a member of this group');
+    return this.ctx.s.groups.knowledge(g.id);
+  }
+
+  groupKnowledgePut(a: AgentContext, ref: string, key: string, value: string): MethodResult<'agent.groups.knowledgePut'> {
+    const g = this.ctx.s.groups.find(ref);
+    if (!g || !g.botIds.includes(a.botId)) throw new RpcError('forbidden', 'Not a member of this group');
+    return this.ctx.s.groups.knowledgePut(g.id,key,value);
+  }
+
   /** a group whose every bot the caller may reach (posting to it starts their turns) */
   private reachesGroup(a: AgentContext, g: { botIds: string[] }): boolean {
     const me = this.bot(a);

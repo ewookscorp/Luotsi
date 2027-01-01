@@ -1,8 +1,10 @@
 // Modified for Luotsi: local Autopilot controls.
 export type MailAccount = { session:string; email:string; imap:string; smtp:string; imapPort:number|null; port:465|587|null };
 export type MailAction = 'list' | ({type:'add';password:string} & Omit<MailAccount,'session'>)
+  | {type:'verifySmtp';session:string}
+  | {type:'setSmtp';session:string;smtp:string;port:465|587;password:string}
   | {type:'remove';session:string} | {type:'send';session:string;to:string;subject:string;text:string};
-export type MailView = {accounts:MailAccount[]; error?:'locked'|'imap'|'smtp'|'invalid'|'cancel'|'send'};
+export type MailView = {accounts:MailAccount[]; error?:'locked'|'imap'|'smtp'|'invalid'|'cancel'|'send'|'smtpAuth'|'smtpTls'|'smtpNetwork'|'smtpRejected'};
 export type BriefSource = { id:string; kind:'mail'|'calendar'; label:string; session:string };
 export type BriefOptions = { mail:string; calendar:string; model:string; limit:number };
 export type BriefData = { unread?:number | undefined; important?: number | undefined; meetings?:number | undefined; next?:number | undefined; conflicts?:number | undefined; allDay?:number | undefined; more?:boolean | undefined; focus?:number | undefined };

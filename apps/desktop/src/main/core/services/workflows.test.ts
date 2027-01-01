@@ -284,8 +284,8 @@ describe('workflows', () => {
     expect(() => core.services.workflows.run(w.id, { from: ok.id, only: true })).toThrow('An approval runs as part of a run');
     expect(() => core.services.workflows.run(w.id, { input: 'hello' })).toThrow(/JSON object with title/);
     expect(() => core.services.workflows.run(w.id, { input: '{"Title":"x"}' })).toThrow('Title isn’t one of the fields; title is missing');
-    expect(() => core.services.workflows.update(w.id, { nodes: [{ ...t, more: { colour: 'red' } } as WorkflowNode, ok] })).toThrow('Update AppuBot to use this step');
-    expect(() => core.services.workflows.create({ name: 'Newer', nodes: [{ id: newId('wfn'), kind: 'unknown', x: 0, y: 0, retries: 0, onFail: 'stop', raw: { kind: 'video' } } as WorkflowNode] })).toThrow('Update AppuBot to use this step');
+    expect(() => core.services.workflows.update(w.id, { nodes: [{ ...t, more: { colour: 'red' } } as WorkflowNode, ok] })).toThrow('Update Luotsi to use this step');
+    expect(() => core.services.workflows.create({ name: 'Newer', nodes: [{ id: newId('wfn'), kind: 'unknown', x: 0, y: 0, retries: 0, onFail: 'stop', raw: { kind: 'video' } } as WorkflowNode] })).toThrow('Update Luotsi to use this step');
   });
 
   it('keeps folders: a new one with a workflow in it, moves, and a deleted workflow leaves its folder', () => {
@@ -533,7 +533,7 @@ describe('workflows after a restart', () => {
     const get = () => core.services.workflows.runs(w.id)[0]!;
     await until(() => get().stepRuns[1]!.status === 'waiting');
     expect(get().stepRuns[0]).toMatchObject({ status: 'done', output: 'finished' });
-    expect(get().stepRuns[0]!.attempts[0]!.error).toBe('AppuBot restarted during this step');
+    expect(get().stepRuns[0]!.attempts[0]!.error).toBe('Luotsi restarted during this step');
     expect(get().status).toBe('waiting');
     await core.stop();
     // the wait ran out while the app was closed: it ends on the next start, passing its input on

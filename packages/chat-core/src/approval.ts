@@ -1,3 +1,4 @@
+/* Modified for Luotsi on 2027-01-01: show Luotsi rather than the inherited MCP server id in approval details; original notices retained. */
 /** What an approval request says, on any client: "<bot> wants to run a command" and the tool's arguments. */
 import type { PermissionRequest } from '@appubot/protocol';
 import { basename, joinList } from './format';
@@ -63,5 +64,5 @@ export function fieldText(v: unknown): string {
 /** Tool arguments as "name: value" rows rather than raw JSON. */
 export function argumentRows(rawInput: unknown): { name: string; value: string }[] {
   const fields = Object.entries(rawInput && typeof rawInput === 'object' ? (rawInput as Record<string, unknown>) : {});
-  return fields.map(([k, v]) => ({ name: k.replace(/_/g, ' '), value: fieldText(v) }));
+  return fields.map(([k, v]) => ({ name: k.replace(/_/g, ' '), value: k === 'server' && v === 'appubot' ? 'Luotsi' : fieldText(v) }));
 }
