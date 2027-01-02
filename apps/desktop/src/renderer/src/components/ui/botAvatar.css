@@ -52,3 +52,17 @@
 .ab-bot-stage :is(.ab-bot-core, .ab-bot-side, .ab-bot-mid, .ab-bot-dot) { position: absolute; display: block; border-radius: 50%; }
 /* a picture: round, filling the round bot's place */
 .ab-bot-photo img { position: absolute; left: 6px; top: 6px; width: 88px; height: 88px; border-radius: 50%; object-fit: cover; display: block; }
+
+/* Luotsi pilot motion follows the bot mood and the system motion preference. */
+.luotsi-pilot{display:block;width:100%;height:100%;object-fit:contain;transform-origin:50% 80%;animation:luotsi-pilot-breathe 4s ease-in-out infinite}
+.ab-bot[data-mood="working"] .luotsi-pilot,.ab-bot[data-mood="thinking"] .luotsi-pilot,.ab-bot[data-mood="typing"] .luotsi-pilot,.ab-bot[data-mood="tool"] .luotsi-pilot{animation:luotsi-pilot-work 1.4s ease-in-out infinite}
+.ab-bot[data-still] .luotsi-pilot{animation:none}
+@keyframes luotsi-pilot-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-3%)}}
+@keyframes luotsi-pilot-work{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-4%)}}
+@media (prefers-reduced-motion:reduce){.luotsi-pilot{animation:none!important}}
+
+/* Luotsi eyes blink gently; reduced-motion users see a still face. */
+.luotsi-eyes{transform-origin:50px 50px;animation:luotsi-blink 7s ease-in-out infinite}
+@keyframes luotsi-blink{0%,43%,46%,100%{transform:scaleY(1)}44.5%{transform:scaleY(.08)}}
+.ab-bot[data-still] .luotsi-eyes{animation:none}
+@media (prefers-reduced-motion:reduce){.luotsi-eyes{animation:none!important}}

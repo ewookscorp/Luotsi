@@ -1,4 +1,4 @@
-/* Modified for Luotsi: changes from the original version. */
+/* Modified for Luotsi on 2027-01-01: verify remote team thread isolation and channel lead selection. */
 /**
  * Bots talking to each other: `message_bot` (one bot's message lands in another's chat as its own, the reply comes
  * back), `message_bots` (a chief's broadcast), and groups (a room where the user's message goes to the lead, who
@@ -115,6 +115,57 @@ describe('message_bot', () => {
 });
 
 describe('groups', () => {
+  it('keeps remote team conversations separate from the desktop conversation', async () => {
+    const g = core.services.groups.create({ name: 'Remote team', botIds: [ada.id], leadId: ada.id });
+    script.set('Ada', () => 'NO_REPLY');
+    const first = core.services.groups.newRemoteChat(g.id);
+    const second = core.services.groups.newRemoteChat(g.id);
+    expect(first).not.toBe(second);
+    expect(core.services.groups.require(g.id).currentChatId).not.toBe(first);
+    core.services.groups.send({ id: g.id, chatId: first, text: 'First remote request' }, 'channel');
+    core.services.groups.send({ id: g.id, chatId: second, text: 'Second remote request' }, 'channel');
+    await until(() => core.services.groups.require(g.id).working.length === 0);
+    expect(core.services.groups.history(g.id, { chatId: first }).messages[0]?.text).toBe('First remote request');
+    expect(core.services.groups.history(g.id, { chatId: second }).messages[0]?.text).toBe('Second remote request');
+    expect(core.services.groups.require(g.id).currentChatId).not.toBe(first);
+    expect(core.services.groups.require(g.id).currentChatId).not.toBe(second);
+    await core.services.groups.delete(g.id);
+  });
+
+  it('accepts a Telegram team destination only for its lead bot', async () => {
+    const g = core.services.groups.create({ name: 'Telegram team', botIds: [ada.id, bo.id], leadId: ada.id });
+    const channel = core.services.channels.add({ botId: ada.id });
+    await expect(core.services.channels.configure({ id: channel.id, botId: bo.id, groupId: g.id })).rejects.toMatchObject({ code: 'invalid_params' });
+    await core.services.channels.configure({ id: channel.id, groupId: g.id });
+    const stored = core.services.channels.stored(channel.id)!;
+    const first = core.services.channels.groupChat(stored, 'person-a', 'chat-a');
+    expect(core.services.channels.groupChat(core.services.channels.stored(channel.id)!, 'person-a', 'chat-a')).toBe(first);
+    expect(core.services.channels.groupChat(core.services.channels.stored(channel.id)!, 'person-b', 'chat-a')).not.toBe(first);
+    expect(core.services.channels.stored(channel.id)?.groupId).toBe(g.id);
+    await core.services.channels.remove(channel.id);
+    await core.services.groups.delete(g.id);
+  });
+
+  it('returns team replies only to the still authorized remote conversation', async () => {
+    const g = core.services.groups.create({ name: 'Private replies', botIds: [ada.id], leadId: ada.id });
+    const channel = core.services.channels.add({ botId: ada.id });
+    await core.services.channels.configure({ id: channel.id, groupId: g.id, allowedUsers: ['person-a'] });
+    const chatId = core.services.channels.groupChat(core.services.channels.stored(channel.id)!, 'person-a', 'telegram-chat');
+    const received: string[] = [];
+    const runners = (core.services.channels as unknown as { runners: Map<string, { sendText(chat: string, text: string): Promise<void> }> }).runners;
+    runners.set(channel.id, { sendText: async (chat, text) => { received.push(`${chat}: ${text}`); } });
+    core.services.channels.save(channel.id, { enabled: true, status: 'running' });
+    const reply = { id: 'reply', groupId: g.id, chatId, from: { kind: 'bot' as const, botId: ada.id, name: ada.name }, text: 'Ready', mentions: [], hop: 1, createdAt: Date.now() };
+    core.ctx.bus.emit('group.message', reply);
+    expect(received).toEqual(['telegram-chat: Ada: Ready']);
+    core.services.channels.save(channel.id, { allowedUsers: [] });
+    core.ctx.bus.emit('group.message', reply);
+    expect(received).toHaveLength(1);
+    runners.delete(channel.id);
+    await core.services.channels.remove(channel.id);
+    await core.services.groups.delete(g.id);
+  });
+
   it('runs the room: the user to the lead, the lead to members by @Name, members back to the lead, the lead’s report to the user', async () => {
     const g = core.services.groups.create({ name: 'Launch', botIds: [ada.id, bo.id, cy.id] });
     expect(g.leadId).toBeUndefined();

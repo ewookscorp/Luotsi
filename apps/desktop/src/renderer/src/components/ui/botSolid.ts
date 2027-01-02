@@ -20,7 +20,7 @@
  * instead, with no face.
  */
 import {
-  BOT_DOTS, botSkinDefs, botSkinSvg, botWearSvg,
+  BOT_DOTS, botSkinDefs, botSkinSvg, botWearSvg, luotsiEyesSvg,
   type BotAvatarLook, type BotFaceNodes, type BotFacePose, type BotFinish,
 } from '@appubot/chat-core';
 
@@ -54,7 +54,7 @@ export function botSolidHtml(o: { look: BotAvatarLook; middle: number; id: strin
     const hull = look.parts ? look.parts.hull : look.body;
     const wear = look.wear;
     const front = wear?.front.length ? svg('ab-bot-front', botWearSvg(wear.front, id + '-f', finish)) : '';
-    const face = svg('ab-bot-face', '<g clip-path="url(#' + id + ')"><circle cx="50" cy="50" r="22" fill="none" stroke="white" stroke-width="2.5" opacity=".8"/><path d="M66 31 55 55 33 68 45 45Z" fill="white"/><path d="M66 31 55 55 45 45Z" fill="#163a4a"/><circle cx="50" cy="50" r="3" fill="#163a4a"/></g>');
+    const face = svg('ab-bot-face', '<g class="luotsi-eyes" clip-path="url(#' + id + ')">' + luotsiEyesSvg(look) + '</g>');
     shape = '<span class="ab-bot-shape" data-finish="' + finish + '">'
       + (wear?.back.length ? svg('ab-bot-back', botWearSvg(wear.back, id + '-k', finish)) : '')
       + parts

@@ -1,4 +1,4 @@
-/* Modified for Luotsi on 2026-12-21: independent branding and local desktop operation; original notices retained. */
+/* Modified for Luotsi on 2027-01-01: remote team conversation routing with per-user threads; original notices retained. */
 /**
  * Channels: Telegram bots (grammY long polling) → threads (one per chat), replies on completion. There can be several,
  * each its own token and @handle wired to one Luotsi bot (`TelegramRunner` per channel). A Telegram bot wears its
@@ -12,7 +12,7 @@
  * `voiceSent`), whatever the user wrote with; then its reply isn't read aloud again.
  */
 import { telegramFormFields } from '@appubot/chat-core';
-import { ChannelSchema, newId, type Channel, type FileAttachment, type MethodParams, type MethodResult, type QuestionForm } from '@appubot/protocol';
+import { ChannelSchema, newId, type Channel, type FileAttachment, type GroupMessage, type MethodParams, type MethodResult, type QuestionForm } from '@appubot/protocol';
 import type { Context as HonoContext } from 'hono';
 import type { AgentContext } from '../auth';
 import type { CoreCtx } from '../context';
@@ -42,6 +42,7 @@ export class ChannelsService {
       void this.runners.get(t.runnerId)?.onCompleted(t, e).catch((err) => this.ctx.log.warn('telegram reply failed', errMsg(err)));
     });
     ctx.bus.on((ev) => {
+      if (ev.event === 'group.message') this.forwardGroupMessage(ev.payload as GroupMessage);
       if (ev.event === 'question.asked') {
         const q = ev.payload as { threadId: string; questionId: string; question: string; options: string[]; form?: QuestionForm };
         const t = this.askingIn(q.threadId);
@@ -66,6 +67,31 @@ export class ChannelsService {
   all(): StoredChannel[] { return this.ctx.store.channels.get(); }
 
   stored(id: string): StoredChannel | undefined { return this.all().find((c) => c.id === id); }
+
+  /** One private group thread per allowed Telegram account and chat. */
+  groupChat(c: StoredChannel, userId: string, chatId: string): string {
+    const key = JSON.stringify([userId, chatId]);
+    const existing = c.groupChats?.[key];
+    if (existing && this.ctx.s.groups.require(c.groupId!).chats?.some((x) => x.id === existing)) return existing;
+    const id = this.ctx.s.groups.newRemoteChat(c.groupId!);
+    this.save(c.id, { groupChats: { ...Object.fromEntries(Object.entries(c.groupChats ?? {}).slice(-49)), [key]: id } }, false);
+    return id;
+  }
+
+  private forwardGroupMessage(m: GroupMessage): void {
+    if (m.from.kind !== 'bot' || !m.chatId || !m.text.trim()) return;
+    for (const c of this.all()) {
+      if (!c.enabled || c.status !== 'running' || c.groupId !== m.groupId) continue;
+      const g = this.ctx.s.groups.list().find((x) => x.id === c.groupId);
+      if (!g || g.leadId !== c.botId) continue;
+      const key = Object.entries(c.groupChats ?? {}).find(([, id]) => id === m.chatId)?.[0];
+      if (!key) continue;
+      let userId: string, chatId: string;
+      try { [userId, chatId] = JSON.parse(key) as [string, string]; } catch { continue; }
+      if (!c.allowedUsers.includes(userId) || !chatId) continue;
+      void this.runners.get(c.id)?.sendText(chatId, `${m.from.name ?? 'Luotsi'}: ${m.text}`).catch((e) => this.ctx.log.warn('telegram group reply failed', errMsg(e)));
+    }
+  }
 
   save(id: string, patch: Partial<StoredChannel>, emit = true): StoredChannel {
     const prev = this.stored(id);
@@ -172,6 +198,10 @@ export class ChannelsService {
     if (!this.stored(p.id) && p.id === FIRST_TELEGRAM) this.add({});
     if (!this.stored(p.id)) throw new RpcError('not_found', 'No such Telegram bot');
     if (p.botId) this.ctx.s.bots.require(p.botId);
+    if (p.groupId) {
+      const g = this.ctx.s.groups.require(p.groupId);
+      if (g.leadId !== (p.botId ?? this.stored(p.id)?.botId)) throw new RpcError('invalid_params', 'Choose a team led by this bot');
+    }
     const patch: Partial<StoredChannel> = {};
     if (p.token !== undefined) {
       const token = p.token.trim() || undefined;
@@ -180,6 +210,10 @@ export class ChannelsService {
       patch.token = token;
     }
     if (p.botId !== undefined) patch.botId = p.botId;
+    if (p.groupId !== undefined || (p.botId !== undefined && p.botId !== this.stored(p.id)?.botId)) {
+      patch.groupId = p.groupId || undefined;
+      patch.groupChats = {};
+    }
     if (p.enabled !== undefined) patch.enabled = p.enabled;
     if (p.allowedUsers !== undefined) patch.allowedUsers = p.allowedUsers;
     const c = this.save(p.id, patch);

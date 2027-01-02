@@ -1,4 +1,4 @@
-/* Modified for Luotsi on 2026-12-21: independent branding and local desktop operation; original notices retained. */
+/* Modified for Luotsi on 2027-01-01: route authorized chat service text to selected teams; original notices retained. */
 /**
  * The bots' Slack, Discord, WhatsApp and iMessage accounts (Telegram has its own, \`channels.ts\`). Each is one service's sign-in for
  * one bot, kept in messengers.json (owner-only: it holds tokens; WhatsApp's sign-in is its own owner-only folder), and
@@ -14,7 +14,7 @@
  */
 import { readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { MessengerSchema, newId, type ChannelPerson, type FileAttachment, type Messenger, type MessengerKind, type MethodParams, type Part, type QuestionForm, type WhatsappMode, type WorkflowRole } from '@appubot/protocol';
+import { MessengerSchema, newId, type ChannelPerson, type FileAttachment, type GroupMessage, type Messenger, type MessengerKind, type MethodParams, type Part, type QuestionForm, type WhatsappMode, type WorkflowRole } from '@appubot/protocol';
 import type { CoreCtx } from '../context';
 import type { StoredMessenger } from '../store';
 import { errMsg, RpcError } from '../util';
@@ -139,6 +139,7 @@ export class MessengersService {
       void this.completed(turn, e).catch((err) => this.ctx.log.warn('messenger reply failed', errMsg(err)));
     });
     ctx.bus.on((ev) => {
+      if (ev.event === 'group.message') this.forwardGroupMessage(ev.payload as GroupMessage);
       if (ev.event === 'question.asked') {
         const q = ev.payload as { threadId: string; questionId: string; question: string; options: string[]; form?: QuestionForm };
         const turn = this.askingIn(q.threadId);
@@ -157,6 +158,31 @@ export class MessengersService {
 
   all(): StoredMessenger[] { return this.ctx.store.messengers.get(); }
   stored(id: string): StoredMessenger | undefined { return this.all().find((m) => m.id === id); }
+
+  private groupChat(m: StoredMessenger, msg: Inbound): string {
+    const key = JSON.stringify([msg.user.id, msg.place.conv, msg.place.thread ?? '', !!msg.owner]);
+    const existing = m.groupChats?.[key];
+    if (existing && this.ctx.s.groups.require(m.groupId!).chats?.some((x) => x.id === existing)) return existing;
+    const id = this.ctx.s.groups.newRemoteChat(m.groupId!);
+    this.save(m.id, { groupChats: { ...Object.fromEntries(Object.entries(m.groupChats ?? {}).slice(-49)), [key]: id } });
+    return id;
+  }
+
+  private forwardGroupMessage(message: GroupMessage): void {
+    if (message.from.kind !== 'bot' || !message.chatId || !message.text.trim()) return;
+    for (const m of this.all()) {
+      if (!m.enabled || m.status !== 'connected' || m.groupId !== message.groupId) continue;
+      const group = this.ctx.s.groups.list().find((g) => g.id === m.groupId);
+      if (!group || group.leadId !== m.botId) continue;
+      const key = Object.entries(m.groupChats ?? {}).find(([, id]) => id === message.chatId)?.[0];
+      if (!key) continue;
+      let userId: string, conv: string, thread: string, owner: boolean;
+      try { [userId, conv, thread, owner] = JSON.parse(key) as [string, string, string, boolean]; } catch { continue; }
+      if ((!m.allowed.some((a) => a.id === userId) && !(owner && m.kind === 'whatsapp' && m.mode === 'personal')) || !conv) continue;
+      const tr = this.live.get(m.id)?.tr;
+      if (tr) void tr.sendText({ conv, ...(thread ? { thread } : {}) }, `${message.from.name ?? 'Luotsi'}: ${message.text}`).catch((e) => this.ctx.log.warn('messenger group reply failed', errMsg(e)));
+    }
+  }
 
   private wire(m: StoredMessenger): Messenger {
     const { tokens, qr, pairingCode, cards, ...rest } = m;
@@ -207,6 +233,11 @@ export class MessengersService {
   async configure(p: MethodParams<'messengers.configure'>): Promise<Messenger> {
     const prev = this.require(p.id);
     const patch: Partial<StoredMessenger> = {};
+    if (p.groupId) {
+      const group = this.ctx.s.groups.require(p.groupId);
+      if (group.leadId !== prev.botId) throw new RpcError('invalid_params', 'Choose a team led by this bot');
+    }
+    if (p.groupId !== undefined) { patch.groupId = p.groupId || undefined; patch.groupChats = {}; }
     // iMessage's tokens come from its sign-in, never from a window
     if (p.tokens && prev.kind !== 'imessage') {
       const tokens = { ...prev.tokens };
@@ -478,6 +509,15 @@ export class MessengersService {
     }
     // a workflow listening here takes it, and the bot doesn't answer it too
     if (words && this.ctx.s.workflows.messageIn({ service: m.kind as MessengerKind, via: id, conv: msg.place.conv, thread: msg.place.thread, replyTo: msg.place.replyTo, who: msg.user.name ?? msg.user.id, text: words, ...(msg.roles ? { roles: msg.roles } : {}) })) return;
+    if (m.groupId) {
+      const group = this.ctx.s.groups.list().find((g) => g.id === m.groupId);
+      if (!group || group.leadId !== m.botId) { await tr.sendText(msg.place, 'This team is no longer connected. Choose a team in Luotsi settings.'); return; }
+      if (msg.files.length) { await tr.sendText(msg.place, 'Team chat currently supports text messages.'); return; }
+      if (!words) return;
+      try { this.ctx.s.groups.send({ id: group.id, chatId: this.groupChat(m, msg), text: words }, 'channel'); }
+      catch (e) { await tr.sendText(msg.place, `⚠️ ${errMsg(e)}`); }
+      return;
+    }
     const botId = this.botIdOf(m);
     if (!botId) return;
     const threadId = this.ctx.s.threads.chatFor(botId).id;

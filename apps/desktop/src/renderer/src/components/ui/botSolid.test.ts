@@ -8,11 +8,11 @@ import { botAvatarLook } from '@appubot/chat-core';
 import { botSolidHtml, faceNodes } from './botSolid';
 
 describe('the avatar markup', () => {
-  it('draws a compass inside every bot shape', () => {
+  it('draws Luotsi eyes inside every bot shape', () => {
     for (const shape of ['circle', 'drop', 'hex', 'triangle'] as const) {
       const look = botAvatarLook(shape, '#FF7A1F');
       const html = botSolidHtml({ look, middle: 50, id: 'c1' });
-      expect(html).toContain('M66 31 55 55 33 68 45 45Z');
+      expect(html.match(/class="luotsi-eye"/g)).toHaveLength(2);
       expect(html).not.toContain('ab-bot-eye');
       expect(html).toContain('<clipPath id="c1">');
       expect(html).toContain('clip-path="url(#c1)"');
@@ -46,7 +46,7 @@ describe('the avatar markup', () => {
     expect(html.indexOf('ab-bot-part')).toBeLessThan(html.indexOf('ab-bot-hull'));
   });
 
-  it('keeps animated face nodes absent for the compass and photos', () => {
+  it('does not use legacy face nodes for Luotsi eyes and photos', () => {
     const look = botAvatarLook('circle', '#F4DFC8');
     const doc = new DOMParser().parseFromString('<div>' + botSolidHtml({ look, middle: 50, id: 'c' }) + '</div>', 'text/html');
     expect(faceNodes(doc.body)).toBeNull();

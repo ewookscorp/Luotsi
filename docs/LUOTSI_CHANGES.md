@@ -2,6 +2,18 @@
 
 Release source archives contain the application code and notices for each published version. Website sources and internal development documentation are excluded.
 
+## Luotsi 0.1.15 — local preview
+
+The Windows desktop package is prepared for local testing of the project and team creation flow, remote team conversation routing, and the Microsoft Foundry Claude deployment connection. Public release and other platform packages are pending validation.
+
+## Unreleased — remote team conversations
+
+An allowed Telegram, Slack, Discord, WhatsApp or iMessage conversation can be assigned to a team led by that channel's bot. Each remote sender and conversation gets a separate persisted team thread; the desktop's selected thread stays unchanged. Bot replies from that thread return to the same channel, subject to the channel's existing allowed-user rules. Team chat currently accepts text only. Luotsi must remain running on the computer, and approvals that need the desktop still appear there. Settings offer a bot or team destination in English and Finnish. No cloud relay or mobile client was added.
+
+## Unreleased — project and team creation
+
+The desktop sidebar now has a visible project and team creation button. The creation dialog offers marketing, research, customer support, product development and custom team templates. A project description suggests a template locally without a model request. The user can edit the project brief and every proposed role, choose which existing bot supplies initial model settings, or assemble a team from existing bots. New bots are created without an automatic greeting or model request. Finnish labels and starter role content are included. Project and team data continue to use the existing group record; no separate project entity or cloud service is added.
+
 ## Unreleased — Microsoft Foundry Claude connection
 
 Added a dedicated Claude on Microsoft Foundry model provider. It builds the Anthropic Messages URL from the user's Foundry resource name, accepts the user's deployment name, and checks the deployment with the Foundry API key. The connection uses `x-api-key` without an extra bearer header. The add dialog explains the difference between the deployment name, the Azure OpenAI endpoint and the Foundry project endpoint. No resource name, key or model is preconfigured. Focused protocol and desktop tests cover URL, authentication, deployment selection and OpenCode configuration. Live use requires a user's deployed model and key and has not been verified by this change.

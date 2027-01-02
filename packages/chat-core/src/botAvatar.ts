@@ -517,9 +517,25 @@ export function botRingAttrs(look: BotAvatarLook): string {
 }
 
 /** A whole figure at rest, facing you, as markup (its <defs> included): what it wears behind, its body, its eyes, what it wears in front. */
-export function botFigureSvg(look: BotAvatarLook, _id: string, _finish: BotFinish, _filters = 'ab-bot-'): string {
-  const color = look.fill[1].replace(/[^#a-zA-Z0-9(),.% -]/g, '');
-  return `<circle cx="50" cy="50" r="44" fill="${color}"/><circle cx="50" cy="50" r="30" fill="none" stroke="white" stroke-width="2.5" opacity=".5"/><path d="M71 25 57 57 25 71 39 39Z" fill="white"/><path d="m71 25-14 32-18-18Z" fill="#102b3f" opacity=".65"/><circle cx="48" cy="48" r="3" fill="white"/>`;
+/** Luotsi's almond-shaped eyes, drawn independently for every bot silhouette. */
+export function luotsiEyesSvg(look: BotAvatarLook): string {
+  return look.eyes.map((eye) => {
+    const cx = eye.x + eye.w / 2;
+    const cy = eye.y + eye.h / 2;
+    const rx = eye.w * 0.75;
+    const ry = eye.h * 0.42;
+    return `<g class="luotsi-eye"><path d="M${f(cx-rx)} ${f(cy)} Q${f(cx)} ${f(cy-ry*1.6)} ${f(cx+rx)} ${f(cy)} Q${f(cx)} ${f(cy+ry*1.6)} ${f(cx-rx)} ${f(cy)}Z" fill="#fff5df"${botRingAttrs(look)}/><ellipse cx="${f(cx+rx*0.12)}" cy="${f(cy)}" rx="${f(rx*0.48)}" ry="${f(ry*0.85)}" fill="#123548"/><circle cx="${f(cx+rx*0.25)}" cy="${f(cy-ry*0.3)}" r="${f(rx*0.15)}" fill="white"/></g>`;
+  }).join('');
+}
+
+export function botFigureSvg(look: BotAvatarLook, id: string, finish: BotFinish, filters = 'ab-bot-'): string {
+  const wear = look.wear;
+  const face = `<g clip-path="url(#${id})">${luotsiEyesSvg(look)}</g>`;
+  const front = wear?.front.length ? botWearSvg(wear.front, id + '-f', finish, filters) : '';
+  return '<defs>' + botSkinDefs(look, id) + '</defs>'
+    + (wear?.back.length ? botWearSvg(wear.back, id + '-k', finish, filters) : '')
+    + botSkinSvg(look, id, finish, { filters })
+    + (wear?.overEyes ? face + front : front + face);
 }
 
 /**

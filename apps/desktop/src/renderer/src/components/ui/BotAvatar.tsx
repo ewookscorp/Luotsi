@@ -41,6 +41,7 @@ import { BOT_MOTION_CSS, BOT_MOTION_VARS, botVariety } from './botAvatarMotion';
 import { botSolidHtml, faceNodes } from './botSolid';
 import { cn } from './cn';
 import { Spinner } from './Spinner';
+import luotsiPilot from '../../assets/luotsi-pilot.png';
 
 // the motion's keyframes, once per document
 if (typeof document !== 'undefined' && !document.getElementById('ab-bot-motion')) {
@@ -396,6 +397,8 @@ export function BotAvatar({ bot, shape: shapeProp, figure: figureProp, color: co
   className?: string;
 }) {
   const uid = useId();
+  const primaryId = useStore((s) => s.bots[0]?.id);
+  const pilot = !!bot?.id && bot.id === primaryId && bot.shape === 'circle' && bot.color.toUpperCase() === '#F28327' && !bot.characterId && !bot.accessory && !figureProp && !shapeProp && !colorProp && accessoryProp === undefined;
   const ref = useRef<HTMLSpanElement>(null);
   const worn = useStore((s) => (bot?.characterId && !figureProp && !shapeProp ? s.characters.find((c) => c.id === bot.characterId) : undefined));
   const figure = figureProp ?? shapeProp ?? worn ?? bot?.shape ?? 'circle';
@@ -438,7 +441,7 @@ export function BotAvatar({ bot, shape: shapeProp, figure: figureProp, color: co
       style={style}
       onClick={moving ? (e) => react(e.currentTarget) : undefined}
     >
-      <span className="ab-bot-stage" style={{ transform: `scale(${size / 100})`, transformOrigin: '0 0' }} aria-hidden dangerouslySetInnerHTML={{ __html: html }} />
+      {pilot ? <img src={luotsiPilot} alt="" aria-hidden="true" draggable={false} className="luotsi-pilot" /> : <span className="ab-bot-stage" style={{ transform: `scale(${size / 100})`, transformOrigin: '0 0' }} aria-hidden dangerouslySetInnerHTML={{ __html: html }} />}
       {badge ? (
         <svg viewBox="0 0 100 100" overflow="visible" width={size} height={size} className="ab-bot-badge pointer-events-none absolute top-0 start-0" style={{ color: BADGE_RING }} aria-hidden dangerouslySetInnerHTML={{ __html: BADGE }} />
       ) : null}

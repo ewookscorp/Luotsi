@@ -1,4 +1,4 @@
-/* Modified for Luotsi on 2026-12-21: independent branding and local desktop operation; original notices retained. */
+/* Modified for Luotsi on 2027-01-01: independent branding and visible project creation; original notices retained. */
 import { useT } from '../../lib/i18n';
 import { openFind } from '../../features/chat/ThreadSearch';
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactElement, type ReactNode } from 'react';
@@ -19,6 +19,7 @@ import { useWorkKind, useWorkMood } from '../../lib/workMood';
 
 
 import { UpdateRow } from '../../features/update/UpdateRow';
+import { luotsiText as c } from '../../lib/luotsiText';
 
 
 
@@ -888,6 +889,9 @@ export function Sidebar() {
         {/* one rail: the pinned bots as tiles, the folders, every other bot, then the groups */}
         {tab === 'bots' ? (
         <nav ref={scroller} data-drag-scroll className="min-h-0 flex-1 overflow-y-auto px-2 pt-2 pb-2 [scrollbar-width:none]" style={fadeStyle(edges)} aria-label={t('sidebar.bots')}>
+          {groupsSupported && <button type="button" onClick={() => ui.openModal({ kind: 'group' })} className="mb-3 flex w-full items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-start text-ui font-medium text-fg hover:bg-fg/5">
+            <Icon icon={Plus} size={16} />{c('New project and team', 'Uusi projekti ja tiimi')}
+          </button>}
           {pinned.length || pinnedGroups.length ? (
             <ul className="mb-2 grid grid-cols-3 gap-1" aria-label={t('sidebar.pinned')}>
               {pinned.map((r) => (

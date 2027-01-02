@@ -1,4 +1,4 @@
-// Modified for Luotsi on 2027-01-01: optional project brief in group RPC methods.
+// Modified for Luotsi on 2027-01-01: optional team destination for channel configuration RPC methods.
 import { z } from 'zod';
 import {
   BackupModelSchema, BotSchema, BotShape, FOLDER_NAME_MAX, ThreadSchema, GoalSchema, GOAL_TURNS_MAX, GOAL_HOURS_MAX, MessageSchema, PermissionRequestSchema, ProviderSchema, FoundProfileSchema, DeviceSchema, PairingInfoSchema, ConnectStatusSchema,
@@ -882,7 +882,7 @@ export const Methods = {
 
   /* channels */
   'channels.list': { params: Empty, result: z.array(ChannelSchema) },
-  'channels.configure': { params: z.object({ id: z.string().min(1), token: z.string().optional(), botId: Id.optional(), enabled: z.boolean().optional(), allowedUsers: z.array(z.string()).optional() }), result: ChannelSchema },
+  'channels.configure': { params: z.object({ id: z.string().min(1), token: z.string().optional(), botId: Id.optional(), groupId: z.string().optional(), enabled: z.boolean().optional(), allowedUsers: z.array(z.string()).optional() }), result: ChannelSchema },
   /** another Telegram bot (no token yet), answering as `botId` or the first bot without a handle of its own */
   'channels.add': { params: z.object({ botId: Id.optional() }), result: ChannelSchema },
   /** stops it and forgets its token; its chats stay as threads */
@@ -900,7 +900,7 @@ export const Methods = {
    */
   'messengers.configure': {
     params: z.object({
-      id: z.string().min(1), enabled: z.boolean().optional(), tokens: z.record(z.string(), z.string()).optional(), allowed: z.array(ChannelPersonSchema).optional(),
+      id: z.string().min(1), enabled: z.boolean().optional(), tokens: z.record(z.string(), z.string()).optional(), allowed: z.array(ChannelPersonSchema).optional(), groupId: z.string().optional(),
       mode: z.enum(WHATSAPP_MODES).optional(), signIn: z.object({ phone: z.string().optional() }).optional(),
       /** iMessage: the user's own number (E.164) or Apple ID email, which the bot's line is assigned to */
       handle: z.string().min(3).max(254).optional(),

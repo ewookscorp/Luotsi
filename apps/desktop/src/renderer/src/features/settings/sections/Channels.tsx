@@ -1,3 +1,4 @@
+/* Modified for Luotsi on 2027-01-01: connect an allowed chat channel to a project team. */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Check, ChevronDown, Copy, ExternalLink, Plus, X } from '../../../components/ui/icons';
 import { IMESSAGE_FEATURE, type Bot, type Channel, type ChannelPerson, type ChannelRequest, type MethodParams, type Messenger, type MessengerKind, type WhatsappMode } from '@appubot/protocol';
@@ -16,6 +17,7 @@ import { t, useT } from '../../../lib/i18n';
 import { Trans } from '../../../lib/Trans';
 import { SETTINGS_ROW, SETTINGS_ROW_DESCRIPTION, SETTINGS_ROW_TITLE, SettingsCard, SettingsEmptyState, SettingsGroup } from './shared';
 import { track } from '../../../lib/analytics';
+import { luotsiText as c } from '../../../lib/luotsiText';
 
 /*
  * Settings › Channels: every bot's own accounts on the chat services (Telegram, Slack, Discord, WhatsApp, iMessage). Each bot is a group
@@ -32,6 +34,22 @@ const SAVED = '••••••••••••';
 /** a channel's unfolded part starts under its title: the row's 13px, the 36px tile and the 12px gap */
 const BODY = 'flex flex-col gap-4 ps-[61px] pe-[13px] pt-1 pb-3';
 const FIELD = 'h-8 font-mono text-copy';
+
+/** A channel can speak to its bot or to a team led by that bot. */
+function TeamDestination({ id, botId, groupId, onChange }: { id: string; botId: string; groupId?: string; onChange: (groupId: string) => Promise<unknown> }) {
+  const teams = useStore((s) => s.groups.filter((g) => g.leadId === botId));
+  return (
+    <div className="flex flex-col gap-2">
+      <label className={SETTINGS_ROW_TITLE} htmlFor={`team-destination-${id}`}>{c('Conversation destination', 'Keskustelun kohde')}</label>
+      <select id={`team-destination-${id}`} className="h-9 w-full rounded-control-sm border border-hairline bg-surface-2 px-3 text-copy text-fg" value={groupId ?? ''} onChange={(e) => void onChange(e.target.value)}>
+        <option value="">{c('Chat with this bot', 'Keskustele tämän botin kanssa')}</option>
+        {groupId && !teams.some((g) => g.id === groupId) ? <option value={groupId}>{c('Team no longer available — choose another destination', 'Tiimi ei ole enää käytettävissä – valitse toinen kohde')}</option> : null}
+        {teams.map((g) => <option key={g.id} value={g.id}>{c('Team', 'Tiimi')}: {g.name}</option>)}
+      </select>
+      <p className={SETTINGS_ROW_DESCRIPTION}>{c('Only allowed people can write. Team messages use a separate group conversation for each remote chat. Luotsi must be running on this computer.', 'Vain sallitut käyttäjät voivat kirjoittaa. Jokaisella etäkeskustelulla on oma tiimikeskustelu. Luotsin pitää olla käynnissä tällä koneella.')}</p>
+    </div>
+  );
+}
 
 function Mark({ kind, size = 36, bare }: { kind: Kind; size?: number; bare?: boolean }) {
   if (kind === 'slack') return <SlackMark size={size} bare={bare} />;
@@ -284,6 +302,7 @@ function TelegramChannel({ bot, channel, first, open, onToggle }: { bot: Bot; ch
             </div>
           ) : null}
           <Requests pending={channel.pending ?? []} onAnswer={answer} />
+          <TeamDestination id={channel.id} botId={bot.id} groupId={channel.groupId} onChange={(groupId) => configure({ id: channel.id, groupId })} />
           <Allowed
             people={channel.allowedUsers.map((id) => ({ id }))}
             placeholder={t('prefs.channels.userPlaceholder')}
@@ -376,6 +395,7 @@ function MessengerChannel({ bot, m, open, onToggle }: { bot: Bot; m: Messenger; 
         <div id={bodyId} className={BODY}>
           {setup}
           <Requests pending={m.pending} onAnswer={answer} />
+          <TeamDestination id={m.id} botId={bot.id} groupId={m.groupId} onChange={(groupId) => configureMessenger({ id: m.id, groupId })} />
           <Allowed
             people={m.allowed}
             placeholder={kind === 'slack' ? t('prefs.channels.slack.memberId') : t('prefs.channels.discord.userId')}
@@ -519,6 +539,7 @@ function WhatsappChannel({ bot, m, open, onToggle }: { bot: Bot; m: Messenger; o
             />
           </div>
           {m.signedIn ? null : setup}
+          <TeamDestination id={m.id} botId={bot.id} groupId={m.groupId} onChange={(groupId) => configureMessenger({ id: m.id, groupId })} />
           {m.signedIn && mode === 'dedicated' ? (
             <>
               <Requests pending={m.pending} onAnswer={answer} />
@@ -614,6 +635,7 @@ function ImessageChannel({ bot, m, open, onToggle }: { bot: Bot; m: Messenger; o
       {open ? (
         <div id={bodyId} className={BODY}>
           {setup}
+          <TeamDestination id={m.id} botId={bot.id} groupId={m.groupId} onChange={(groupId) => configureMessenger({ id: m.id, groupId })} />
           {m.signedIn && !awaiting && m.contactCard !== undefined ? (
             <div className="flex items-center gap-3">
               <h3 className={cn(SETTINGS_ROW_TITLE, 'min-w-0 flex-1')}>{t('prefs.channels.imessage.contactCard')}</h3>

@@ -1,4 +1,4 @@
-/* Modified for Luotsi on 2026-12-22: voice status supports non-blocking build feature notices. */
+/* Modified for Luotsi on 2027-01-01: channel and messenger entities can select a team destination. */
 import { z } from 'zod';
 import { ProviderOptionSelection } from './model/contracts';
 import { HEY_APPU_SETTINGS_DEFAULTS, HeyAppuSettingsSchema } from './heyAppu';
@@ -1234,7 +1234,7 @@ export type RoutineRun = z.infer<typeof RoutineRunSchema>;
 
 /* ---------- channels (Telegram etc.) ---------- */
 /**
- * One Telegram bot (its own token and @handle) wired to one AppuBot bot. There can be several, so each bot can have
+ * One Telegram bot (its own token and @handle) wired to one Luotsi bot. There can be several, so each bot can have
  * its own handle; the first one made before that existed keeps the id `telegram`. Its chats are threads with
  * `channel: "<channel id>:<telegram chat id>"`.
  */
@@ -1247,6 +1247,8 @@ export type ChannelRequest = z.infer<typeof ChannelRequestSchema>;
 
 export const ChannelSchema = z.object({
   id: z.string().min(1), enabled: z.boolean().default(false), botId: Id.optional(),
+  /** Luotsi: route authorized conversations to a team led by this bot instead of its private chat. */
+  groupId: Id.optional(),
   status: z.enum(['stopped', 'running', 'error']).default('stopped'), error: z.string().optional(),
   allowedUsers: z.array(z.string()).default([]), pairingCode: z.string().optional(), botUsername: z.string().optional(),
   /** people who wrote without being allowed (absent from computers that predate it) */
@@ -1278,6 +1280,8 @@ export const MessengerSchema = z.object({
   id: z.string().min(1),
   kind: z.string().min(1),
   botId: Id.optional(),
+  /** Luotsi: optional team destination for this channel. */
+  groupId: Id.optional(),
   enabled: z.boolean().default(false),
   status: z.enum(MESSENGER_STATUSES).catch('error'),
   error: z.string().optional(),

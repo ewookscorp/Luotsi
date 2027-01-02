@@ -1,4 +1,4 @@
-/* Modified for Luotsi on 2026-12-21: independent branding and local desktop operation; original notices retained. */
+/* Modified for Luotsi on 2027-01-01: independent branding, project briefs and remote team chats; original notices retained. */
 /**
  * Groups: a few bots that talk with each other in a room of their own to get work done (protocol groups.ts, the rules
  * in chat-core groups.ts). The room keeps its own messages (`<dataDir>/groups/<id>.json`, the newest
@@ -230,7 +230,7 @@ export class GroupsService {
   }
 
   /** The user posts to the room (`groups.send`). */
-  send(p: MethodParams<'groups.send'>, via: 'desktop' | 'mobile' = 'desktop'): GroupMessage {
+  send(p: MethodParams<'groups.send'>, via: 'desktop' | 'mobile' | 'channel' = 'desktop'): GroupMessage {
     this.ctx.s.appUpdate?.assertWorking();
     let g = this.require(p.id);
     const chat = this.chatOf(g, p.chatId);
@@ -238,9 +238,8 @@ export class GroupsService {
       const again = this.file(g.id, chat.id).get().find((m) => m.clientId === p.clientId);
       if (again) return again;
     }
-    void via;
     // writing in a thread makes it the current one
-    if (currentGroupChat(g).id !== chat.id) g = this.save({ ...g, chats: groupChats(g), currentChatId: chat.id });
+    if (via !== 'channel' && currentGroupChat(g).id !== chat.id) g = this.save({ ...g, chats: groupChats(g), currentChatId: chat.id });
     return this.post(g, chat.id, { kind: 'user' }, p.text, 0, p.clientId);
   }
 
@@ -260,6 +259,15 @@ export class GroupsService {
     const now = Date.now();
     const chat: GroupChat = { id: newId('gc'), title: '', lastMessagePreview: '', createdAt: now, lastActiveAt: now };
     return this.save({ ...g, chats: [...groupChats(g), chat], currentChatId: chat.id, lastMessagePreview: '', lastActiveAt: now, updatedAt: now });
+  }
+
+  /** A private thread for one authorized remote conversation; the desktop's selected group thread stays put. */
+  newRemoteChat(id: string): string {
+    const g = this.require(id);
+    const now = Date.now();
+    const chatId = newId('gc');
+    this.save({ ...g, chats: [...groupChats(g), { id: chatId, title: '', lastMessagePreview: '', createdAt: now, lastActiveAt: now }], updatedAt: now });
+    return chatId;
   }
 
   /** Make one of the group's threads current (`groups.useChat`). */

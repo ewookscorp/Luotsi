@@ -1,4 +1,4 @@
-/* Modified for Luotsi on 2026-12-21: independent branding and local desktop operation; original notices retained. */
+/* Modified for Luotsi on 2027-01-01: route authorized Telegram text to a selected team; original notices retained. */
 /** One Telegram bot wired to one Luotsi bot: long polling or a webhook, its messages into the bot's chat, replies and files back (see channels.ts). */
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
@@ -530,7 +530,7 @@ export class TelegramRunner {
     }
     // commands may carry the bot's handle in groups (/new@MyBot)
     const cmd = /^\/([a-z]+)(?:@\w+)?(?:\s|$)/i.exec(text)?.[1]?.toLowerCase();
-    if (cmd && await this.command(cmd, text.replace(/^\S+\s*/, '').trim(), cx, chatId)) return;
+    if (cmd && !c.groupId && await this.command(cmd, text.replace(/^\S+\s*/, '').trim(), cx, chatId)) return;
 
     const perm = this.pendingPermission.get(chatId);
     if (perm && (cmd === 'allow' || cmd === 'deny')) { await this.answerPermission(chatId, cmd === 'allow'); return; }
@@ -544,6 +544,18 @@ export class TelegramRunner {
     // a workflow listening here takes it, and the bot doesn't answer it too
     const who = [cx.from.first_name, cx.from.last_name].filter(Boolean).join(' ') || cx.from.username || userId;
     if (text && !hasMedia(m) && this.ctx.s.workflows.messageIn({ service: 'telegram', via: this.id, conv: chatId, convName: 'title' in cx.chat ? cx.chat.title : who, replyTo: String(m.message_id), who, text })) return;
+
+    if (c.groupId) {
+      const group = this.ctx.s.groups.list().find((g) => g.id === c.groupId);
+      if (!group || group.leadId !== this.linkedBotId()) { await cx.reply('This team is no longer connected. Choose a team in Luotsi settings.'); return; }
+      if (hasMedia(m)) { await cx.reply('Team chat currently supports text messages.'); return; }
+      if (!text) return;
+      try {
+        const groupChat = this.svc.groupChat(c, userId, chatId);
+        this.ctx.s.groups.send({ id: group.id, chatId: groupChat, text }, 'channel');
+      } catch (e) { await cx.reply(`⚠️ ${errMsg(e)}`); }
+      return;
+    }
 
     // an album arrives as one message per photo or file: they go to the bot together
     const group = m.media_group_id ? `${chatId}:${m.media_group_id}` : undefined;
